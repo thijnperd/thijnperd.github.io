@@ -129,11 +129,10 @@ export function createPromptParticles({ start, end, count = 52, pixelRatio = 1 }
   return { points: system.points, update, setPixelRatio, dispose };
 }
 
-/* Steam: a plume of overlapping soft wisps, not a string of discs. Every puff is
-   a billboarded quad whose edge is eaten by noise, and the slow fat puffs that
-   form the column share the geometry with the small ones that peel off it, so
-   they blend into one body of smoke that curls and thins out as it rises. One
-   draw call, no textures. */
+/* Steam: a slow, flowing ribbon of overlapping soft wisps, not a string of discs
+   and not a jet. Every puff is a billboarded quad whose edge is eaten by noise,
+   and they all ride the same travelling S-curve, so the plume bends as one body
+   of air and dissolves as it rises. One draw call, no textures. */
 
 const STEAM_VERTEX = /* glsl */ `
   attribute vec2 aCorner;
@@ -204,9 +203,9 @@ const STEAM_FRAGMENT = /* glsl */ `
 
 export function createSteamParticles({ origin, count = 120 }) {
   const total = Math.max(60, Math.min(240, Math.round(count)));
-  // A little under half of the pool is the slow, fat core that keeps the
-  // column continuous; the rest are the light puffs that drift off it.
-  const coreCount = Math.round(total * 0.42);
+  // A third of the pool is the dense haze that keeps the mouth of the cup
+  // continuous; the rest are the loose wisps that stray off the ribbon.
+  const coreCount = Math.round(total * 0.3);
   const verts = total * 4;
 
   const CORNERS = [-1, -1, 1, -1, 1, 1, -1, 1];
@@ -223,15 +222,20 @@ export function createSteamParticles({ origin, count = 120 }) {
     const core = i < coreCount;
     const seed = {
       u: i / total + Math.random() * (0.5 / total),
-      speed: core ? 0.045 + Math.random() * 0.035 : 0.1 + Math.random() * 0.07,
+      // Smoke off a cup of coffee is slow. Nothing here is thrown upward.
+      speed: core ? 0.02 + Math.random() * 0.016 : 0.028 + Math.random() * 0.026,
       phase: Math.random() * Math.PI * 2,
-      swirl: core ? 0.35 + Math.random() * 0.35 : 0.85 + Math.random() * 0.85,
-      width: core ? 0.15 + Math.random() * 0.07 : 0.04 + Math.random() * 0.05,
-      stretch: core ? 1.2 + Math.random() * 0.4 : 1.4 + Math.random() * 0.9,
-      weight: core ? 0.16 + Math.random() * 0.1 : 0.22 + Math.random() * 0.16,
+      // How far a puff strays from the ribbon; the loose haze wanders further
+      // than the dense wisps sitting at the mouth of the cup.
+      drift: core ? 0.35 + Math.random() * 0.3 : 0.8 + Math.random() * 0.9,
+      width: core ? 0.12 + Math.random() * 0.06 : 0.05 + Math.random() * 0.06,
+      // Barely taller than wide: long stretched shapes are what made the plume
+      // read as a jet of steam rather than vapour.
+      stretch: core ? 1.0 + Math.random() * 0.18 : 1.02 + Math.random() * 0.22,
+      weight: core ? 0.14 + Math.random() * 0.07 : 0.13 + Math.random() * 0.09,
       side: Math.random() * 2 - 1,
-      turn: (Math.random() - 0.5) * (core ? 0.6 : 1.3),
-      spin: (Math.random() - 0.5) * (core ? 0.25 : 0.6),
+      turn: (Math.random() - 0.5) * 1.1,
+      spin: (Math.random() - 0.5) * 0.35,
       seed: Math.random(),
     };
     seeds.push(seed);
@@ -286,13 +290,14 @@ export function createSteamParticles({ origin, count = 120 }) {
 
     const level = (intensity - 1) / 1.6; // 0 … 1 over the three clicks
     const g = gust * gust;
-    const height = 0.8 + level * 0.36 + g * 0.16;
-    const width = 1 + level * 0.5 + g * 0.55;
-    const speedScale = 1 + level * 0.22 + g * 0.5;
+    const height = 0.86 + level * 0.34 + g * 0.14;
+    const width = 1 + level * 0.42 + g * 0.4;
+    const speedScale = 1 + level * 0.16 + g * 0.3;
     // Density: more of the pool is alive with each click.
-    const alive = total * (0.62 + 0.38 * level);
-    // The whole plume leans one way and back, slowly, like air in a room.
-    const bend = Math.sin(elapsed * 0.33) * 0.09 + gust * 0.05 * Math.sin(elapsed * 2.1);
+    const alive = total * (0.66 + 0.34 * level);
+    // The air in the room: one slow lean the whole plume shares, so the ribbon
+    // sways even at the height where the individual puffs are spent.
+    const lean = Math.sin(elapsed * 0.23) * 0.06 + Math.sin(elapsed * 0.11 + 1.7) * 0.04;
 
     for (let i = 0; i < total; i += 1) {
       const seed = seeds[i];
@@ -304,31 +309,34 @@ export function createSteamParticles({ origin, count = 120 }) {
       }
       const u = seed.u;
 
-      // Fast near the rim, slowing as the smoke cools and thickens.
-      const lift = Math.pow(u, 0.9);
-      // Narrow where it leaves the cup, wide and loose where it disperses.
-      const spread = (0.01 + lift * 0.16) * width;
-      const t = elapsed * seed.swirl;
-      const curlX =
-        Math.sin(lift * 3.4 + t * 1.15 + seed.phase) * spread +
-        Math.sin(lift * 7.6 - t * 2.1 + seed.phase * 1.7) * spread * 0.42 +
-        seed.side * spread * 0.5;
-      const curlZ =
-        Math.cos(lift * 3.0 + t * 0.95 + seed.phase * 1.3) * spread * 0.7 +
-        Math.cos(lift * 6.4 + t * 1.9 + seed.phase) * spread * 0.3;
+      // It leaves the cup unhurried and keeps slowing as it cools.
+      const lift = Math.pow(u, 0.82);
+      // One shared, slowly travelling S-curve carries every puff, so the plume
+      // bends as a single ribbon of air instead of boiling in place like a jet.
+      const ribbonX =
+        Math.sin(lift * 3.8 - elapsed * 0.62) * 0.105 +
+        Math.sin(lift * 1.5 - elapsed * 0.3 + 1.3) * 0.06;
+      const ribbonZ = Math.cos(lift * 2.6 - elapsed * 0.44) * 0.065;
+      const anchor = lift * lift * 0.55 + lift * 0.45;
 
-      const cx = origin.x + curlX + bend * lift * lift;
+      // Individual straying: a whisper at the rim, loose haze higher up.
+      const spread = (0.006 + lift * lift * 0.1 * seed.drift) * width;
+      const wobbleX = Math.sin(elapsed * 0.45 + seed.phase) * spread * 0.55 + seed.side * spread * 0.6;
+      const wobbleZ = Math.cos(elapsed * 0.37 + seed.phase * 1.4) * spread * 0.5;
+
+      const cx = origin.x + (ribbonX + lean) * anchor * width + wobbleX;
       const cy = origin.y + height * lift;
-      const cz = origin.z + curlZ - 0.02 * lift;
+      const cz = origin.z + ribbonZ * anchor - 0.015 * lift + wobbleZ;
 
-      // Puffs widen as they rise, but only so far: past the middle of the plume
-      // they thin into fine, faint filaments instead of growing into balls.
-      const grow = (0.55 + 0.8 * lift) * width;
+      // It spreads and softens on the way up, then simply dissolves: no puff
+      // holds its shape long enough to look blown out of a boiler.
+      const grow = (0.72 + 1.1 * lift) * width;
       const w = seed.width * grow;
       const h = w * seed.stretch;
 
-      const fadeIn = Math.min(1, u / 0.07);
-      const fadeOut = Math.pow(1 - u, 1.25);
+      const fadeIn = Math.min(1, u / 0.1);
+      // Falls away early, so the plume thins into the room instead of ending.
+      const fadeOut = Math.pow(1 - u, 1.35);
       const active = Math.min(1, Math.max(0, alive - i));
       const alpha = fadeIn * fadeOut * active * seed.weight;
       const rot = seed.turn + Math.sin(elapsed * 0.5 + seed.phase) * seed.spin;
