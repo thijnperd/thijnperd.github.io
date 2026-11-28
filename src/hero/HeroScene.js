@@ -28,13 +28,16 @@ import { createPromptParticles, createSteamParticles } from './particles.js';
 // themselves again if the visitor does not.
 const MOMENT_HOLD = 5;
 
-// Dolly targets. Zoom only starts after a real dwell on the prop, and then the
-// wheel gesture is captured on its first notch: the page must not creep while
-// the camera leans in.
-const ZOOM_HOVER_MS = 900;
+// Dolly targets. Zoom only starts after the pointer has come to rest on a prop,
+// and then the whole wheel gesture is the camera's: from the first notch to the
+// last, no wheel event may also move the page.
+const ZOOM_HOVER_MS = 220;
 const ZOOM_WHEEL_STEP = 1 / 420;
 const WHEEL_LINE_PX = 33;
-const ZOOM_RELEASE_MS = 700;
+// Wheel events closer together than this are one gesture. A gesture that began
+// away from a prop is a page scroll and stays one, even if the pointer later
+// drifts across the desk while the page moves under it.
+const WHEEL_GESTURE_GAP_MS = 240;
 const ZOOM_TARGETS = {
   orb: { distance: 1.15, fov: 33, lookBias: 1 },
   laptop: { distance: 1.05, fov: 32, lookBias: 1 },
@@ -128,7 +131,7 @@ export class HeroScene {
     this._hoverAt = 0;
     this._pinch = null;
     this._zoomCooldownUntil = 0;
-    this._zoomReleaseAt = 0;
+    this._lastWheelAt = 0;
     this._camPos = new THREE.Vector3();
     this._camLook = new THREE.Vector3();
     this._camDir = new THREE.Vector3();
@@ -201,7 +204,7 @@ export class HeroScene {
 
     this.steamParticles = createSteamParticles({
       origin: this.workstation.localPoints.steam,
-      count: 40,
+      count: 300,
       pixelRatio: dpr,
     });
     this.workstation.group.add(this.steamParticles.points);
@@ -427,9 +430,10 @@ export class HeroScene {
 
     const now = performance.now();
     const delta = event.deltaMode === 1 ? event.deltaY * WHEEL_LINE_PX : event.deltaY;
-    // Once the dolly bottoms out, a fling that keeps pushing belongs to the page,
-    // not to a second dive into the same prop.
-    if (delta > 0 && now < this._zoomReleaseAt + ZOOM_RELEASE_MS) return;
+    // A notch in the middle of a fling that started elsewhere is that fling's,
+    // not an invitation to dive in.
+    const freshGesture = now - this._lastWheelAt > WHEEL_GESTURE_GAP_MS;
+    this._lastWheelAt = now;
 
     const zooming = Boolean(this.zoom.part) && (this.zoom.desired > 0.001 || this.zoom.amount > 0.02);
     // The props drift with the desk, so a pointer resting on one can fall off its
@@ -441,33 +445,24 @@ export class HeroScene {
 
     if (!zooming) {
       // A page scroll that merely crosses a prop stays a page scroll: the
-      // pointer has to have come to rest on it first. Past that point the first
-      // notch is captured before it can move the page.
+      // pointer has to have come to rest on it first, and the notch has to open
+      // the gesture. Past that point the camera owns every notch until the
+      // close-up is gone, so nothing both leans in and moves the page.
       if (now < this._zoomCooldownUntil) return;
       const rested = this.hoverPart === part && now - this._hoverAt >= ZOOM_HOVER_MS;
-      if (!rested || delta <= 0) return;
+      if (!freshGesture || !rested || delta <= 0) return;
     }
 
-    // Scrolling down goes in, scrolling back up comes out; past zero the page
-    // scrolls again.
+    // Scrolling down goes in, scrolling back up comes out; at the far end the
+    // wheel just holds there, and past zero the page scrolls again.
     const next = THREE.MathUtils.clamp(this.zoom.desired + delta * ZOOM_WHEEL_STEP, 0, 1);
+    event.preventDefault();
+
     if (next <= 0 && this.zoom.amount <= 0.02) {
       this._beginZoom(part, 0);
       return;
     }
 
-    if (next === this.zoom.desired) {
-      // Fully in and still pushing down: nothing left to give, so stop swallowing
-      // the wheel and let the close-up go with the page.
-      if (next >= 1 && delta > 0) {
-        this._zoomReleaseAt = now;
-        this.hoverPart = null;
-        this.exitZoom();
-      }
-      return;
-    }
-
-    event.preventDefault();
     this._beginZoom(part, next);
   };
 
