@@ -232,7 +232,7 @@ export function createSteamParticles({ origin, count = 120 }) {
       // Barely taller than wide: long stretched shapes are what made the plume
       // read as a jet of steam rather than vapour.
       stretch: core ? 1.0 + Math.random() * 0.18 : 1.02 + Math.random() * 0.22,
-      weight: core ? 0.14 + Math.random() * 0.07 : 0.13 + Math.random() * 0.09,
+      weight: core ? 0.14 + Math.random() * 0.07 : 0.15 + Math.random() * 0.1,
       side: Math.random() * 2 - 1,
       turn: (Math.random() - 0.5) * 1.1,
       spin: (Math.random() - 0.5) * 0.35,
@@ -367,7 +367,7 @@ export function createSteamParticles({ origin, count = 120 }) {
     material.uniforms.uColor.value.copy(tint);
     // White at midnight needs far less body than a grey veil against the day
     // sky: the same alpha reads as a solid column on one and as nothing on the other.
-    material.uniforms.uOpacity.value = (0.9 + (1 - night) * 0.62) * (1 + level * 0.22);
+    material.uniforms.uOpacity.value = (0.9 + (1 - night) * 1.05) * (1 + level * 0.22);
   }
 
   // Clicking the mug thickens the plume: denser, taller, wider, plus a gust.
