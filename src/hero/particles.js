@@ -220,6 +220,16 @@ const STEAM_FRAGMENT = /* glsl */ `
   }
 `;
 
+// Steam does not leave a cup from one spot: it lifts off the whole surface. Every
+// puff gets its own point on the mouth and picks a new one each time it is reborn,
+// so the plume is several columns that drift together instead of a single jet.
+const MOUTH_RADIUS = 0.058;
+function mouthPoint() {
+  const angle = Math.random() * Math.PI * 2;
+  const radius = Math.sqrt(Math.random()) * MOUTH_RADIUS;
+  return { ox: Math.cos(angle) * radius, oz: Math.sin(angle) * radius };
+}
+
 export function createSteamParticles({ origin, count = 120 }) {
   const total = Math.max(60, Math.min(240, Math.round(count)));
   // A third of the pool is the dense haze that keeps the mouth of the cup
@@ -251,7 +261,7 @@ export function createSteamParticles({ origin, count = 120 }) {
       // Barely taller than wide: long stretched shapes are what made the plume
       // read as a jet of steam rather than vapour.
       stretch: core ? 1.0 + Math.random() * 0.18 : 1.02 + Math.random() * 0.22,
-      weight: core ? 0.15 + Math.random() * 0.07 : 0.17 + Math.random() * 0.11,
+      weight: core ? 0.13 + Math.random() * 0.06 : 0.15 + Math.random() * 0.1,
       // A few puffs carry the body of the plume, most are barely there: vapour
       // is never an even fog, and that unevenness is most of what sells it.
       density: 0.3 + Math.pow(Math.random(), 1.7) * 0.95,
@@ -259,6 +269,7 @@ export function createSteamParticles({ origin, count = 120 }) {
       turn: (Math.random() - 0.5) * 1.1,
       spin: (Math.random() - 0.5) * 0.35,
       seed: Math.random(),
+      ...mouthPoint(),
     };
     seeds.push(seed);
 
@@ -328,6 +339,7 @@ export function createSteamParticles({ origin, count = 120 }) {
         seed.u -= 1;
         seed.side = Math.random() * 2 - 1;
         seed.phase = Math.random() * Math.PI * 2;
+        Object.assign(seed, mouthPoint());
       }
       const u = seed.u;
 
@@ -346,9 +358,9 @@ export function createSteamParticles({ origin, count = 120 }) {
       const wobbleX = Math.sin(elapsed * 0.45 + seed.phase) * spread * 0.55 + seed.side * spread * 0.6;
       const wobbleZ = Math.cos(elapsed * 0.37 + seed.phase * 1.4) * spread * 0.5;
 
-      const cx = origin.x + (ribbonX + lean) * anchor * width + wobbleX;
+      const cx = origin.x + seed.ox + (ribbonX + lean) * anchor * width + wobbleX;
       const cy = origin.y + height * lift;
-      const cz = origin.z + ribbonZ * anchor - 0.015 * lift + wobbleZ;
+      const cz = origin.z + seed.oz + ribbonZ * anchor - 0.015 * lift + wobbleZ;
 
       // It spreads and softens on the way up, then simply dissolves: no puff
       // holds its shape long enough to look blown out of a boiler.
@@ -393,7 +405,7 @@ export function createSteamParticles({ origin, count = 120 }) {
     material.uniforms.uColor.value.copy(tint);
     // White at midnight needs far less body than a grey veil against the day
     // sky: the same alpha reads as a solid column on one and as nothing on the other.
-    material.uniforms.uOpacity.value = (1.05 + (1 - night) * 1.1) * (1 + level * 0.22);
+    material.uniforms.uOpacity.value = (0.62 + (1 - night) * 1.55) * (1 + level * 0.22);
   }
 
   // Clicking the mug thickens the plume: denser, taller, wider, plus a gust.

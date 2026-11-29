@@ -31,6 +31,8 @@ const COLORS = {
   pen: '#d9c9a4',
   penTip: '#242a2b',
   penMetal: '#a7aaa4',
+  teaTag: '#e0c3a4',
+  teaTagInk: '#7d3a22',
 };
 
 // The mug holds coffee until the light turns, then rooibos. Interpolated so the
@@ -933,6 +935,57 @@ function createMug(hitMat) {
   coffee.position.y = 0.198;
   body.add(coffee);
 
+  // The paper tag of a rooibos bag, hung over the rim on the side away from the
+  // handle: a string down the wall and a small printed tag at its end. It is
+  // part of the drink, so it fades in and out with the hour instead of popping.
+  // A little emissive keeps the paper readable in the dark room, where a purely
+  // lit tag turns into another part of the mug's silhouette.
+  const tagMat = new THREE.MeshLambertMaterial({
+    color: COLORS.teaTag,
+    emissive: '#b39a7f',
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+  });
+  const tagInkMat = new THREE.MeshLambertMaterial({
+    color: COLORS.teaTagInk,
+    emissive: '#5a2b19',
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+  });
+  const teaTag = new THREE.Group();
+
+  // The mug is turned away from the camera, so the rim angle is chosen against
+  // that rotation: front-left of the cup, clear of the handle. The tag hangs
+  // a little outside the wall, where it is not swallowed by the ceramic.
+  const rimAngle = Math.PI * 0.407;
+  const rimDir = new THREE.Vector3(Math.cos(rimAngle), 0, Math.sin(rimAngle));
+  const rimPoint = new THREE.Vector3(rimDir.x * 0.099, 0.242, rimDir.z * 0.099);
+  const tagTop = rimPoint.clone().addScaledVector(rimDir, 0.03).add(new THREE.Vector3(0, -0.072, 0));
+  const stringDir = new THREE.Vector3().subVectors(tagTop, rimPoint);
+  const string = new THREE.Mesh(new THREE.CylinderGeometry(0.0021, 0.0021, stringDir.length(), 6, 1), tagMat);
+  string.position.copy(rimPoint).addScaledVector(stringDir, 0.5);
+  string.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), stringDir.clone().normalize());
+  teaTag.add(string);
+
+  const tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.067, 0.0024), tagMat);
+  tag.position.copy(tagTop).addScaledVector(rimDir, 0.006).add(new THREE.Vector3(0, -0.031, 0));
+  // Paper hangs with its face out of the cup, the way a real tag does.
+  tag.rotation.set(0.04, Math.atan2(rimDir.x, rimDir.z), -0.12);
+  teaTag.add(tag);
+
+  // A printed band and a stitch hole, so it reads as paper and not a white card.
+  const ink = new THREE.Mesh(new THREE.PlaneGeometry(0.034, 0.005), tagInkMat);
+  ink.position.set(0, 0.012, 0.0015);
+  tag.add(ink);
+  const stitch = new THREE.Mesh(new THREE.CircleGeometry(0.0042, 8), tagInkMat);
+  stitch.position.set(0, 0.0245, 0.0015);
+  tag.add(stitch);
+
+  teaTag.userData.materials = [tagMat, tagInkMat];
+  body.add(teaTag);
+
   const hit = createHitProxy(new THREE.CylinderGeometry(0.175, 0.175, 0.34, 12), hitMat);
   hit.position.y = 0.17;
   mug.add(hit);
@@ -941,7 +994,7 @@ function createMug(hitMat) {
   steamAnchor.position.set(0, 0.205, 0);
   body.add(steamAnchor);
 
-  return { mug, steamAnchor, coffeeMat };
+  return { mug, steamAnchor, coffeeMat, teaTag };
 }
 
 function createNotebookAndPen(textures, detailMat, hitMat) {
@@ -1342,6 +1395,7 @@ export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
     notebookHinge: notebookParts.hinge,
     notebookPage: notebookParts.page,
     coffeeMat: mugParts.coffeeMat,
+    teaTag: mugParts.teaTag,
     interact: { ringClicks: 0, steamClicks: 0, signature: false, notebookOpen: false },
     screenAnchor: laptopParts.screenAnchor,
     screenMat: laptopParts.screenMat,
@@ -1397,6 +1451,17 @@ export function updateWorkstation(workstation, elapsed, deltaTime, timeOfDay, at
   const tea = rooibosMix(atm ? atm.t : 0.5);
   workstation.coffeeMat.color.lerpColors(COFFEE_LIQUID, ROOIBOS_LIQUID, tea);
   workstation.coffeeMat.specular.lerpColors(COFFEE_SPECULAR, ROOIBOS_SPECULAR, tea);
+
+  // The bag only exists while the tea does: it rises into place as the rooibos
+  // arrives and sinks away again when the mug goes back to coffee.
+  const tagFade = Math.min(1, Math.max(0, (tea - 0.35) / 0.5));
+  workstation.teaTag.visible = tagFade > 0.01;
+  if (workstation.teaTag.visible) {
+    workstation.teaTag.position.y = (1 - tagFade) * -0.05;
+    workstation.teaTag.rotation.z = (1 - tagFade) * 0.4;
+    const tagMats = workstation.teaTag.userData.materials;
+    for (let i = 0; i < tagMats.length; i += 1) tagMats[i].opacity = tagFade;
+  }
 
   // Smooth levitation coupled with subtle pointer-reactive tilt.
   const px = pointer ? pointer.x : 0;
