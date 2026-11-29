@@ -183,19 +183,38 @@ const STEAM_FRAGMENT = /* glsl */ `
     );
   }
 
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float amp = 0.55;
+    for (int i = 0; i < 3; i++) {
+      v += noise(p) * amp;
+      p = p * 2.07 + vec2(7.3, 3.1);
+      amp *= 0.55;
+    }
+    return v;
+  }
+
   void main() {
-    // Each puff gets its own noise domain, so no two share a silhouette and the
-    // edge never reads as a circle.
     float a = vSeed * 6.2831853;
     vec2 p = mat2(cos(a), -sin(a), sin(a), cos(a)) * vUv;
 
-    float n = noise(p * 1.7 + vSeed * 19.0) * 0.66 + noise(p * 3.7 - vSeed * 7.0) * 0.34;
-    float r = length(p) + (n - 0.5) * 0.62;
-    float body = 1.0 - smoothstep(0.0, 1.02, r);
+    // The silhouette is not an ellipse: a slow domain warp curls its edge, and
+    // each puff has its own warp, so no two agree on a shape.
+    vec2 warp = vec2(fbm(p * 1.15 + vSeed * 6.0), fbm(p * 1.15 - vSeed * 4.0 + 3.7));
+    vec2 q = p * 1.35 + (warp - 0.35) * 1.1;
+
+    float shape = fbm(q + vSeed * 11.0);
+    float r = length(p) * (0.8 + shape * 0.5);
+    float body = smoothstep(1.0, 0.1, r);
+
+    // Vapour hangs in threads. A ridge of the noise field decides where a puff
+    // is thin enough to see through, which is what separates steam from smoke.
+    float thread = abs(fbm(q * 2.4 + vSeed * 17.0) - 0.5) * 2.0;
+    body *= 0.18 + 0.82 * smoothstep(0.75, 0.0, thread);
+    // And where the edge has begun, it dissolves into the air instead of ending.
+    body *= smoothstep(0.0, 0.3, 1.0 - r);
     body *= body;
-    // A finer octave thins the rim into vapour instead of a soft-edged blob.
-    body *= 0.45 + 0.55 * noise(p * 5.3 + vSeed * 31.0);
-    if (body < 0.004) discard;
+    if (body < 0.003) discard;
 
     gl_FragColor = vec4(uColor, body * vAlpha * uOpacity);
   }
@@ -232,7 +251,10 @@ export function createSteamParticles({ origin, count = 120 }) {
       // Barely taller than wide: long stretched shapes are what made the plume
       // read as a jet of steam rather than vapour.
       stretch: core ? 1.0 + Math.random() * 0.18 : 1.02 + Math.random() * 0.22,
-      weight: core ? 0.14 + Math.random() * 0.07 : 0.15 + Math.random() * 0.1,
+      weight: core ? 0.15 + Math.random() * 0.07 : 0.17 + Math.random() * 0.11,
+      // A few puffs carry the body of the plume, most are barely there: vapour
+      // is never an even fog, and that unevenness is most of what sells it.
+      density: 0.3 + Math.pow(Math.random(), 1.7) * 0.95,
       side: Math.random() * 2 - 1,
       turn: (Math.random() - 0.5) * 1.1,
       spin: (Math.random() - 0.5) * 0.35,
@@ -294,7 +316,7 @@ export function createSteamParticles({ origin, count = 120 }) {
     const width = 1 + level * 0.42 + g * 0.4;
     const speedScale = 1 + level * 0.16 + g * 0.3;
     // Density: more of the pool is alive with each click.
-    const alive = total * (0.66 + 0.34 * level);
+    const alive = total * (0.78 + 0.22 * level);
     // The air in the room: one slow lean the whole plume shares, so the ribbon
     // sways even at the height where the individual puffs are spent.
     const lean = Math.sin(elapsed * 0.23) * 0.06 + Math.sin(elapsed * 0.11 + 1.7) * 0.04;
@@ -317,10 +339,10 @@ export function createSteamParticles({ origin, count = 120 }) {
         Math.sin(lift * 3.8 - elapsed * 0.62) * 0.105 +
         Math.sin(lift * 1.5 - elapsed * 0.3 + 1.3) * 0.06;
       const ribbonZ = Math.cos(lift * 2.6 - elapsed * 0.44) * 0.065;
-      const anchor = lift * lift * 0.55 + lift * 0.45;
+      const anchor = lift * lift * 0.5 + lift * 0.55;
 
       // Individual straying: a whisper at the rim, loose haze higher up.
-      const spread = (0.006 + lift * lift * 0.1 * seed.drift) * width;
+      const spread = (0.012 + lift * 0.03 * seed.drift + lift * lift * 0.1 * seed.drift) * width;
       const wobbleX = Math.sin(elapsed * 0.45 + seed.phase) * spread * 0.55 + seed.side * spread * 0.6;
       const wobbleZ = Math.cos(elapsed * 0.37 + seed.phase * 1.4) * spread * 0.5;
 
@@ -330,7 +352,7 @@ export function createSteamParticles({ origin, count = 120 }) {
 
       // It spreads and softens on the way up, then simply dissolves: no puff
       // holds its shape long enough to look blown out of a boiler.
-      const grow = (0.72 + 1.1 * lift) * width;
+      const grow = (0.7 + 0.8 * lift) * width;
       const w = seed.width * grow;
       const h = w * seed.stretch;
 
@@ -338,7 +360,11 @@ export function createSteamParticles({ origin, count = 120 }) {
       // Falls away early, so the plume thins into the room instead of ending.
       const fadeOut = Math.pow(1 - u, 1.35);
       const active = Math.min(1, Math.max(0, alive - i));
-      const alpha = fadeIn * fadeOut * active * seed.weight;
+      // The air right over a hot cup is still clear: the vapour only turns
+      // visible once it has cooled a little, so it gathers with height instead
+      // of starting as a solid band at the rim.
+      const cooled = 0.35 + 0.65 * Math.min(1, lift * 2.4);
+      const alpha = fadeIn * fadeOut * active * cooled * seed.weight * seed.density;
       const rot = seed.turn + Math.sin(elapsed * 0.5 + seed.phase) * seed.spin;
 
       const base = i * 4;
@@ -367,7 +393,7 @@ export function createSteamParticles({ origin, count = 120 }) {
     material.uniforms.uColor.value.copy(tint);
     // White at midnight needs far less body than a grey veil against the day
     // sky: the same alpha reads as a solid column on one and as nothing on the other.
-    material.uniforms.uOpacity.value = (0.9 + (1 - night) * 1.05) * (1 + level * 0.22);
+    material.uniforms.uOpacity.value = (1.05 + (1 - night) * 1.1) * (1 + level * 0.22);
   }
 
   // Clicking the mug thickens the plume: denser, taller, wider, plus a gust.
