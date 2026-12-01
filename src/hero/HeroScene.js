@@ -426,8 +426,14 @@ export class HeroScene {
     this._zoomCooldownUntil = performance.now() + 800;
     this.hoverPart = null;
     this._bookDrag = null;
+    if (this._sketchDrag) {
+      this._sketchDrag = null;
+      this.workstation.notebookApi?.endSketchStroke();
+    }
+    this.sound.stopPenStroke();
     if (part === 'notebook' && this.workstation.notebookApi) {
       this.workstation.notebookApi.setHoverSide(null);
+      this.workstation.notebookApi.setPenCursor(null, false);
     }
     const hold = this.elapsed + MOMENT_HOLD;
     if (part === 'laptop' && this.workstation.interact.signature) this.signatureUntil = hold;
@@ -440,6 +446,11 @@ export class HeroScene {
     // The single way back out, shared by the visible chip, Escape, a click on the
     // water, and leaving the hero.
     this._pinch = null;
+    if (this._sketchDrag) {
+      this._sketchDrag = null;
+      this.workstation.notebookApi?.endSketchStroke();
+    }
+    this.sound.stopPenStroke();
     if (this.zoom.part) this.zoom.desired = 0;
   };
 
@@ -832,10 +843,18 @@ export class HeroScene {
         );
         const uv = this._pickSketchUv();
         if (uv) {
+          const drag = this._sketchDrag;
+          const dist = Math.hypot(uv.x - drag.lastX, uv.y - drag.lastY);
+          const dtSec = Math.max((now - drag.lastTime) / 1000, 0.008);
+          drag.lastX = uv.x;
+          drag.lastY = uv.y;
+          drag.lastTime = now;
           this._lastSketchUv = uv;
           this.workstation.notebookApi.moveSketchStroke(uv.x, uv.y);
           this.workstation.notebookApi.setPenCursor(uv, true);
-          this.sound.playPenScratch(0.6);
+          if (dist > 0.0008) {
+            this.sound.updatePenDraw(Math.min(1, (dist / dtSec) / 1.4));
+          }
         }
       }
       return;
@@ -1003,10 +1022,15 @@ export class HeroScene {
         const uv = this._pickSketchUv();
         if (uv) {
           this._lastSketchUv = uv;
-          this._sketchDrag = { pointerId: event.pointerId };
+          this._sketchDrag = {
+            pointerId: event.pointerId,
+            lastX: uv.x,
+            lastY: uv.y,
+            lastTime: performance.now(),
+          };
           api.beginSketchStroke(uv.x, uv.y);
           api.setPenCursor(uv, true);
-          this.sound.playPenScratch(0.35);
+          this.sound.updatePenDraw(0.25);
           return;
         }
       }
@@ -1160,6 +1184,7 @@ export class HeroScene {
       this._sketchDrag = null;
       this.workstation.notebookApi.endSketchStroke();
       this.workstation.notebookApi.setPenCursor(this._lastSketchUv, false);
+      this.sound.stopPenStroke();
       return;
     }
 
@@ -1185,6 +1210,7 @@ export class HeroScene {
       this._sketchDrag = null;
       this.workstation.notebookApi.endSketchStroke();
     }
+    this.sound.stopPenStroke();
     this.workstation.notebookApi.setPenCursor(null, false);
     if (this._bookDrag) {
       if (this._bookDrag.active) this.workstation.notebookApi.endDrag(0);
@@ -1383,6 +1409,16 @@ export class HeroScene {
     this._observe();
     this.isVisible = true;
     this._resume();
+    if (!this.sound.isMuted()) {
+      const warm = () => {
+        if (!this.disposed) this.sound.preload();
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(warm, { timeout: 1200 });
+      } else {
+        window.setTimeout(warm, 400);
+      }
+    }
   }
 
   stop() {
