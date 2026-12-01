@@ -254,6 +254,12 @@ const smoothstep = (edge0, edge1, x) => {
   return t * t * (3 - 2 * t);
 };
 
+const _sunDayColor = new THREE.Color('#fff4d6');
+const _sunWarmColor = new THREE.Color('#ff8e52');
+const _coronaDayColor = new THREE.Color('#ffcf86');
+const _coronaWarmColor = new THREE.Color('#e8502e');
+const _moonTintColor = new THREE.Color('#b9d2f4');
+
 export function createCelestialSystem() {
   const sunGeo = new THREE.PlaneGeometry(1, 1);
   const sunMat = new THREE.ShaderMaterial({
@@ -362,10 +368,10 @@ export function updateCelestialSystem(celestial, camera, cameraBase, cameraLook,
 
   const warmBlend = clamp01(horizonProximity * 0.92);
   const sunColorDay = celestial.sunMat.uniforms.uColor.value;
-  sunColorDay.set('#fff4d6').lerp(new THREE.Color('#ff8e52'), warmBlend);
+  sunColorDay.copy(_sunDayColor).lerp(_sunWarmColor, warmBlend);
   celestial.sunMat.uniforms.uCoronaColor.value
-    .set('#ffcf86')
-    .lerp(new THREE.Color('#e8502e'), warmBlend);
+    .copy(_coronaDayColor)
+    .lerp(_coronaWarmColor, warmBlend);
 
   const sunOpacity = smoothstep(0.22, 0.27, t) * (1.0 - smoothstep(0.76, 0.81, t));
   celestial.sunMat.uniforms.uOpacity.value = sunOpacity;
@@ -419,7 +425,7 @@ export function updateCelestialSystem(celestial, camera, cameraBase, cameraLook,
 
   celestial.celestialColor
     .copy(sunColorDay)
-    .lerp(new THREE.Color('#b9d2f4'), handoff);
+    .lerp(_moonTintColor, handoff);
 
   celestial.celestialPower = THREE.MathUtils.lerp(
     0.85 + horizonProximity * 0.75,

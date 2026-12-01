@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createGlowSprite } from './sky.js';
+import { createNotebook } from './notebook.js';
+import { createKeyboardController } from './keyboard.js';
 
 const MONO = "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace";
 
@@ -23,14 +25,6 @@ const COLORS = {
   mug: '#efe7d8',
   coffee: '#2a1710',
   coaster: '#a38b6b',
-  notebookCover: '#37594b',
-  notebookSpine: '#2a463b',
-  notebookPages: '#e7e0cf',
-  notebookBand: '#1c2a24',
-  ribbon: '#a2593b',
-  pen: '#d9c9a4',
-  penTip: '#242a2b',
-  penMetal: '#a7aaa4',
   teaTag: '#e0c3a4',
   teaTagInk: '#7d3a22',
 };
@@ -92,6 +86,12 @@ export function createTerminalTexture() {
     texture,
     lastDraw: -10,
     lastTier: -1,
+    signatureReveal: 1,
+    signatureStartedAt: -10,
+    shellActive: false,
+    inputBuffer: '',
+    outputLine: '',
+    dirty: false,
   };
 
   drawTerminal(terminal, 0, 'day');
@@ -265,6 +265,18 @@ function drawSignature(terminal, elapsed, paletteKey, tier) {
 
   ctx.fillStyle = 'rgba(0,0,0,0.16)';
   for (let sy = 32; sy < h; sy += 4) ctx.fillRect(0, sy, w, 1);
+
+  // Phosphor top-to-bottom scan-in sweep when revealing the signature.
+  const reveal = terminal.signatureReveal ?? 1;
+  if (reveal < 0.995) {
+    const scanY = 32 + (h - 32) * reveal;
+    ctx.fillStyle = '#071712';
+    ctx.fillRect(0, scanY, w, h - scanY);
+    ctx.fillStyle = hexColor(_sigHead);
+    ctx.globalAlpha = 0.85 * (1 - reveal);
+    ctx.fillRect(0, Math.max(32, scanY - 3), w, 3);
+    ctx.globalAlpha = 1;
+  }
 }
 
 function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
@@ -372,13 +384,29 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   ctx.globalAlpha = 1;
 
   y += 42;
-  ctx.fillStyle = accent;
-  ctx.globalAlpha = Math.floor(elapsed * 1.8) % 2 === 0 ? 0.95 : 0.12;
-  ctx.fillRect(34, y - 13, 9, 16);
-  ctx.globalAlpha = 1;
-  ctx.font = `400 11.5px ${MONO}`;
-  ctx.fillStyle = dim;
-  ctx.fillText('local-first · 4 projects', 52, y);
+  if (terminal.shellActive || terminal.inputBuffer || terminal.outputLine) {
+    if (terminal.outputLine) {
+      ctx.font = `400 11px ${MONO}`;
+      ctx.fillStyle = ink;
+      ctx.fillText(terminal.outputLine.slice(0, 44), 34, y - 20);
+    }
+    ctx.font = `500 13px ${MONO}`;
+    ctx.fillStyle = accent;
+    const prompt = `$ ${terminal.inputBuffer}`;
+    ctx.fillText(prompt, 34, y);
+    const cursorX = 34 + ctx.measureText(prompt).width + 3;
+    ctx.globalAlpha = Math.floor(elapsed * 2.2) % 2 === 0 ? 0.95 : 0.15;
+    ctx.fillRect(Math.min(w - 42, cursorX), y - 12, 8, 15);
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = Math.floor(elapsed * 1.8) % 2 === 0 ? 0.95 : 0.12;
+    ctx.fillRect(34, y - 13, 9, 16);
+    ctx.globalAlpha = 1;
+    ctx.font = `400 11.5px ${MONO}`;
+    ctx.fillStyle = dim;
+    ctx.fillText('local-first · 4 projects', 52, y);
+  }
 
   // Print-style scanlines, drawn last so the screen feels physical.
   ctx.fillStyle = 'rgba(0,0,0,0.12)';
@@ -392,20 +420,33 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   ctx.fillRect(0, 0, w, h);
 }
 
-// Throttled to ~9 fps so cursor/progress feels live without 60 fps texture uploads.
+// Throttled to ~9 fps (~18 fps during signature scan-in) so cursor/progress feels live.
 export function updateTerminalTexture(terminal, elapsed, atm = null) {
   const phaseKey = (atm && atm.key) || 'day';
   const tier = (TIERS[phaseKey] || TIERS.day).idx;
   const signature = Boolean(terminal.signature);
+  if (signature && !terminal.lastSignature) {
+    terminal.signatureStartedAt = elapsed;
+    terminal.signatureReveal = 0;
+  }
+  if (signature) {
+    terminal.signatureReveal = Math.min(1, Math.max(0, (elapsed - terminal.signatureStartedAt) / 0.36));
+  } else {
+    terminal.signatureReveal = 1;
+  }
+  const interval = signature && terminal.signatureReveal < 1 ? 1 / 24 : 1 / 9;
   const signatureKey = signature
     ? signaturePalette(atm ? atm.coreColor : TIERS[phaseKey].accent)
     : '';
   const due =
-    elapsed - terminal.lastDraw > 1 / 9 ||
+    terminal.dirty ||
+    elapsed - terminal.lastDraw > interval ||
     tier !== terminal.lastTier ||
     signature !== terminal.lastSignature ||
     signatureKey !== terminal.lastSignatureKey;
   if (!due) return;
+
+  terminal.dirty = false;
 
   terminal.lastDraw = elapsed;
   terminal.lastTier = tier;
@@ -486,109 +527,6 @@ function createPageTexture() {
   ctx.fillRect(0, 0, 32, 32);
   ctx.fillStyle = 'rgba(120,108,88,0.22)';
   for (let y = 3; y < 32; y += 6) ctx.fillRect(0, y, 32, 2);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-/* The notebook's first page: the Antigravity mark, drawn on the paper. */
-
-// The open "A" of the Antigravity mark, traced at 640 x 640.
-const ANTIGRAVITY_PATH = `
-  M 28 594
-  C 12 606 16 620 34 626
-  C 66 636 104 624 132 600
-  C 162 580 186 538 208 490
-  C 230 428 260 390 294 370
-  C 320 356 346 360 370 380
-  C 396 404 416 444 434 482
-  C 452 520 470 556 488 580
-  C 510 614 552 630 584 620
-  C 608 612 624 600 618 580
-  C 600 548 578 514 558 474
-  C 534 424 512 366 494 310
-  C 474 248 456 186 436 134
-  C 414 82 382 38 344 20
-  C 324 11 306 11 290 11
-  C 250 11 222 50 206 108
-  C 186 168 174 238 160 300
-  C 142 374 118 452 92 506
-  C 74 548 50 578 26 600
-  Z
-`;
-
-function drawAntigravityMark(ctx, cx, cy, size) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  // A hair off-square, like it was placed by hand.
-  ctx.rotate(-0.028);
-  ctx.scale(size / 640, size / 640);
-  ctx.translate(-320, -320);
-  ctx.clip(new Path2D(ANTIGRAVITY_PATH));
-
-  const wash = ctx.createLinearGradient(190, 0, 390, 640);
-  wash.addColorStop(0, '#a8c85c');
-  wash.addColorStop(0.34, '#7cc07a');
-  wash.addColorStop(0.62, '#5d9ad8');
-  wash.addColorStop(1, '#3f7dcb');
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, 640, 640);
-
-  const blobs = [
-    [226, 118, 170, '#cbd250', 0.95],
-    [372, 78, 150, '#e4643f', 0.95],
-    [452, 208, 150, '#b25a86', 0.72],
-    [330, 380, 210, '#3f7fd2', 0.85],
-    [54, 566, 100, '#d2e8f7', 0.85],
-    [586, 548, 105, '#d2e8f7', 0.8],
-  ];
-  for (const [x, y, r, color, alpha] of blobs) {
-    const blob = ctx.createRadialGradient(x, y, 0, x, y, r);
-    blob.addColorStop(0, color);
-    blob.addColorStop(1, `${color}00`);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = blob;
-    ctx.fillRect(0, 0, 640, 640);
-  }
-
-  ctx.restore();
-}
-
-function createNotebookPageTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 720;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = '#f2ebdb';
-  ctx.fillRect(0, 0, 512, 720);
-
-  // Gutter shadow along the spine, then a soft vignette: the page is not a plane.
-  const gutter = ctx.createLinearGradient(0, 0, 64, 0);
-  gutter.addColorStop(0, 'rgba(112,92,64,0.24)');
-  gutter.addColorStop(1, 'rgba(112,92,64,0)');
-  ctx.fillStyle = gutter;
-  ctx.fillRect(0, 0, 64, 720);
-
-  const vignette = ctx.createRadialGradient(250, 360, 130, 250, 360, 560);
-  vignette.addColorStop(0, 'rgba(255,255,255,0.12)');
-  vignette.addColorStop(1, 'rgba(104,84,58,0.16)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, 512, 720);
-
-  drawAntigravityMark(ctx, 236, 300, 318);
-
-  // Paper grain: sparse specks so the ink and the page share one surface.
-  const rand = seededRandom(23);
-  for (let i = 0; i < 2600; i += 1) {
-    const x = rand() * 512;
-    const y = rand() * 720;
-    ctx.fillStyle = rand() > 0.45
-      ? `rgba(255,255,255,${(0.05 + rand() * 0.1).toFixed(3)})`
-      : `rgba(104,88,62,${(0.03 + rand() * 0.06).toFixed(3)})`;
-    ctx.fillRect(x, y, 1 + rand() * 1.6, 1 + rand() * 1.4);
-  }
-
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -763,7 +701,7 @@ function createLaptop(terminal, detailMat, textures) {
     shininess: 58,
   });
   const keyMat = new THREE.MeshPhongMaterial({
-    color: COLORS.keyboard,
+    color: '#ffffff',
     specular: '#3a403c',
     shininess: 24,
   });
@@ -802,22 +740,32 @@ function createLaptop(terminal, detailMat, textures) {
   ];
   const keyCount = rows.reduce((sum, row) => sum + row.length, 0);
   const keys = new THREE.InstancedMesh(keyGeo, keyMat, keyCount);
+  const keySpecs = [];
   let keyIndex = 0;
   const rowWidth = 13 * pitchX;
   rows.forEach((row, r) => {
     let cursor = -rowWidth / 2;
     for (const units of row) {
       const width = units * pitchX;
-      _dummy.position.set(cursor + width / 2, deckY + 0.0028, wellZ + (r - 2) * pitchZ);
+      const kx = cursor + width / 2;
+      const ky = deckY + 0.0028;
+      const kz = wellZ + (r - 2) * pitchZ;
+      const sx = (width - 0.011) / 0.044;
+      const sz = r === 0 ? 0.62 : 1;
+      _dummy.position.set(kx, ky, kz);
       _dummy.rotation.set(0, 0, 0);
-      _dummy.scale.set((width - 0.011) / 0.044, 1, r === 0 ? 0.62 : 1);
+      _dummy.scale.set(sx, 1, sz);
       _dummy.updateMatrix();
       keys.setMatrixAt(keyIndex, _dummy.matrix);
+      keys.setColorAt(keyIndex, _color.set(COLORS.keyboard));
+      keySpecs.push({ x: kx, y: ky, z: kz, sx, sz });
       keyIndex += 1;
       cursor += width;
     }
   });
   keys.instanceMatrix.needsUpdate = true;
+  if (keys.instanceColor) keys.instanceColor.needsUpdate = true;
+  keys.userData.laptopPart = 'keys';
   laptop.add(keys);
 
   // Backlight seam between keyboard and hinge (the original accent strip).
@@ -849,6 +797,7 @@ function createLaptop(terminal, detailMat, textures) {
   });
   const bezel = new THREE.Mesh(new THREE.PlaneGeometry(LW - 0.014, LH - 0.014), bezelMat);
   bezel.position.set(0, lidY, LT / 2 + 0.0006);
+  bezel.userData.laptopPart = 'screen';
   lidPivot.add(bezel);
 
   const screenMat = new THREE.MeshBasicMaterial({
@@ -857,6 +806,7 @@ function createLaptop(terminal, detailMat, textures) {
   });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.775, 0.484), screenMat);
   screen.position.set(0, lidY + 0.012, LT / 2 + 0.0013);
+  screen.userData.laptopPart = 'screen';
   lidPivot.add(screen);
 
   // A broad, low-opacity halo behind the lid: the screen spills light around
@@ -886,7 +836,7 @@ function createLaptop(terminal, detailMat, textures) {
   keyboardAnchor.position.set(0, 0.05, -0.04);
   laptop.add(keyboardAnchor);
 
-  return { laptop, screenMat, glowMat, screenAnchor, keyboardAnchor, lidPivot, screenGlow };
+  return { laptop, screenMat, glowMat, screenAnchor, keyboardAnchor, lidPivot, screenGlow, keys, keySpecs };
 }
 
 function createMug(hitMat) {
@@ -935,6 +885,19 @@ function createMug(hitMat) {
   coffee.position.y = 0.198;
   body.add(coffee);
 
+  // Subtle concentric ripple ring on the liquid surface when the mug is tapped.
+  const coffeeRippleMat = new THREE.MeshBasicMaterial({
+    color: '#ffe8d2',
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const coffeeRipple = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.032, 28), coffeeRippleMat);
+  coffeeRipple.rotation.x = -Math.PI / 2;
+  coffeeRipple.position.y = 0.199;
+  coffeeRipple.visible = false;
+  body.add(coffeeRipple);
+
   // The paper tag of a rooibos bag, hung over the rim on the side away from the
   // handle: a string down the wall and a small printed tag at its end. It is
   // part of the drink, so it fades in and out with the hour instead of popping.
@@ -955,6 +918,8 @@ function createMug(hitMat) {
     side: THREE.DoubleSide,
   });
   const teaTag = new THREE.Group();
+  const teaPivot = new THREE.Group();
+  teaTag.add(teaPivot);
 
   // The mug is turned away from the camera, so the rim angle is chosen against
   // that rotation: front-left of the cup, clear of the handle. The tag hangs
@@ -962,18 +927,22 @@ function createMug(hitMat) {
   const rimAngle = Math.PI * 0.407;
   const rimDir = new THREE.Vector3(Math.cos(rimAngle), 0, Math.sin(rimAngle));
   const rimPoint = new THREE.Vector3(rimDir.x * 0.099, 0.242, rimDir.z * 0.099);
-  const tagTop = rimPoint.clone().addScaledVector(rimDir, 0.03).add(new THREE.Vector3(0, -0.072, 0));
-  const stringDir = new THREE.Vector3().subVectors(tagTop, rimPoint);
-  const string = new THREE.Mesh(new THREE.CylinderGeometry(0.0021, 0.0021, stringDir.length(), 6, 1), tagMat);
-  string.position.copy(rimPoint).addScaledVector(stringDir, 0.5);
-  string.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), stringDir.clone().normalize());
-  teaTag.add(string);
+  teaPivot.position.copy(rimPoint);
+
+  const tagTopLocal = rimDir.clone().multiplyScalar(0.03).add(new THREE.Vector3(0, -0.072, 0));
+  const string = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.0021, 0.0021, tagTopLocal.length(), 6, 1),
+    tagMat,
+  );
+  string.position.copy(tagTopLocal).multiplyScalar(0.5);
+  string.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tagTopLocal.clone().normalize());
+  teaPivot.add(string);
 
   const tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.067, 0.0024), tagMat);
-  tag.position.copy(tagTop).addScaledVector(rimDir, 0.006).add(new THREE.Vector3(0, -0.031, 0));
+  tag.position.copy(tagTopLocal).addScaledVector(rimDir, 0.006).add(new THREE.Vector3(0, -0.031, 0));
   // Paper hangs with its face out of the cup, the way a real tag does.
   tag.rotation.set(0.04, Math.atan2(rimDir.x, rimDir.z), -0.12);
-  teaTag.add(tag);
+  teaPivot.add(tag);
 
   // A printed band and a stitch hole, so it reads as paper and not a white card.
   const ink = new THREE.Mesh(new THREE.PlaneGeometry(0.034, 0.005), tagInkMat);
@@ -984,6 +953,7 @@ function createMug(hitMat) {
   tag.add(stitch);
 
   teaTag.userData.materials = [tagMat, tagInkMat];
+  teaTag.userData.pivot = teaPivot;
   body.add(teaTag);
 
   const hit = createHitProxy(new THREE.CylinderGeometry(0.175, 0.175, 0.34, 12), hitMat);
@@ -994,122 +964,7 @@ function createMug(hitMat) {
   steamAnchor.position.set(0, 0.205, 0);
   body.add(steamAnchor);
 
-  return { mug, steamAnchor, coffeeMat, teaTag };
-}
-
-function createNotebookAndPen(textures, detailMat, hitMat) {
-  const group = new THREE.Group();
-  group.position.set(LAYOUT.notebook.x, TOP, LAYOUT.notebook.z);
-  group.rotation.y = LAYOUT.notebook.ry;
-
-  const NW = 0.42;
-  const ND = 0.58;
-
-  const coverMat = new THREE.MeshLambertMaterial({ color: COLORS.notebookCover });
-
-  const back = new THREE.Mesh(
-    place(new RoundedBoxGeometry(NW, 0.006, ND, 2, 0.0025), 0, 0.003, 0),
-    coverMat,
-  );
-  group.add(back);
-
-  // The lid and its elastic share a hinge on the spine, so a click can swing
-  // the whole cover open instead of sliding a flat panel sideways.
-  const hinge = new THREE.Group();
-  hinge.position.set(-NW / 2 + 0.004, 0.042, 0);
-  group.add(hinge);
-
-  const front = new THREE.Mesh(
-    place(new RoundedBoxGeometry(NW, 0.006, ND, 2, 0.0025), NW / 2 - 0.004, -0.003, 0),
-    coverMat,
-  );
-  hinge.add(front);
-
-  const pagesMat = new THREE.MeshLambertMaterial({
-    color: COLORS.notebookPages,
-    map: textures.pages,
-  });
-  const pages = new THREE.Mesh(new RoundedBoxGeometry(NW - 0.016, 0.031, ND - 0.014, 1, 0.003), pagesMat);
-  pages.position.set(0.006, 0.0215, 0);
-  group.add(pages);
-
-  // The first page only exists once the cover is open. It fades in with the lid
-  // and carries the Antigravity mark, so a closed book shows nothing odd.
-  const pageMat = new THREE.MeshLambertMaterial({
-    map: textures.notebookPage,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  const pageGeometry = new THREE.PlaneGeometry(NW - 0.026, ND - 0.026);
-  pageGeometry.rotateX(-Math.PI / 2);
-  const page = new THREE.Mesh(pageGeometry, pageMat);
-  page.position.set(0.006, 0.0373, 0);
-  page.renderOrder = 1;
-  page.visible = false;
-  group.add(page);
-
-  // Spine, elastic band and the ribbon marker hanging over the front edge.
-  const details = new THREE.Mesh(
-    merge([
-      place(
-        paint(new THREE.CylinderGeometry(0.0215, 0.0215, ND, 16), COLORS.notebookSpine),
-        -NW / 2 + 0.004, 0.0215, 0, Math.PI / 2, 0, 0,
-      ),
-      place(paint(new THREE.BoxGeometry(0.014, 0.0446, ND + 0.004), COLORS.notebookBand), NW / 2 - 0.05, 0.0215, 0),
-      place(paint(new THREE.BoxGeometry(0.013, 0.0016, 0.08), COLORS.ribbon), 0.07, 0.011, ND / 2 + 0.036, 0.24, 0.12, 0),
-    ]),
-    detailMat,
-  );
-  group.add(details);
-
-  // The pen lies on the desk just beside the book's long edge, flat and still,
-  // aligned with the cover, the way it was set down after the last note.
-  const pen = new THREE.Group();
-  pen.position.set(NW / 2 + 0.19, 0.0086, 0.09);
-  pen.rotation.y = 0.25;
-
-  // A soft contact shadow grounds the pen the same way the prop decals do.
-  const penShadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.4, 0.1),
-    new THREE.MeshBasicMaterial({
-      color: '#000000',
-      map: textures.radial,
-      transparent: true,
-      opacity: 0.3,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    }),
-  );
-  penShadow.rotation.x = -Math.PI / 2;
-  penShadow.position.y = -0.0068;
-  pen.add(penShadow);
-  const barrelMat = new THREE.MeshPhongMaterial({ color: COLORS.pen, specular: '#6c6455', shininess: 52 });
-  const barrel = new THREE.Mesh(
-    place(new THREE.CylinderGeometry(0.0085, 0.0085, 0.3, 14), 0, 0, 0, 0, 0, Math.PI / 2),
-    barrelMat,
-  );
-  pen.add(barrel);
-  const penParts = new THREE.Mesh(
-    merge([
-      place(paint(new THREE.ConeGeometry(0.0085, 0.04, 14), COLORS.penTip), 0.17, 0, 0, 0, 0, -Math.PI / 2),
-      place(paint(new THREE.CylinderGeometry(0.0089, 0.0089, 0.05, 14), COLORS.penTip), -0.165, 0, 0, 0, 0, Math.PI / 2),
-      place(paint(new THREE.CylinderGeometry(0.0092, 0.0092, 0.008, 14), COLORS.penMetal), -0.136, 0, 0, 0, 0, Math.PI / 2),
-      place(paint(new THREE.BoxGeometry(0.085, 0.0028, 0.0042), COLORS.penMetal), -0.13, 0.0098, 0),
-    ]),
-    detailMat,
-  );
-  pen.add(penParts);
-  group.add(pen);
-
-  // A generous, invisible target: the book is small and nearly flat on the desk.
-  const hit = createHitProxy(new THREE.BoxGeometry(NW + 0.08, 0.16, ND + 0.08), hitMat);
-  hit.position.set(0, 0.07, 0);
-  group.add(hit);
-
-  return { notebook: group, hinge, page };
+  return { mug, steamAnchor, coffeeMat, coffeeRipple, teaTag };
 }
 
 /* Orb: faceted core, fresnel glass shell, comet rings, satellites, halos */
@@ -1340,7 +1195,14 @@ function createGlints(pixelRatio) {
 
 /* Assembly & per-frame update */
 
-export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
+export function createWorkstationGroup({
+  pixelRatio = 1,
+  maxAnisotropy = 4,
+  onNotebookFlip = null,
+  onNotebookCover = null,
+  onKeyClick = null,
+  onShellCommand = null,
+} = {}) {
   const group = new THREE.Group();
   group.position.y = 1.02;
 
@@ -1348,7 +1210,6 @@ export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
     wood: createWoodTexture(),
     radial: createRadialTexture(),
     pages: createPageTexture(),
-    notebookPage: createNotebookPageTexture(),
   };
   const detailMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -1357,7 +1218,16 @@ export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
   const deskParts = createDesk(textures);
   const laptopParts = createLaptop(terminal, detailMat, textures);
   const mugParts = createMug(hitMat);
-  const notebookParts = createNotebookAndPen(textures, detailMat, hitMat);
+  const notebookParts = createNotebook({
+    textures,
+    detailMat,
+    hitMat,
+    position: { x: LAYOUT.notebook.x, y: TOP, z: LAYOUT.notebook.z },
+    rotationY: LAYOUT.notebook.ry,
+    maxAnisotropy,
+    onFlipSound: onNotebookFlip,
+    onCoverSound: onNotebookCover,
+  });
   const coreParts = createGeometricCore(hitMat);
   const glints = createGlints(pixelRatio);
 
@@ -1365,7 +1235,7 @@ export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
     deskParts.desk,
     laptopParts.laptop,
     mugParts.mug,
-    notebookParts.notebook,
+    notebookParts.group,
     coreParts.group,
     glints.points,
   );
@@ -1381,7 +1251,61 @@ export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
   coreParts.group.userData.interactive = 'orb';
   mugParts.mug.userData.interactive = 'mug';
   laptopParts.laptop.userData.interactive = 'laptop';
-  notebookParts.notebook.userData.interactive = 'notebook';
+  notebookParts.group.userData.interactive = 'notebook';
+
+  const interact = {
+    ringClicks: 0,
+    steamClicks: 0,
+    signature: false,
+    notebookOpen: false,
+    hoverPart: null,
+    orbPulse: 0,
+    mugPulse: 0,
+    signaturePulse: 0,
+    reducedMotion: false,
+  };
+
+  const keyboard = createKeyboardController({
+    onKeyClick,
+    onChar(ch) {
+      if (terminal.signature) {
+        interact.signature = false;
+        terminal.signature = false;
+      }
+      terminal.shellActive = true;
+      if (terminal.inputBuffer.length < 24) {
+        terminal.inputBuffer += ch;
+      }
+      terminal.dirty = true;
+    },
+    onBackspace() {
+      if (terminal.signature) {
+        interact.signature = false;
+        terminal.signature = false;
+      }
+      if (terminal.inputBuffer.length > 0) {
+        terminal.inputBuffer = terminal.inputBuffer.slice(0, -1);
+      } else {
+        terminal.outputLine = '';
+        terminal.shellActive = false;
+      }
+      terminal.dirty = true;
+    },
+    onEnter() {
+      if (terminal.signature) {
+        interact.signature = false;
+        terminal.signature = false;
+      }
+      const cmd = terminal.inputBuffer.trim();
+      terminal.inputBuffer = '';
+      terminal.shellActive = true;
+      if (onShellCommand) {
+        const reply = onShellCommand(cmd);
+        if (reply !== undefined) terminal.outputLine = reply;
+      }
+      terminal.dirty = true;
+    },
+  });
 
   const workstation = {
     group,
@@ -1391,18 +1315,25 @@ export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
     core: coreParts,
     glints,
     textures,
-    notebook: notebookParts.notebook,
+    notebook: notebookParts.group,
     notebookHinge: notebookParts.hinge,
-    notebookPage: notebookParts.page,
+    notebookPage: notebookParts.focusAnchor,
+    notebookApi: notebookParts.api,
+    keyboard,
+    keys: laptopParts.keys,
+    keySpecs: laptopParts.keySpecs,
     coffeeMat: mugParts.coffeeMat,
+    coffeeRipple: mugParts.coffeeRipple,
     teaTag: mugParts.teaTag,
-    interact: { ringClicks: 0, steamClicks: 0, signature: false, notebookOpen: false },
+    interact,
     screenAnchor: laptopParts.screenAnchor,
     screenMat: laptopParts.screenMat,
     screenGlow: laptopParts.screenGlow,
     glowMat: laptopParts.glowMat,
     screenMesh: laptopParts.laptop,
     baseY: group.position.y,
+    floatOffset: 0,
+    orbYOffset: 0,
     localPoints: {
       keyboard: keyboardLocal,
       core: coreParts.group.position.clone(),
@@ -1417,7 +1348,14 @@ export function createWorkstationGroup({ pixelRatio = 1 } = {}) {
       ringOrbitA: 0.4,
       ringOrbitB: 2.1,
       orbitAngle: 0,
-      notebookOpen: 0,
+      ringBoostCurrent: 1,
+      orbPulse: 0,
+      mugRecoil: 0,
+      signatureFlash: 0,
+      teaTagAngle: 0,
+      teaTagVel: 0,
+      hoverOrb: 0,
+      keyPulseStep: -1,
     },
     pixelRatio,
   };
@@ -1441,16 +1379,66 @@ const MOTE_SEEDS = [
   [0.05, 0.3, 0.4, 4.8],
 ];
 
-export function updateWorkstation(workstation, elapsed, deltaTime, timeOfDay, atm, pointer) {
-  const { group, core, terminal, screenMat, glowMat, anim, spill, glints } = workstation;
+export function updateWorkstation(
+  workstation,
+  elapsed,
+  deltaTime,
+  timeOfDay,
+  atm,
+  pointer,
+  celestialDirX = 0,
+) {
+  const { group, core, terminal, screenMat, glowMat, anim, spill, glints, interact } = workstation;
   const dt = Math.min(Math.max(deltaTime || 0, 0), 0.05);
   const night = timeOfDay;
+  const reducedMotion = Boolean(interact?.reducedMotion);
+
+  // Consume one-shot click pulses.
+  if (interact.orbPulse > 0) {
+    anim.orbPulse = Math.min(1, anim.orbPulse + interact.orbPulse);
+    interact.orbPulse = 0;
+  }
+  if (interact.mugPulse > 0) {
+    anim.mugRecoil = Math.min(1, anim.mugRecoil + interact.mugPulse);
+    interact.mugPulse = 0;
+  }
+  if (interact.signaturePulse > 0) {
+    anim.signatureFlash = Math.min(1, anim.signatureFlash + interact.signaturePulse);
+    interact.signaturePulse = 0;
+  }
+
+  anim.orbPulse = Math.max(0, anim.orbPulse - dt * 1.9);
+  anim.mugRecoil = Math.max(0, anim.mugRecoil - dt * 1.45);
+  anim.signatureFlash = Math.max(0, anim.signatureFlash - dt * 2.2);
+
+  // Smooth levitation coupled with subtle pointer-reactive tilt.
+  const px = pointer ? pointer.x : 0;
+  const py = pointer ? pointer.y : 0;
+  const floatOffset = Math.sin(elapsed * 0.85) * 0.042 + Math.sin(elapsed * 1.38 + 1.2) * 0.011;
+  workstation.floatOffset = floatOffset;
+  group.position.y = workstation.baseY + floatOffset;
+  group.rotation.z = Math.sin(elapsed * 0.5) * 0.0085 - px * 0.016;
+  group.rotation.x = Math.cos(elapsed * 0.42) * 0.006 + py * 0.012;
 
   // The mug changes with the hour: coffee in the morning and at midday,
   // rooibos from dusk on. It blends with the sky instead of snapping.
   const tea = rooibosMix(atm ? atm.t : 0.5);
   workstation.coffeeMat.color.lerpColors(COFFEE_LIQUID, ROOIBOS_LIQUID, tea);
   workstation.coffeeMat.specular.lerpColors(COFFEE_SPECULAR, ROOIBOS_SPECULAR, tea);
+
+  // Concentric liquid ripple when the mug is tapped.
+  const ripple = workstation.coffeeRipple;
+  if (ripple) {
+    if (anim.mugRecoil > 0.02) {
+      const p = 1 - anim.mugRecoil;
+      ripple.visible = true;
+      ripple.scale.setScalar(0.5 + p * 2.2);
+      ripple.material.opacity = (1 - p) * 0.42;
+      ripple.material.color.lerpColors(COFFEE_SPECULAR, ROOIBOS_SPECULAR, tea);
+    } else {
+      ripple.visible = false;
+    }
+  }
 
   // The bag only exists while the tea does: it rises into place as the rooibos
   // arrives and sinks away again when the mug goes back to coffee.
@@ -1461,21 +1449,39 @@ export function updateWorkstation(workstation, elapsed, deltaTime, timeOfDay, at
     workstation.teaTag.rotation.z = (1 - tagFade) * 0.4;
     const tagMats = workstation.teaTag.userData.materials;
     for (let i = 0; i < tagMats.length; i += 1) tagMats[i].opacity = tagFade;
-  }
 
-  // Smooth levitation coupled with subtle pointer-reactive tilt.
-  const px = pointer ? pointer.x : 0;
-  const py = pointer ? pointer.y : 0;
-  group.position.y = workstation.baseY + Math.sin(elapsed * 0.85) * 0.045;
-  group.rotation.z = Math.sin(elapsed * 0.5) * 0.0085 - px * 0.016;
-  group.rotation.x = Math.cos(elapsed * 0.42) * 0.006 + py * 0.012;
+    const teaPivot = workstation.teaTag.userData.pivot;
+    if (teaPivot) {
+      if (dt > 0 && !reducedMotion) {
+        const targetAngle =
+          Math.sin(elapsed * 1.15) * 0.032 -
+          group.rotation.z * 2.4 +
+          Math.sin(anim.mugRecoil * Math.PI * 3.5) * anim.mugRecoil * 0.14;
+        anim.teaTagVel = (anim.teaTagVel + (targetAngle - anim.teaTagAngle) * 28 * dt) * Math.exp(-5.5 * dt);
+        anim.teaTagAngle += anim.teaTagVel * dt;
+      } else {
+        anim.teaTagAngle = 0;
+        anim.teaTagVel = 0;
+      }
+      teaPivot.rotation.z = anim.teaTagAngle;
+      teaPivot.rotation.x = Math.cos(elapsed * 0.85) * 0.022;
+    }
+  }
 
   // Integrate rotation angles via deltaTime so time-of-day shifts never jump rotation.
   anim.coreAngle += dt * (0.34 + night * 0.72);
   anim.innerAngle += dt * (0.78 + night * 1.15);
-  // Each click on the orb doubles the ring spin, and the third click is the ceiling.
-  const clicks = Math.min(3, workstation.interact?.ringClicks ?? 0);
-  const ringBoost = 2 ** clicks;
+  // Smoothly ramp ring speed when clicking the orb instead of snapping.
+  const clicks = Math.min(3, interact?.ringClicks ?? 0);
+  const ringBoostTarget = 2 ** clicks;
+  const boostK = dt > 0 ? 1 - Math.exp(-4.5 * dt) : 1;
+  anim.ringBoostCurrent += (ringBoostTarget - anim.ringBoostCurrent) * boostK;
+  const ringBoost = anim.ringBoostCurrent;
+
+  const hoverOrbTarget = interact?.hoverPart === 'orb' ? 1 : 0;
+  const hoverOrbK = dt > 0 ? 1 - Math.exp(-7 * dt) : 1;
+  anim.hoverOrb += (hoverOrbTarget - anim.hoverOrb) * hoverOrbK;
+
   anim.ringAngleA += dt * (0.48 + night * 0.34) * ringBoost;
   anim.ringAngleB += dt * (0.38 + night * 0.28) * ringBoost;
   // The ring planes themselves revolve around the orb.
@@ -1483,34 +1489,51 @@ export function updateWorkstation(workstation, elapsed, deltaTime, timeOfDay, at
   anim.ringOrbitB -= dt * (0.15 + night * 0.08);
   anim.orbitAngle += dt * (0.68 + night * 0.42);
 
-  // The notebook lid eases open and shut; with reduced motion the delta is
-  // always zero, so snap to the target instead of never arriving.
-  const openTarget = workstation.interact?.notebookOpen ? 1 : 0;
-  const openK = dt > 0 ? 1 - Math.exp(-7 * dt) : 1;
-  anim.notebookOpen += (openTarget - anim.notebookOpen) * openK;
-  workstation.notebookHinge.rotation.z = anim.notebookOpen * 1.95;
+  // Update the flippable multi-page notebook and pen.
+  if (workstation.notebookApi) {
+    workstation.notebookApi.update(
+      elapsed,
+      dt,
+      Boolean(interact?.notebookOpen),
+      reducedMotion,
+      celestialDirX,
+    );
+  }
 
-  const page = workstation.notebookPage;
-  page.visible = anim.notebookOpen > 0.02;
-  page.material.opacity = anim.notebookOpen;
+  // Update interactive 3D keyboard (physical keystrokes, clicks, and ambient typing).
+  if (workstation.keyboard) {
+    workstation.keyboard.update(
+      elapsed,
+      dt,
+      workstation.keys,
+      workstation.keySpecs,
+      atm,
+      reducedMotion,
+      Boolean(terminal.signature),
+    );
+  }
 
   // Slow breathing that every glow shares.
   const breath = 0.5 + 0.5 * Math.sin(elapsed * 1.15);
+  const pulseLift = Math.sin(anim.orbPulse * Math.PI);
 
-  core.group.position.y = core.baseY + Math.sin(elapsed * 1.25 + 0.8) * 0.05;
+  const orbYOffset = Math.sin(elapsed * 1.25 + 0.8) * 0.05;
+  workstation.orbYOffset = orbYOffset;
+  core.group.position.y = core.baseY + orbYOffset;
   core.core.rotation.y = anim.coreAngle;
   core.core.rotation.x = Math.sin(elapsed * 0.42) * 0.16;
   core.shell.rotation.y = -anim.innerAngle * 0.3;
   core.shell.rotation.z = anim.coreAngle * 0.2;
+  core.shell.scale.setScalar(1 + pulseLift * 0.14);
 
   // Ring planes revolve around the orb while the comet heads spin along them.
   core.ringA.rotation.set(
-    RING_TILT_A[0] + Math.sin(elapsed * 0.34) * 0.08,
+    RING_TILT_A[0] + Math.sin(elapsed * 0.34) * 0.08 + anim.hoverOrb * 0.07,
     RING_TILT_A[1] + anim.ringOrbitA,
     RING_TILT_A[2] + Math.cos(elapsed * 0.23) * 0.05,
   );
   core.ringB.rotation.set(
-    RING_TILT_B[0] + Math.cos(elapsed * 0.28) * 0.07,
+    RING_TILT_B[0] + Math.cos(elapsed * 0.28) * 0.07 - anim.hoverOrb * 0.06,
     RING_TILT_B[1] + anim.ringOrbitB,
     RING_TILT_B[2] + Math.sin(elapsed * 0.19) * 0.1,
   );
@@ -1543,7 +1566,7 @@ export function updateWorkstation(workstation, elapsed, deltaTime, timeOfDay, at
     gp[i * 3] = cx + x;
     gp[i * 3 + 1] = cy + y;
     gp[i * 3 + 2] = cz + z;
-    glints.alphas[i] = 0.16 + night * 0.5;
+    glints.alphas[i] = 0.16 + night * 0.5 + pulseLift * 0.25;
   }
   core.satellites.instanceMatrix.needsUpdate = true;
 
@@ -1566,45 +1589,46 @@ export function updateWorkstation(workstation, elapsed, deltaTime, timeOfDay, at
   core.coreMat.emissive.copy(atm.coreColor);
   // A hot emissive clips every facet to one flat shape; let the lit base colour
   // carry the crystal and use the emissive only to lift it after dark.
-  core.coreMat.emissiveIntensity = (0.1 + night * 0.5) * (0.94 + breath * 0.06);
+  core.coreMat.emissiveIntensity = (0.1 + night * 0.5 + pulseLift * 0.28) * (0.94 + breath * 0.06);
   core.coreMat.color.copy(atm.coreColor).multiplyScalar(0.34 + night * 0.26);
   core.edgesMat.color.copy(atm.coreTint);
-  core.edgesMat.opacity = 0.45 + night * 0.28;
+  core.edgesMat.opacity = Math.min(1, 0.45 + night * 0.28 + anim.hoverOrb * 0.22 + pulseLift * 0.25);
   core.shellUniforms.uColor.value.copy(atm.coreTint);
-  core.shellUniforms.uIntensity.value = 0.26 + night * 0.3;
+  core.shellUniforms.uIntensity.value = 0.26 + night * 0.3 + pulseLift * 0.22;
   core.satelliteMat.color.copy(atm.coreTint);
 
   // Boosted rings burn brighter and leave a longer afterimage.
-  const boost = clicks / 3;
+  const boost = (ringBoost - 1) / 7;
   const ua = core.ringUniformsA;
   ua.uColor.value.copy(atm.coreColor).multiplyScalar(0.9 + night * 0.25);
-  ua.uOpacity.value = 0.7 + night * 0.2 + boost * 0.1;
+  ua.uOpacity.value = Math.min(1, 0.7 + night * 0.2 + boost * 0.1 + pulseLift * 0.15);
   ua.uTrail.value = 5.2 - boost * 3.7;
   const ub = core.ringUniformsB;
   // The pale tint alone vanishes on the near-white daylight sky, so the second
   // ring keeps most of the saturated core colour and only leans warm at night.
   ub.uColor.value.copy(atm.coreColor).lerp(atm.coreTint, 0.4 + night * 0.2);
-  ub.uOpacity.value = 0.58 + night * 0.25 + boost * 0.1;
+  ub.uOpacity.value = Math.min(1, 0.58 + night * 0.25 + boost * 0.1 + pulseLift * 0.15);
   ub.uTrail.value = 4.4 - boost * 3.1;
 
   core.glow.material.color.copy(atm.coreTint);
-  core.glow.material.opacity = (0.02 + night * 0.1) * (0.88 + breath * 0.12);
-  core.glow.scale.setScalar(0.95 + night * 0.3 + breath * 0.05);
+  core.glow.material.opacity = (0.02 + night * 0.1 + pulseLift * 0.08) * (0.88 + breath * 0.12);
+  core.glow.scale.setScalar(0.95 + night * 0.3 + breath * 0.05 + pulseLift * 0.16);
   core.glowInner.material.color.copy(atm.coreColor).lerp(atm.coreTint, 0.5);
-  core.glowInner.material.opacity = (0.05 + night * 0.2) * (0.9 + breath * 0.1);
-  core.glowInner.scale.setScalar(0.5 + breath * 0.04);
+  core.glowInner.material.opacity = (0.05 + night * 0.2 + pulseLift * 0.14) * (0.9 + breath * 0.1);
+  core.glowInner.scale.setScalar(0.5 + breath * 0.04 + pulseLift * 0.1);
 
-  // Screen illuminates the desk as daylight drops.
-  const screenScalar = 1.08 + night * 0.45;
+  // Screen illuminates the desk as daylight drops, pulsing briefly on toggle.
+  const flash = Math.sin(anim.signatureFlash * Math.PI);
+  const screenScalar = 1.08 + night * 0.45 + flash * 0.15;
   screenMat.color.setRGB(screenScalar, screenScalar, screenScalar);
-  glowMat.color.copy(atm.screenTint).multiplyScalar(0.5 + night * 2.4);
+  glowMat.color.copy(atm.screenTint).multiplyScalar(0.5 + night * 2.4 + flash * 1.4);
 
   workstation.screenGlow.material.color.copy(atm.screenTint);
-  workstation.screenGlow.material.opacity = 0.02 + night * 0.16;
+  workstation.screenGlow.material.opacity = 0.02 + night * 0.16 + flash * 0.08;
 
   // Light pools on the wood: cool-ish screen spill, warm breathing orb pool.
-  spill.setColorAt(0, _color.copy(atm.screenTint).multiplyScalar(0.03 + night * 0.26));
-  spill.setColorAt(1, _color.copy(atm.coreTint).multiplyScalar((0.03 + night * 0.3) * (0.85 + breath * 0.15)));
+  spill.setColorAt(0, _color.copy(atm.screenTint).multiplyScalar(0.03 + night * 0.26 + flash * 0.08));
+  spill.setColorAt(1, _color.copy(atm.coreTint).multiplyScalar((0.03 + night * 0.3 + pulseLift * 0.12) * (0.85 + breath * 0.15)));
   spill.instanceColor.needsUpdate = true;
 
   updateTerminalTexture(terminal, elapsed, atm);
@@ -1653,19 +1677,21 @@ export function createContactShadow() {
   return { mesh, uniforms, material };
 }
 
-export function updateContactShadow(shadow, atm, celestial) {
+export function updateContactShadow(shadow, atm, celestial, workstation = null) {
   const dir = celestial ? celestial.celestialDir : atm.sunPosition;
   const elevation = celestial
     ? Math.max(celestial.sunElevation, celestial.moonElevation * 0.85, 0.12)
     : THREE.MathUtils.clamp(dir.y / 9.5, 0.08, 1);
   const low = 1 - elevation;
-  shadow.uniforms.uStrength.value = atm.shadowStrength;
-  shadow.mesh.scale.set(1 + low * 0.72, 1, 1 + low * 0.18);
+  const lift = workstation ? workstation.floatOffset || 0 : 0;
+  shadow.uniforms.uStrength.value = atm.shadowStrength * (1 - lift * 2.2);
+  shadow.mesh.scale.set((1 + low * 0.72) * (1 + lift * 0.65), 1, (1 + low * 0.18) * (1 + lift * 0.65));
   shadow.mesh.position.x = -0.35 - Math.sign(dir.x || -1) * low * 0.85;
   shadow.mesh.position.z = 0.05 + low * 0.22;
 }
 
 export function disposeWorkstation(workstation) {
+  if (workstation.notebookApi) workstation.notebookApi.dispose();
   const geometries = new Set();
   const materials = new Set();
   const textures = new Set(Object.values(workstation.textures || {}));

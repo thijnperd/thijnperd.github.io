@@ -78,16 +78,22 @@ export function createPromptParticles({ start, end, count = 52, pixelRatio = 1 }
   }
 
   const startVec = start.clone();
+  const baseEndVec = end.clone();
   const endVec = end.clone();
   const controlA = startVec.clone().add(new THREE.Vector3(0.05, 0.55, 0.06));
-  const controlB = endVec.clone().add(new THREE.Vector3(0.1, -0.18, 0.1));
+  const baseControlB = end.clone().add(new THREE.Vector3(0.1, -0.18, 0.1));
+  const controlB = baseControlB.clone();
   const temp = new THREE.Vector3();
 
-  function update(elapsed, atm, deltaTime = 0) {
+  function update(elapsed, atm, deltaTime = 0, { orbYOffset = 0, boost = 0 } = {}) {
     const dt = Math.min(Math.max(deltaTime, 0), 0.05);
+    const speedBoost = 1 + boost * 0.45;
+    endVec.y = baseEndVec.y + orbYOffset;
+    controlB.y = baseControlB.y + orbYOffset;
+
     for (let i = 0; i < seeds.length; i += 1) {
       const seed = seeds[i];
-      seed.u = (seed.u + dt * seed.speed) % 1;
+      seed.u = (seed.u + dt * seed.speed * speedBoost) % 1;
       const u = seed.u;
 
       const inv = 1 - u;
@@ -114,7 +120,7 @@ export function createPromptParticles({ start, end, count = 52, pixelRatio = 1 }
     system.geometry.attributes.aAlpha.needsUpdate = true;
 
     system.material.uniforms.uColor.value.copy(atm.coreTint).multiplyScalar(0.6 + atm.night * 0.8);
-    system.material.uniforms.uOpacity.value = 0.2 + atm.night * 0.54;
+    system.material.uniforms.uOpacity.value = (0.2 + atm.night * 0.54) * (1 + boost * 0.35);
   }
 
   function setPixelRatio(ratio) {
@@ -416,6 +422,10 @@ export function createSteamParticles({ origin, count = 120 }) {
     intensity = next;
   }
 
+  function pulse() {
+    gust = 1;
+  }
+
   function setPixelRatio() {
     // The quads are sized in world space, so the plume keeps its shape at any
     // resolution; nothing to rescale.
@@ -426,5 +436,5 @@ export function createSteamParticles({ origin, count = 120 }) {
     material.dispose();
   }
 
-  return { points: mesh, update, setIntensity, setPixelRatio, dispose };
+  return { points: mesh, update, setIntensity, pulse, setPixelRatio, dispose };
 }

@@ -655,6 +655,83 @@ html[data-scheme="night"] .phase-btn__label {
   color: var(--accent);
 }
 
+.sound-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: rgba(var(--paper-rgb), 0.6);
+  background: color-mix(in srgb, var(--surface-high) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.sound-btn svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  flex: none;
+}
+
+.sound-btn__off {
+  display: none;
+}
+
+.sound-btn.is-muted {
+  color: var(--muted);
+}
+
+.sound-btn.is-muted .sound-btn__on {
+  display: none;
+}
+
+.sound-btn.is-muted .sound-btn__off {
+  display: block;
+}
+
+.sound-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--surface-high) 94%, var(--ink) 6%);
+}
+
+.sound-btn:active {
+  background: var(--state-press);
+}
+
+.sound-btn:hover:active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--state-press);
+}
+
+.sound-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+html[data-scheme="night"] .sound-btn {
+  border-color: rgba(var(--accent-rgb), 0.42);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sound-btn {
+    transition: color 180ms ease-out, border-color 180ms ease-out,
+      background-color 180ms ease-out, transform 180ms var(--ease-out);
+  }
+
+  .sound-btn:active {
+    transform: scale(0.94);
+  }
+}
+
 .hero__nav {
   display: flex;
   align-items: center;
@@ -1089,12 +1166,158 @@ html[data-scheme="night"] .phase-btn__label {
   pointer-events: none;
 }
 
-/* The one control that stays in the close-up: a visible way back out. */
-.hero__exit {
+/* Controls that stay in the close-up: notebook page switcher & step-back pill. */
+.hero__zoom-bar {
   position: absolute;
   bottom: calc(clamp(1.125rem, 3.4vh, 2rem) + env(safe-area-inset-bottom, 0px));
   left: 50%;
   z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-out), visibility 0s linear 240ms;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate(-50%, 0.5rem);
+    transition: opacity 240ms var(--ease-out), transform 320ms var(--ease-out),
+      visibility 0s linear 240ms;
+  }
+}
+
+.hero.is-zoomed .hero__zoom-bar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 240ms var(--ease-out), visibility 0s;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate(-50%, 0);
+    transition: opacity 240ms var(--ease-out), transform 320ms var(--ease-out),
+      visibility 0s;
+  }
+}
+
+.hero__book-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-high) 84%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.hero__book-nav[hidden] {
+  display: none;
+}
+
+.hero__book-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 150ms ease-out, background-color 150ms ease-out, scale 150ms ease-out;
+}
+
+.hero__book-btn:hover:not(:disabled) {
+  background: var(--state-hover);
+  color: var(--accent);
+}
+
+.hero__book-btn:active:not(:disabled) {
+  background: var(--state-press);
+  scale: 0.94;
+}
+
+.hero__book-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hero__book-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.hero__book-count {
+  min-width: 3.1rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  opacity: 0.86;
+}
+
+.hero__book-clear {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.125rem;
+  padding: 0.25rem 0.55rem;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 999px 999px 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.hero__book-clear[hidden] {
+  display: none;
+}
+
+.hero__book-clear:hover {
+  background: var(--state-hover);
+  color: var(--accent);
+}
+
+.hero__book-clear:active {
+  background: var(--state-press);
+}
+
+.hero__book-clear:hover:active {
+  background: var(--state-press);
+  color: var(--accent);
+}
+
+.hero__book-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__book-clear {
+    transition: color 150ms ease-out, background-color 150ms ease-out,
+      transform 150ms var(--ease-out);
+  }
+
+  .hero__book-clear:active {
+    transform: scale(0.95);
+  }
+}
+
+.hero__exit {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1109,26 +1332,16 @@ html[data-scheme="night"] .phase-btn__label {
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   cursor: pointer;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate(-50%, 0.5rem);
-  transition: opacity 240ms var(--ease-out), transform 320ms var(--ease-out),
-    visibility 0s linear 240ms;
-}
-
-.hero.is-zoomed .hero__exit {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate(-50%, 0);
-  transition: opacity 240ms var(--ease-out), transform 320ms var(--ease-out),
-    visibility 0s;
+  transition: color 180ms ease-out, border-color 180ms ease-out, scale 150ms ease-out;
 }
 
 .hero__exit:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.hero__exit:active {
+  scale: 0.97;
 }
 
 .hero__exit:focus-visible {

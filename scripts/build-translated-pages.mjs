@@ -1,5 +1,19 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+
+const normalizeEol = (value) => value.replace(/\r\n?/g, '\n');
+
+function writeIfChanged(filePath, content) {
+  const next = normalizeEol(content);
+  if (existsSync(filePath)) {
+    const current = readFileSync(filePath, 'utf8');
+    if (normalizeEol(current) === next) return;
+    const eol = current.includes('\r\n') ? '\r\n' : '\n';
+    writeFileSync(filePath, eol === '\n' ? next : next.replace(/\n/g, '\r\n'));
+    return;
+  }
+  writeFileSync(filePath, next);
+}
 
 // Build /nl/... and /de/... versions of the seven long-form pages by substituting
 // the translated blocks into the English markup. Runs in check mode with --check,
@@ -26,7 +40,7 @@ const selftest = process.argv.includes('--selftest');
 
 function parseMd(file) {
   const docs = new Map();
-  const parts = readFileSync(file, 'utf8').split(/^## `(.+)`$/m);
+  const parts = normalizeEol(readFileSync(file, 'utf8')).split(/^## `(.+)`$/m);
   for (let i = 1; i < parts.length; i += 2) {
     const path = parts[i].trim();
     const blocks = [];
@@ -427,7 +441,7 @@ for (const [lang, mdFile] of Object.entries(LANGS)) {
       failures += 1;
       continue;
     }
-    let html = readFileSync(doc, 'utf8');
+    let html = normalizeEol(readFileSync(doc, 'utf8'));
     const slots = walk(html);
 
     if (slots.length !== blocks.length) {
@@ -521,7 +535,7 @@ for (const [lang, mdFile] of Object.entries(LANGS)) {
 
     const out = `/${lang}/${doc}`;
     mkdirSync(dirname(out.slice(1)), { recursive: true });
-    writeFileSync(out.slice(1), html);
+    writeIfChanged(out.slice(1), html);
   }
 }
 
@@ -538,16 +552,16 @@ if (!check && !selftest) {
     const block = set
       .map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="${href}" />`)
       .join('\n    ');
-    let html = readFileSync(doc, 'utf8');
+    let html = normalizeEol(readFileSync(doc, 'utf8'));
     html = html.replace(/\n\s*<link rel="alternate" hreflang="[^"]*"[^>]*>/g, '');
     html = html.replace(/(<link rel="canonical"[^>]*\/>)/, `$1\n    ${block}`);
     html = withLocales(html, 'en');
     html = langSwitch(html, 'en', doc);
-    writeFileSync(doc, html);
+    writeIfChanged(doc, html);
   }
 
   const sitemapPath = 'public/sitemap.xml';
-  let sitemap = readFileSync(sitemapPath, 'utf8');
+  let sitemap = normalizeEol(readFileSync(sitemapPath, 'utf8'));
   sitemap = sitemap.replace(/\s*<url>\s*<loc>[^<]*\/(?:nl|de)\/[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
   const entries = [];
   for (const lang of ['nl', 'de']) {
@@ -560,7 +574,7 @@ if (!check && !selftest) {
     }
   }
   sitemap = sitemap.replace('</urlset>', `${entries.join('\n')}\n</urlset>`);
-  writeFileSync(sitemapPath, sitemap);
+  writeIfChanged(sitemapPath, sitemap);
 
   // Titles of the pages that exist in Dutch and German, so an English index can send a
   // reader to the translated article with the title that article actually uses.
@@ -584,7 +598,7 @@ if (!check && !selftest) {
     'export const TRANSLATED_PAGES = ' +
     JSON.stringify(pages, null, 2) +
     ';\n';
-  writeFileSync('src/ui/translatedPages.js', generated);
+  writeIfChanged('src/ui/translatedPages.js', generated);
 }
 
 console.log(report.join('\n') || 'all documents align');

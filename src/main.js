@@ -57,6 +57,10 @@ async function loadHero() {
 
     hero = new HeroScene(canvasHost, { initialTime: currentTarget });
     hero.onTimeChange = (value) => adaptiveUI.update(value);
+    hero.onPhaseRequest = (phase) => {
+      const target = PHASE_PRESETS[phase];
+      if (target !== undefined) setTime(target);
+    };
     hero.setTimeOfDay(currentTarget, { immediate: true });
     hero.start();
     root.classList.add('has-webgl');

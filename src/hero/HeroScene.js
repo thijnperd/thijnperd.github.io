@@ -23,10 +23,13 @@ import {
   updateContactShadow,
 } from './workstation.js';
 import { createPromptParticles, createSteamParticles } from './particles.js';
+import { createHeroSound } from './sound.js';
+import { t } from '../ui/i18n.js';
 
 // The name on the screen and the open notebook are momentary reveals: both close
 // themselves again if the visitor does not.
 const MOMENT_HOLD = 5;
+const NOTEBOOK_HOLD = 9;
 
 // Dolly targets. Zoom only starts after the pointer has come to rest on a prop,
 // and then the whole wheel gesture is the camera's: from the first notch to the
@@ -41,7 +44,7 @@ const WHEEL_GESTURE_GAP_MS = 240;
 const ZOOM_TARGETS = {
   orb: { distance: 1.15, fov: 33, lookBias: 1 },
   laptop: { distance: 1.05, fov: 32, lookBias: 1 },
-  notebook: { distance: 0.95, fov: 32, lookBias: 1 },
+  notebook: { distance: 1.24, fov: 35, lookBias: 1 },
   moon: { distance: 0, fov: 18, lookBias: 0.92 },
 };
 
@@ -88,6 +91,7 @@ export class HeroScene {
     this.currentTimeOfDay = this.targetTimeOfDay;
 
     this.onTimeChange = null;
+    this.onPhaseRequest = null;
 
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.parallaxStrength = 0.26;
@@ -137,7 +141,16 @@ export class HeroScene {
     this._camDir = new THREE.Vector3();
     this._camTarget = new THREE.Vector3();
     this._zoomFocus = new THREE.Vector3();
+    this._bookQuat = new THREE.Quaternion();
+    this._bookOffset = new THREE.Vector3();
+    this._laptopDir = new THREE.Vector3();
+    this._readLightPos = new THREE.Vector3();
+    this._bookDrag = null;
+    this._sketchDrag = null;
+    this._lastSketchUv = null;
     this._haloRadii = {};
+
+    this.sound = createHeroSound();
 
     this.clock = new THREE.Clock();
     this._listeners = null;
@@ -162,8 +175,9 @@ export class HeroScene {
     const hemi = new THREE.HemisphereLight('#ffffff', '#445544', 0.6);
     const screen = new THREE.PointLight('#ffffff', 0, 8, 2);
     const core = new THREE.PointLight('#ffffff', 0, 8, 2);
-    this.scene.add(sun, sun.target, ambient, hemi, screen, core);
-    this.lights = { sun, ambient, hemi, screen, core };
+    const notebookRead = new THREE.PointLight('#ffd7a8', 0, 2.6, 2);
+    this.scene.add(sun, sun.target, ambient, hemi, screen, core, notebookRead);
+    this.lights = { sun, ambient, hemi, screen, core, notebookRead };
 
     const dpr = this.renderer.getPixelRatio();
 
@@ -180,13 +194,19 @@ export class HeroScene {
     this.ripple = createRipplePlane({ segments: isNarrow ? 130 : 200 });
     this.scene.add(this.ripple.mesh);
 
-    this.workstation = createWorkstationGroup({ pixelRatio: dpr });
+    const maxAnisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+    this.workstation = createWorkstationGroup({
+      pixelRatio: dpr,
+      maxAnisotropy,
+      onNotebookFlip: (intensity) => this.sound.playPageFlip(intensity),
+      onNotebookCover: (opening) => this.sound.playBookCover(opening),
+      onKeyClick: (row, isSpace) => this.sound.playKeyClick(row, isSpace),
+      onShellCommand: (cmd) => this._handleShellCommand(cmd),
+    });
+    this.workstation.interact.reducedMotion = this.reducedMotion;
     this.scene.add(this.workstation.group);
 
-    this.workstation.terminal.texture.anisotropy = Math.min(
-      4,
-      this.renderer.capabilities.getMaxAnisotropy(),
-    );
+    this.workstation.terminal.texture.anisotropy = maxAnisotropy;
 
     this.contactShadow = createContactShadow();
     this.scene.add(this.contactShadow.mesh);
@@ -287,15 +307,29 @@ export class HeroScene {
     let fov = this.baseFov;
 
     if (zoom > 0.0005 && this.zoom.part) {
+      const z = zoom * zoom * (3 - 2 * zoom);
       const target = ZOOM_TARGETS[this.zoom.part];
       const focus = this._zoomFocus;
-      if (target.distance > 0) {
+      if (this.zoom.part === 'notebook') {
+        // Elevated reading angle above the open two-page sketchbook spread,
+        // with a gentle vertical arc so the dolly clears the desk edge cleanly.
+        this.workstation.notebook.getWorldQuaternion(this._bookQuat);
+        this._bookOffset.set(0.10, 1.04, 0.68).applyQuaternion(this._bookQuat);
+        this._camTarget.copy(focus).add(this._bookOffset);
+        this._camPos.lerp(this._camTarget, z);
+        this._camPos.y += Math.sin(z * Math.PI) * 0.16;
+      } else if (target.distance > 0) {
         this._camDir.copy(focus).sub(this._camPos).normalize();
+        if (this.zoom.part === 'laptop') {
+          this.workstation.screenMesh.getWorldQuaternion(this._bookQuat);
+          this._laptopDir.set(0, -0.18, -1).normalize().applyQuaternion(this._bookQuat);
+          this._camDir.lerp(this._laptopDir, 0.36).normalize();
+        }
         this._camTarget.copy(focus).addScaledVector(this._camDir, -target.distance);
-        this._camPos.lerp(this._camTarget, zoom);
+        this._camPos.lerp(this._camTarget, z);
       }
-      this._camLook.lerp(focus, target.lookBias * zoom);
-      fov = THREE.MathUtils.lerp(this.baseFov, target.fov, zoom);
+      this._camLook.lerp(focus, target.lookBias * z);
+      fov = THREE.MathUtils.lerp(this.baseFov, target.fov, z);
     }
 
     this.camera.position.copy(this._camPos);
@@ -342,9 +376,17 @@ export class HeroScene {
   }
 
   _syncZoomUi(isZoomed) {
-    if (!this.heroShell || this._uiZoomed === isZoomed) return;
-    this._uiZoomed = isZoomed;
-    this.heroShell.classList.toggle('is-zoomed', isZoomed);
+    if (!this.heroShell) return;
+    const isNotebookZoom = Boolean(isZoomed && this.zoom.part === 'notebook');
+    if (this._uiZoomed !== isZoomed) {
+      this._uiZoomed = isZoomed;
+      this.heroShell.classList.toggle('is-zoomed', isZoomed);
+    }
+    if (this._uiNotebookZoom !== isNotebookZoom) {
+      this._uiNotebookZoom = isNotebookZoom;
+      this.heroShell.classList.toggle('is-zoomed-notebook', isNotebookZoom);
+      if (this.bookNav) this.bookNav.hidden = !isNotebookZoom;
+    }
   }
 
   _beginZoom(part, value) {
@@ -383,9 +425,15 @@ export class HeroScene {
     // notch: the pointer has to find the prop and rest on it anew.
     this._zoomCooldownUntil = performance.now() + 800;
     this.hoverPart = null;
+    this._bookDrag = null;
+    if (part === 'notebook' && this.workstation.notebookApi) {
+      this.workstation.notebookApi.setHoverSide(null);
+    }
     const hold = this.elapsed + MOMENT_HOLD;
     if (part === 'laptop' && this.workstation.interact.signature) this.signatureUntil = hold;
-    if (part === 'notebook' && this.workstation.interact.notebookOpen) this.notebookUntil = hold;
+    if (part === 'notebook' && this.workstation.interact.notebookOpen) {
+      this.notebookUntil = this.elapsed + NOTEBOOK_HOLD;
+    }
   }
 
   exitZoom = () => {
@@ -509,8 +557,86 @@ export class HeroScene {
     if (this.zoom.desired < 0.25) this.zoom.desired = 0;
   };
 
+  _handleShellCommand(raw) {
+    const cmd = raw.trim().toLowerCase();
+    const interact = this.workstation.interact;
+    if (!cmd) return '';
+    if (cmd === 'help') return 'cmds: ls whoami thijn dawn day dusk night book clear';
+    if (cmd === 'ls') return 'dither-studio  cortex  w3plan  papersplease';
+    if (cmd === 'whoami') return 'thijn kohne · nl · local-first tools';
+    if (cmd === 'clear') {
+      this.workstation.terminal.shellActive = false;
+      this.workstation.terminal.outputLine = '';
+      return '';
+    }
+    if (cmd === 'thijn' || cmd === 'matrix') {
+      interact.signature = true;
+      interact.signaturePulse = 1;
+      this.workstation.terminal.signature = true;
+      this.workstation.terminal.lastDraw = -10;
+      this.signatureUntil = this.zoom.part === 'laptop' ? 0 : this.elapsed + MOMENT_HOLD;
+      return '';
+    }
+    if (cmd === 'book' || cmd === 'flip') {
+      interact.notebookOpen = true;
+      this.notebookUntil = this.elapsed + NOTEBOOK_HOLD;
+      this.workstation.notebookApi.nextPage({ wrap: true });
+      return 'notebook turned';
+    }
+    const phaseMap = { dawn: 'dawn', day: 'day', daylight: 'day', dusk: 'dusk', night: 'night', midnight: 'night' };
+    if (phaseMap[cmd]) {
+      const target = phaseMap[cmd];
+      if (this.onPhaseRequest) this.onPhaseRequest(target);
+      return `light -> ${target}`;
+    }
+    return `sh: ${cmd.slice(0, 14)} · try 'help'`;
+  }
+
   _onKeyDown = (event) => {
-    if (event.key === 'Escape') this.exitZoom();
+    if (event.key === 'Escape' && this.zoom.part) {
+      this.exitZoom();
+      return;
+    }
+
+    const tag = event.target && event.target.tagName;
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      tag === 'BUTTON' ||
+      tag === 'A' ||
+      event.target?.getAttribute?.('role') === 'slider'
+    ) {
+      return;
+    }
+
+    if (this.zoom.part === 'notebook' && this.zoom.amount > 0.25 && this.workstation.notebookApi) {
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+        event.preventDefault();
+        this.workstation.notebookApi.nextPage();
+        return;
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        this.workstation.notebookApi.prevPage();
+        return;
+      }
+    }
+
+    if (
+      this.workstation.keyboard &&
+      (this.zoom.part === 'laptop' || (!this.zoom.part && window.scrollY < 160))
+    ) {
+      this.workstation.keyboard.handleKeyDown(event, {
+        captureSpace: this.zoom.part === 'laptop',
+      });
+    }
+  };
+
+  _onKeyUp = (event) => {
+    if (this.workstation.keyboard) {
+      this.workstation.keyboard.handleKeyUp(event);
+    }
   };
 
   _tick = () => {
@@ -553,6 +679,7 @@ export class HeroScene {
       atm.night,
       atm,
       this.reducedMotion ? null : this.pointerCurrent,
+      this.celestial.celestialDir.x,
     );
     this._closeMomentaryReveals();
     this.workstation.group.updateMatrixWorld(true);
@@ -562,17 +689,33 @@ export class HeroScene {
 
     this.lights.screen.position.copy(this.screenWorld);
     this.lights.core.position.copy(this.coreWorld);
+    this.workstation.notebookPage.getWorldPosition(this._readLightPos);
+    this.lights.notebookRead.position.set(
+      this._readLightPos.x + 0.12,
+      this._readLightPos.y + 0.56,
+      this._readLightPos.z + 0.22,
+    );
+    this.lights.notebookRead.intensity =
+      this.zoom.part === 'notebook' ? this.zoom.amount * (0.22 + atm.night * 1.65) : 0;
     updateLightRig(this.lights, atm, this.celestial);
 
     updateRipple(this.ripple, atm, this.screenWorld, this.coreWorld, this.celestial);
     this.ripple.uniforms.uTime.value = motionTime;
 
-    this.promptParticles.update(motionTime, atm, motionDt);
+    const ringBoost = (this.workstation.anim.ringBoostCurrent - 1) / 7;
+    this.promptParticles.update(motionTime, atm, motionDt, {
+      orbYOffset: this.workstation.orbYOffset,
+      boost: ringBoost,
+    });
     this.steamParticles.setIntensity(1 + (this.workstation.interact.steamClicks ?? 0) * 0.7);
     this.steamParticles.update(motionTime, atm, motionDt);
 
-    updateContactShadow(this.contactShadow, atm, this.celestial);
+    updateContactShadow(this.contactShadow, atm, this.celestial, this.workstation);
 
+    const closeRead =
+      this.zoom.part === 'notebook' || this.zoom.part === 'laptop' ? this.zoom.amount : 0;
+    this.ditherPass.uniforms.uLevels.value = 12.0 + closeRead * 6.0;
+    this.ditherPass.uniforms.uStrength.value = 1.0 - closeRead * 0.22;
     this.ditherPass.uniforms.uTime.value = motionTime;
     this.composer.render(deltaTime);
 
@@ -624,30 +767,168 @@ export class HeroScene {
     return null;
   }
 
+  _pickNotebookSide() {
+    this._raycaster.setFromCamera(this._ndc, this.camera);
+    const hits = this._raycaster.intersectObject(this.workstation.notebook, true);
+    for (const hit of hits) {
+      if (hit.object.userData && hit.object.userData.disabled) continue;
+      if (hit.object.userData && hit.object.userData.notebookSide) {
+        return hit.object.userData.notebookSide;
+      }
+    }
+    return null;
+  }
+
+  _pickNotebookAction() {
+    this._raycaster.setFromCamera(this._ndc, this.camera);
+    const hits = this._raycaster.intersectObject(this.workstation.notebook, true);
+    for (const hit of hits) {
+      if (hit.object.userData && hit.object.userData.disabled) continue;
+      if (hit.object.userData && hit.object.userData.notebookAction) {
+        return { action: hit.object.userData.notebookAction };
+      }
+      if (hit.object.userData && hit.object.userData.notebookSide) {
+        return { action: 'side', side: hit.object.userData.notebookSide };
+      }
+    }
+    return null;
+  }
+
+  _pickSketchUv() {
+    const rightMesh = this.workstation.notebookApi.getRightPageMesh();
+    if (!rightMesh) return null;
+    this._raycaster.setFromCamera(this._ndc, this.camera);
+    const hits = this._raycaster.intersectObject(rightMesh, false);
+    if (hits.length > 0 && hits[0].uv) {
+      return hits[0].uv;
+    }
+    return null;
+  }
+
+  _pickLaptopTarget() {
+    this._raycaster.setFromCamera(this._ndc, this.camera);
+    const hits = this._raycaster.intersectObject(this.workstation.screenMesh, true);
+    for (const hit of hits) {
+      if (hit.object === this.workstation.keys && hit.instanceId !== undefined) {
+        return { kind: 'key', index: hit.instanceId };
+      }
+      if (hit.object.userData?.laptopPart === 'screen') {
+        return { kind: 'screen' };
+      }
+    }
+    return hits.length > 0 ? { kind: 'body' } : null;
+  }
+
   _onPointerMove = (event) => {
     const canvas = this.renderer.domElement;
     const rect = canvas.getBoundingClientRect();
     const now = performance.now();
-    if (rect.width && rect.height && now - this._lastHoverCheck > 120) {
+
+    if (this._sketchDrag && event.pointerId === this._sketchDrag.pointerId) {
+      if (rect.width && rect.height) {
+        this._ndc.set(
+          ((event.clientX - rect.left) / rect.width) * 2 - 1,
+          -((event.clientY - rect.top) / rect.height) * 2 + 1,
+        );
+        const uv = this._pickSketchUv();
+        if (uv) {
+          this._lastSketchUv = uv;
+          this.workstation.notebookApi.moveSketchStroke(uv.x, uv.y);
+          this.workstation.notebookApi.setPenCursor(uv, true);
+          this.sound.playPenScratch(0.6);
+        }
+      }
+      return;
+    }
+
+    if (this._bookDrag && event.pointerId === this._bookDrag.pointerId) {
+      const drag = this._bookDrag;
+      const dx = event.clientX - drag.startX;
+      const dtMs = Math.max(now - drag.prevTime, 4);
+      drag.vx = (event.clientX - drag.prevX) / (dtMs / 1000);
+      drag.prevX = event.clientX;
+      drag.prevTime = now;
+
+      if (!drag.active && Math.abs(dx) > 10) {
+        drag.active = this.workstation.notebookApi.beginDrag(drag.side);
+      }
+      if (drag.active) {
+        this.workstation.notebookApi.updateDrag((drag.startX - event.clientX) / 220);
+        canvas.style.cursor = 'grabbing';
+      }
+      return;
+    }
+
+    const zoomedNotebook = this.zoom.part === 'notebook' && this.zoom.amount > 0.25;
+    const zoomedLaptop = this.zoom.part === 'laptop' && this.zoom.amount > 0.25;
+    const sketchMode = zoomedNotebook && this.workstation.notebookApi.isOnSketchPage();
+    const checkGap = sketchMode ? 24 : zoomedNotebook || zoomedLaptop ? 55 : 120;
+    if (rect.width && rect.height && now - this._lastHoverCheck > checkGap) {
       this._lastHoverCheck = now;
       this._ndc.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1,
       );
-      const interactive = this._pickInteractive();
 
-      const part =
-        this.reducedMotion || !this.zoomAllowed
-          ? null
-          : this._zoomPartAt(event.clientX, event.clientY);
-      if (!this.reducedMotion) {
-        if (part !== this.hoverPart) {
-          this.hoverPart = part;
-          this._hoverAt = now;
+      if (zoomedNotebook) {
+        const api = this.workstation.notebookApi;
+        const state = api.getState();
+        this.workstation.interact.hoverPart = null;
+
+        if (sketchMode) {
+          const uv = this._pickSketchUv();
+          if (uv) {
+            this._lastSketchUv = uv;
+            api.setPenCursor(uv, false);
+            api.setHoverSide(null);
+            canvas.style.cursor = 'crosshair';
+          } else {
+            api.setPenCursor(null, false);
+            const side = this._pickNotebookSide();
+            api.setHoverSide(side === 'left' ? 'left' : null);
+            canvas.style.cursor = side === 'left' && state.canPrev ? 'pointer' : side ? 'default' : 'zoom-out';
+          }
+        } else {
+          api.setPenCursor(null, false);
+          const picked = this._pickNotebookAction();
+          const side = picked?.action === 'side' ? picked.side : null;
+          api.setHoverSide(side);
+          if (picked?.action === 'pen') {
+            canvas.style.cursor = 'pointer';
+          } else if (side === 'right' && (state.canNext || state.currentPage > 0)) {
+            canvas.style.cursor = 'pointer';
+          } else if (side === 'left' && state.canPrev) {
+            canvas.style.cursor = 'pointer';
+          } else if (side) {
+            canvas.style.cursor = 'default';
+          } else {
+            canvas.style.cursor = 'zoom-out';
+          }
         }
-        canvas.style.cursor = part ? (this.zoom.part ? 'zoom-out' : 'zoom-in') : interactive ? 'pointer' : '';
+      } else if (zoomedLaptop) {
+        this.workstation.notebookApi.setPenCursor(null, false);
+        this.workstation.notebookApi.setHoverSide(null);
+        const laptopHit = this._pickLaptopTarget();
+        canvas.style.cursor = laptopHit?.kind === 'key' || laptopHit?.kind === 'screen' ? 'pointer' : 'zoom-out';
       } else {
-        canvas.style.cursor = interactive ? 'pointer' : '';
+        this.workstation.notebookApi.setPenCursor(null, false);
+        this.workstation.notebookApi.setHoverSide(null);
+        const interactive = this._pickInteractive();
+        this.workstation.interact.hoverPart = this.zoom.part ? null : interactive;
+
+        const part =
+          this.reducedMotion || !this.zoomAllowed
+            ? null
+            : this._zoomPartAt(event.clientX, event.clientY);
+        if (!this.reducedMotion) {
+          if (part !== this.hoverPart) {
+            this.hoverPart = part;
+            this._hoverAt = now;
+          }
+          canvas.style.cursor = part ? (this.zoom.part ? 'zoom-out' : 'zoom-in') : interactive ? 'pointer' : '';
+        } else {
+          canvas.style.cursor = interactive ? 'pointer' : '';
+        }
       }
     }
 
@@ -714,8 +995,65 @@ export class HeroScene {
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
 
-    // Up close a click or tap only ever pulls back: it must not toggle the prop
-    // the visitor is currently reading.
+    // Zoomed into the notebook: clicking or dragging pages flips them naturally;
+    // on the sketch page, drawing with the pen strokes ink onto the paper.
+    if (this.zoom.part === 'notebook' && this.zoom.amount > 0.02) {
+      const api = this.workstation.notebookApi;
+      if (api.isOnSketchPage()) {
+        const uv = this._pickSketchUv();
+        if (uv) {
+          this._lastSketchUv = uv;
+          this._sketchDrag = { pointerId: event.pointerId };
+          api.beginSketchStroke(uv.x, uv.y);
+          api.setPenCursor(uv, true);
+          this.sound.playPenScratch(0.35);
+          return;
+        }
+      }
+
+      const picked = this._pickNotebookAction();
+      if (picked?.action === 'pen') {
+        api.jumpToSketchPage();
+        return;
+      }
+      if (picked?.action === 'side') {
+        this._bookDrag = {
+          pointerId: event.pointerId,
+          side: picked.side,
+          startX: event.clientX,
+          prevX: event.clientX,
+          prevTime: performance.now(),
+          vx: 0,
+          active: false,
+        };
+        return;
+      }
+      this.exitZoom();
+      return;
+    }
+
+    // Zoomed into the laptop: clicking keys types via the user's keymap; clicking
+    // the screen toggles the signature; clicking outside pulls back.
+    if (this.zoom.part === 'laptop' && this.zoom.amount > 0.02) {
+      const target = this._pickLaptopTarget();
+      if (target?.kind === 'key') {
+        this.workstation.keyboard.pressByIndex(target.index);
+        return;
+      }
+      if (target?.kind === 'screen') {
+        const interact = this.workstation.interact;
+        interact.signature = !interact.signature;
+        interact.signaturePulse = 1;
+        this.workstation.terminal.signature = interact.signature;
+        this.workstation.terminal.lastDraw = -10;
+        this.signatureUntil = 0;
+        return;
+      }
+      this.exitZoom();
+      return;
+    }
+
+    // Up close on other props, a click or tap pulls back cleanly.
     if (this.zoom.part && this.zoom.amount > 0.02) {
       this.exitZoom();
       return;
@@ -725,18 +1063,62 @@ export class HeroScene {
     const part = this._pickInteractive();
     if (part) {
       const interact = this.workstation.interact;
+      if (part === 'laptop') {
+        const target = this._pickLaptopTarget();
+        if (target?.kind === 'key') {
+          this.workstation.keyboard.pressByIndex(target.index);
+          return;
+        }
+      }
+      if (event.detail >= 2 && this.zoomAllowed && !this.reducedMotion) return;
+
       if (part === 'orb') {
-        interact.ringClicks = Math.min(3, interact.ringClicks + 1);
+        interact.ringClicks = (interact.ringClicks + 1) % 4;
+        interact.orbPulse = 1;
+        this.sound.playOrbChime(interact.ringClicks);
+        if (!this.reducedMotion) {
+          triggerRipple(this.ripple, -0.1, 0.1, this.elapsed, 0.32);
+        }
       } else if (part === 'mug') {
-        interact.steamClicks = Math.min(3, interact.steamClicks + 1);
+        interact.steamClicks = (interact.steamClicks + 1) % 4;
+        interact.mugPulse = 1;
+        this.steamParticles.pulse();
+        this.sound.playMugTap();
       } else if (part === 'laptop') {
         interact.signature = !interact.signature;
+        interact.signaturePulse = 1;
         this.workstation.terminal.signature = interact.signature;
         this.workstation.terminal.lastDraw = -10;
         this.signatureUntil = interact.signature ? this.elapsed + MOMENT_HOLD : 0;
       } else if (part === 'notebook') {
-        interact.notebookOpen = !interact.notebookOpen;
-        this.notebookUntil = interact.notebookOpen ? this.elapsed + MOMENT_HOLD : 0;
+        const api = this.workstation.notebookApi;
+        const picked = this._pickNotebookAction();
+        if (picked?.action === 'pen') {
+          interact.notebookOpen = true;
+          this.notebookUntil = this.elapsed + NOTEBOOK_HOLD;
+          api.jumpToSketchPage();
+          return;
+        }
+        if (!interact.notebookOpen) {
+          interact.notebookOpen = true;
+          this.notebookUntil = this.elapsed + NOTEBOOK_HOLD;
+        } else {
+          const state = api.getState();
+          const side = picked?.action === 'side' ? picked.side : null;
+          if (side === 'left' && state.canPrev) {
+            api.prevPage();
+            this.notebookUntil = this.elapsed + NOTEBOOK_HOLD;
+          } else if (state.canNext) {
+            api.nextPage();
+            this.notebookUntil = this.elapsed + NOTEBOOK_HOLD;
+          } else {
+            interact.notebookOpen = false;
+            this.notebookUntil = 0;
+            if (!this.reducedMotion) {
+              triggerRipple(this.ripple, -0.35, 0.2, this.elapsed, 0.25);
+            }
+          }
+        }
       }
       return;
     }
@@ -757,9 +1139,60 @@ export class HeroScene {
     }
   };
 
+  _onDblClick = (event) => {
+    if (!this.zoomAllowed || this.reducedMotion || this.zoom.part) return;
+    if (event.target !== this.renderer.domElement) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    this._ndc.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    const part = this._zoomPartAt(event.clientX, event.clientY);
+    if (!part) return;
+    if (part === 'laptop' && this._pickLaptopTarget()?.kind === 'key') return;
+    this._beginZoom(part, 1);
+  };
+
+  _onPointerUp = (event) => {
+    if (this._sketchDrag && event.pointerId === this._sketchDrag.pointerId) {
+      this._sketchDrag = null;
+      this.workstation.notebookApi.endSketchStroke();
+      this.workstation.notebookApi.setPenCursor(this._lastSketchUv, false);
+      return;
+    }
+
+    const drag = this._bookDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    this._bookDrag = null;
+    this.renderer.domElement.style.cursor = this.zoom.part === 'notebook' ? 'pointer' : '';
+
+    const api = this.workstation.notebookApi;
+    if (drag.active) {
+      api.endDrag(-drag.vx / 220);
+      return;
+    }
+
+    if (drag.side === 'right') api.nextPage({ wrap: true });
+    else if (drag.side === 'left') api.prevPage();
+  };
+
   _resetPointer = () => {
     this.pointerTarget.set(0, 0);
     this.hoverPart = null;
+    if (this._sketchDrag) {
+      this._sketchDrag = null;
+      this.workstation.notebookApi.endSketchStroke();
+    }
+    this.workstation.notebookApi.setPenCursor(null, false);
+    if (this._bookDrag) {
+      if (this._bookDrag.active) this.workstation.notebookApi.endDrag(0);
+      this._bookDrag = null;
+    }
+    if (this.workstation.keyboard) this.workstation.keyboard.releaseAll();
+    this.workstation.interact.hoverPart = null;
+    this.workstation.notebookApi.setHoverSide(null);
     this.exitZoom();
   };
 
@@ -836,17 +1269,66 @@ export class HeroScene {
 
     const canvas = this.renderer.domElement;
     canvas.addEventListener('pointerdown', this._onPointerDown, { passive: true, signal });
+    canvas.addEventListener('dblclick', this._onDblClick, { signal });
+    window.addEventListener('pointerup', this._onPointerUp, { passive: true, signal });
+    window.addEventListener('pointercancel', this._onPointerUp, { passive: true, signal });
     canvas.addEventListener('wheel', this._onWheel, { passive: false, signal });
     canvas.addEventListener('touchstart', this._onTouchStart, { passive: false, signal });
     canvas.addEventListener('touchmove', this._onTouchMove, { passive: false, signal });
     canvas.addEventListener('touchend', this._onTouchEnd, { passive: true, signal });
     canvas.addEventListener('touchcancel', this._onTouchEnd, { passive: true, signal });
     window.addEventListener('keydown', this._onKeyDown, { signal });
+    window.addEventListener('keyup', this._onKeyUp, { signal });
     canvas.addEventListener('webglcontextlost', this._onContextLost, { signal });
     canvas.addEventListener('webglcontextrestored', this._onContextRestored, { signal });
 
     this.exitButton = this.heroShell && this.heroShell.querySelector('[data-hero-exit]');
     if (this.exitButton) this.exitButton.addEventListener('click', this.exitZoom, { signal });
+
+    this.soundButton = this.heroShell && this.heroShell.querySelector('[data-sound-toggle]');
+    if (this.soundButton) {
+      const syncSoundBtn = (muted) => {
+        this.soundButton.setAttribute('aria-pressed', String(!muted));
+        this.soundButton.classList.toggle('is-muted', muted);
+        const key = muted ? 'home.soundOffAria' : 'home.soundOnAria';
+        this.soundButton.dataset.i18nAttr = `aria-label:${key}`;
+        this.soundButton.setAttribute('aria-label', t(key));
+      };
+      this.sound.onChange = syncSoundBtn;
+      this.soundButton.addEventListener('click', () => this.sound.toggle(), { signal });
+    }
+
+    this.bookNav = this.heroShell && this.heroShell.querySelector('[data-book-nav]');
+    const bookPrev = this.bookNav && this.bookNav.querySelector('[data-book-prev]');
+    const bookNext = this.bookNav && this.bookNav.querySelector('[data-book-next]');
+    const bookCount = this.bookNav && this.bookNav.querySelector('[data-book-count]');
+    const bookClear = this.bookNav && this.bookNav.querySelector('[data-book-clear]');
+
+    if (bookPrev) {
+      bookPrev.addEventListener('click', () => this.workstation.notebookApi.prevPage(), { signal });
+    }
+    if (bookNext) {
+      bookNext.addEventListener('click', () => this.workstation.notebookApi.nextPage(), { signal });
+    }
+    if (bookClear) {
+      bookClear.addEventListener('click', () => this.workstation.notebookApi.clearSketch(), { signal });
+    }
+    if (this.workstation.notebookApi) {
+      this.workstation.notebookApi.onStateChange = ({
+        currentPage,
+        pageCount,
+        canPrev,
+        canNext,
+        isSketchPage,
+        hasStrokes,
+      }) => {
+        if (bookCount) bookCount.textContent = `${currentPage + 1} / ${pageCount}`;
+        if (bookPrev) bookPrev.disabled = !canPrev;
+        if (bookNext) bookNext.disabled = !canNext;
+        if (bookClear) bookClear.hidden = !(isSketchPage && hasStrokes);
+      };
+    }
+
     this.coarsePointer.addEventListener('change', this._syncZoomAllowed, { signal });
   }
 
@@ -945,6 +1427,8 @@ export class HeroScene {
 
     this.promptParticles.dispose();
     this.steamParticles.dispose();
+    if (this.workstation.notebookApi) this.workstation.notebookApi.dispose();
+    this.sound.dispose();
 
     const geometries = new Set();
     const materials = new Set();
@@ -966,7 +1450,10 @@ export class HeroScene {
     for (const material of materials) material.dispose();
     for (const texture of textures) texture.dispose();
 
-    if (this.heroShell) this.heroShell.classList.remove('is-zoomed');
+    if (this.heroShell) {
+      this.heroShell.classList.remove('is-zoomed', 'is-zoomed-notebook');
+    }
+    if (this.bookNav) this.bookNav.hidden = true;
 
     this.composer.dispose();
     this.renderer.dispose();
@@ -974,5 +1461,6 @@ export class HeroScene {
 
     this.scene.clear();
     this.onTimeChange = null;
+    this.onPhaseRequest = null;
   }
 }

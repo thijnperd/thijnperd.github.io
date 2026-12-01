@@ -14,7 +14,7 @@ const STRONG = {
 
 function parseDocs(text) {
   const docs = new Map();
-  const parts = text.split(/^## `(.+)`$/m);
+  const parts = text.replace(/\r\n?/g, '\n').split(/^## `(.+)`$/m);
   // parts: [preamble, path, body, path, body, ...]
   for (let i = 1; i < parts.length; i += 2) {
     const path = parts[i].trim();

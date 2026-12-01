@@ -78,7 +78,8 @@ ${entries
 `;
 
 // The sitemap can carry the same dates, so search engines see the essays' freshness.
-let sitemap = readFileSync(SITEMAP, 'utf8');
+const normEol = (value) => value.replace(/\r\n?/g, '\n');
+let sitemap = normEol(readFileSync(SITEMAP, 'utf8'));
 for (const entry of entries) {
   const block = new RegExp(`(<url>\\s*<loc>${entry.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>)(\\s*<lastmod>[^<]*</lastmod>)?`);
   sitemap = sitemap.replace(block, `$1\n    <lastmod>${iso(entry.date)}</lastmod>`);
@@ -88,7 +89,7 @@ const check = process.argv.includes('--check');
 const feedNow = readFileSync(FEED, 'utf8');
 const sitemapNow = readFileSync(SITEMAP, 'utf8');
 
-if (feedNow === feed && sitemapNow === sitemap) {
+if (normEol(feedNow) === normEol(feed) && normEol(sitemapNow) === normEol(sitemap)) {
   console.log(`feed and sitemap are current (${entries.length} essays)`);
   process.exit(0);
 }
