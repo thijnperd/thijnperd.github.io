@@ -124,7 +124,7 @@ export const TRANSLATIONS = {
     },
     cv: {
       pageTitle: 'CV · Thijn Köhne',
-      pageDescription: 'Thijn Köhne — student and software developer in the Netherlands. Selected work: Hilt, Dither Studio, Cortex, W3Plan and PapersPlease; retail experience at Jumbo Supermarkten.',
+      pageDescription: 'Thijn Köhne — student and software developer in the Netherlands. Selected work: Dither Studio, Hilt, Cortex, W3Plan and PapersPlease; retail experience at Jumbo Supermarkten.',
       role: 'Curriculum vitae · Student & software developer · Netherlands',
       contactsAria: 'Contact links',
       intro: "I build local-first tools: offline image editors, visual browsers for plain-text notes, school planners and command-line utilities. I prefer software that opens quickly and keeps its files in formats you can inspect, move or back up without an account.",
@@ -334,7 +334,7 @@ export const TRANSLATIONS = {
     },
     cv: {
       pageTitle: 'CV · Thijn Köhne',
-      pageDescription: 'Thijn Köhne — scholier en softwareontwikkelaar in Nederland. Geselecteerd werk: Hilt, Dither Studio, Cortex, W3Plan en PapersPlease; winkelervaring bij Jumbo Supermarkten.',
+      pageDescription: 'Thijn Köhne — scholier en softwareontwikkelaar in Nederland. Geselecteerd werk: Dither Studio, Hilt, Cortex, W3Plan en PapersPlease; winkelervaring bij Jumbo Supermarkten.',
       role: 'Curriculum vitae · Scholier & softwareontwikkelaar · Nederland',
       contactsAria: 'Contactlinks',
       intro: 'Ik bouw local-first tools: offline afbeeldingsbewerkers, visuele browsers voor platte-tekstnotities, schoolplanners en opdrachtregeltools. Ik kies voor software die snel start en bestanden opslaat in open formaten zonder account.',
@@ -544,7 +544,7 @@ export const TRANSLATIONS = {
     },
     cv: {
       pageTitle: 'Lebenslauf · Thijn Köhne',
-      pageDescription: 'Thijn Köhne — Schüler und Softwareentwickler in den Niederlanden. Ausgewählte Projekte: Hilt, Dither Studio, Cortex, W3Plan und PapersPlease; Einzelhandelserfahrung bei Jumbo Supermarkten.',
+      pageDescription: 'Thijn Köhne — Schüler und Softwareentwickler in den Niederlanden. Ausgewählte Projekte: Dither Studio, Hilt, Cortex, W3Plan und PapersPlease; Einzelhandelserfahrung bei Jumbo Supermarkten.',
       role: 'Lebenslauf · Schüler & Softwareentwickler · Niederlande',
       contactsAria: 'Kontaktlinks',
       intro: 'Ich entwickle Local-first-Tools: Offline-Bildeditoren, visuelle Browser für Klartext-Notizen, Schulplaner und Kommandozeilentools. Software sollte schnell öffnen und Daten in offenen Formaten ohne Kontozwang ablegen.',

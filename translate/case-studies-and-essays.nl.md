@@ -62,8 +62,8 @@ Language: nl
 [p] Bekijk het overzicht op hilt.today of lees de Rust-kern, ADR's en native clients in de Hiltapp-repository.
 
 ### Pager titles
-[pager] Geselecteerd werk
 [pager] Dither Studio
+[pager] Cortex
 
 ---
 
@@ -128,8 +128,8 @@ Language: nl
 [p] Lees De hero is geditherd, niet vervaagd voor hoe de geordende dither-pass op deze site werkt — 8×8 Bayer, twaalf niveaus, blokken van twee CSS-pixels.
 
 ### Pager titles
+[pager] Geselecteerd werk
 [pager] Hilt
-[pager] Cortex
 
 ---
 
@@ -190,7 +190,7 @@ Language: nl
 [p] Open de live demo om met de voorbeeldkluis door de zes weergaven te bewegen, of bekijk de broncode.
 
 ### Pager titles
-[pager] Dither Studio
+[pager] Hilt
 [pager] W3Plan
 
 ---

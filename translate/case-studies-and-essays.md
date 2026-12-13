@@ -89,8 +89,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] Read the overview on hilt.today or inspect the Rust core, ADRs and native clients in the Hiltapp repository.
 
 ### Pager titles
-[pager] Selected work
 [pager] Dither Studio
+[pager] Cortex
 
 ---
 
@@ -155,8 +155,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] For how the ordered-dither pass on this site works — 8×8 Bayer, twelve levels, two-CSS-pixel blocks — read The hero is dithered, not blurred.
 
 ### Pager titles
+[pager] Selected work
 [pager] Hilt
-[pager] Cortex
 
 ---
 
@@ -217,7 +217,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] Open the live demo to move through the six views with the sample vault, or read the source.
 
 ### Pager titles
-[pager] Dither Studio
+[pager] Hilt
 [pager] W3Plan
 
 ---

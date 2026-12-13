@@ -62,8 +62,8 @@ Language: de
 [p] Die Übersicht steht auf hilt.today, während Rust-Kern, ADRs und native Clients im Hiltapp-Repository liegen.
 
 ### Pager titles
-[pager] Ausgewählte Arbeiten
 [pager] Dither Studio
+[pager] Cortex
 
 ---
 
@@ -128,8 +128,8 @@ Language: de
 [p] Wie der geordnete Dither-Pass auf dieser Website funktioniert – 8×8 Bayer, zwölf Stufen, Blöcke von zwei CSS-Pixeln –, steht in Der Hero ist gedithert, nicht weichgezeichnet.
 
 ### Pager titles
+[pager] Ausgewählte Arbeiten
 [pager] Hilt
-[pager] Cortex
 
 ---
 
@@ -190,7 +190,7 @@ Language: de
 [p] Öffne die Live-Demo, um dich mit dem Beispiel-Vault durch die sechs Ansichten zu bewegen, oder lies den Quellcode.
 
 ### Pager titles
-[pager] Dither Studio
+[pager] Hilt
 [pager] W3Plan
 
 ---
