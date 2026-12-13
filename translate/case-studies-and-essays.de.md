@@ -2,6 +2,71 @@ Language: de
 
 ---
 
+## `work/hilt/index.html`
+
+**Hilt**
+
+[h1] Hilt
+[lede] Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.
+[spec · Role] Mitentwickler · Architektur, Rust-Kern, UI und Designsystem mit Yannis Raijmakers
+[spec · Stack] Rust, SwiftUI, Dioxus, SQLite, FSRS, MCP
+[spec · Status] Aktive Entwicklung · v3-Design und native Neuentwicklung
+[outcome] Lauffähige native Builds für macOS, iPadOS/iOS, Windows, Linux und WASM auf Basis einer einzigen reinen Rust-Engine.
+[alt] Hilt v3 Today-Ansicht unter macOS mit der Vier-Bereiche-Seitenleiste, der 14-Tage-Budgetleiste, dem täglichen FSRS-Wiederholungsblock, Lernaufgaben und dem Posteingang mit Wochenpuffer.
+[caption] Der v3-Today-Bildschirm: Liquid-Glass-Seitenleiste mit vier Bereichen, 14-Tage-Budgetringe, täglicher FSRS-Wiederholungsblock und Lernaufgaben neben einem Posteingang, der den Wochenpuffer vor der Schlafenszeit verfolgt.
+
+### Section 1 — "Schluss mit fünf zusammengeklebten Apps"
+[h2] Schluss mit fünf zusammengeklebten Apps
+[p] Effektiv zu lernen bedeutet oft, fünf Werkzeuge zu jonglieren, die nicht miteinander sprechen: Notion für Vorlesungsnotizen, Anki für Karteikarten, Google Calendar für Prüfungen, einen separaten Pomodoro-Timer und eine Aufgabenliste. Die Reibung entsteht in den Lücken dazwischen — Notizen bleiben passiv, Karten geraten aus dem Takt zu anstehenden Klausuren, und jede Sitzung beginnt mit der Frage, was überhaupt zuerst geöffnet werden soll.
+[p] Hilt vereint den gesamten Lernkreislauf in einem lokalen Workspace: Quellen, Notizen, adaptive FSRS-Karteikarten, Fehlertelemetrie und kalenderbasierte Planung. Jede Funktion durchläuft denselben Filter: Reibung abbauen, Schwachstellen gezielt treffen oder aktives Abrufen erzwingen — niemals passives Organisieren hinzufügen.
+
+### Section 2 — "Ein reiner Rust-Kern, zwei native UIs"
+[h2] Ein reiner Rust-Kern, zwei native UIs
+[p] Hilt startete als React- und Electron-PWA (`Hiltweb`). Sobald sich der Lernkreislauf im Unterricht auf Apple Pencil und iPadOS verlagerte, reichte eine Browser-Hülle nicht mehr aus — native Tinte, natives PDF-Rendering und verlässlicher App-Store-Speicher zählten mehr als eine einzelne Web-Oberfläche. Gleichzeitig brauchten Nutzer unter Windows, Linux und im Browser einen vollwertigen Client, ohne dass zwei Codebasen bei Wiederholungsplänen oder Migrationen still auseinanderdriften.
+[p] Die Neuentwicklung verlagert jede Domänenregel in einen Rust-Workspace aus 11 Crates unter `core/`: Schematypen (`hilt-domain`), Migrationen und kaskadierende Mutationen (`hilt-workspace`), FSRS-Planung über `fsrs-rs` (`hilt-fsrs`), Prüfungs- und Kapazitätsplanung (`hilt-planner`), Notizblöcke und LaTeX (`hilt-notes`), Importer für Anki `.apkg`, ICS und `.pptx` (`hilt-import`), gebündelte SQLite-Persistenz (`hilt-store`) sowie den MCP-Server (`hilt-mcp`). Die Logik-Crates sind strikt rein — keine Uhr, kein Dateisystem, kein Netzwerk, keine Threads; Zeit wird als Parameter übergeben.
+[p] SwiftUI auf macOS, iPadOS und iOS bindet den Kern über Mozilla UniFFI ein, während ein einziger Dioxus-Client exakt dieselben Crates für Windows, Linux und WASM direkt im Prozess verlinkt. Eine Suite aus 97 Golden Fixtures in CI lässt die eingefrorene TypeScript-Referenz und den Rust-Port über identische Workspaces und Wiederholungsfolgen laufen, damit während der Neuentwicklung nichts abdriftet.
+[alt] Hilt v3 Plan-Ansicht mit einer dreitägigen Kalender-Zeitleiste aus synchronisierten ICS-Vorlesungen, automatisch gesetzten FSRS-Wiederholungsblöcken und einem Rückwärts-Prüfungsplaner mit prognostizierter Erinnerungsquote.
+[caption] Kalenderbasierte Planung: schreibgeschützte ICS-Vorlesungen stehen neben automatisch gesetzten FSRS-Zeitfenstern und einem Rückwärts-Prüfungsplaner, der die prognostizierte Erinnerungsquote am Prüfungstag gegen das tägliche Lernbudget rechnet.
+
+### Section 3 — "Notizen und Karten sind ein Objekt"
+[h2] Notizen und Karten sind ein Objekt
+[p] Notizen von Hand in ein getrenntes Karteikarten-Deck zu kopieren ist der Punkt, an dem die meisten Studierenden aufhören, Karten zu erstellen. In Hilt zeigt jede Notiz ihre erzeugten Karten, und jede Karte verweist zurück auf Notiz und Quellseite. Ein inline getipptes `>>`, eine `==cloze==`-Lücke oder eine ausgefüllte Cornell-Stichwortspalte synchronisiert direkt in FSRS, ohne die Seite zu verlassen.
+[p] Ein verlässlicher Block-Editor über nativen Desktop und SwiftUI hinweg erforderte zwei ungewöhnliche Entscheidungen. Erstens ließen kontrollierte Textfelder den Cursor bei jeder Inline-Umformung springen, sodass wir das Transaktionsmodell von `taino-edit` direkt in `hilt-notes` portierten: Zeichenoffset-Diffs, cursorbewusstes Teilen von Blöcken, IME-sichere Komposition und zusammengefasstes Rückgängigmachen liegen einmal zentral in Rust. Zweitens kompiliert LaTeX in reinem Rust über `pulldown-latex` zu nativem MathML mit 11 MINT-Fachpaketen (`mhchem`, `siunitx`, Physikeinheiten) — ganz ohne KaTeX- oder MathJax-JavaScript-Paket.
+[alt] Hilt v3 Doppelansicht aus Notiz und Quellen mit einer Cornell-Biochemie-Vorlesungsnotiz, Inline-FSRS-Chips, einer Slash-Datenbanktabelle, PDF-Markierungen und einer Audioleiste mit Zeitstempeln.
+[caption] Doppelansicht Note + Sources: Cornell-Stichworte mit Inline-FSRS-Chips und einer `/database`-Tabelle neben markierten PDF-Seiten und einer Vorlesungsaufnahme mit Zeitstempeln.
+[alt] Hilt v3 FSRS-Wiederholungssitzung im Fokusmodus mit grünem Fortschrittsbalken, Quellenlink, Kalibrierungsergebnis und den Bewertungsknöpfen Again, Hard, Good und Easy.
+[caption] Ablenkungsfreie FSRS-Wiederholung: Die Navigation tritt zurück, jede Karte verweist auf ihre Vorlesungsquelle, und die Einschätzung vor der Antwort wird gegen das tatsächliche Ergebnis geprüft.
+
+### Section 4 — "Ruhig gestaltet, ehrliche Telemetrie"
+[h2] Ruhig gestaltet, ehrliche Telemetrie
+[p] Frühe Produktentscheidungen schlossen Streaks, XP, Ranglisten, Maskottchen und Zuordnungsspiele im Quizlet-Stil aus. Solche Muster erzeugen Unruhe statt Beherrschung. Auch Notion-artige Datenbank-Baukästen ließen wir weg, weil sie zu stundenlangem Wiki-Konfigurieren verleiten, in dem Notizen liegen bleiben.
+[p] Das v3-Design behandelt die App als ruhiges Werkzeug: Heller Modus als Basis, feine Haarlinien für Struktur, DM Mono für jede Zahl und Farbe streng nach Bedeutung — Cyan für Aktion und Jetzt, Hilt-Grün für Beherrschung und Abschluss sowie Fachfarben für die Zuordnung. Die Navigation schrumpfte von fünf Bereichen auf vier (`Today · Plan · Study · Courses`), wobei Insights und Kalibrierung in Study aufgehen, begleitet von einer Git-artigen 16-Wochen-Übersicht ohne Streak-Zähler.
+[alt] Hilt v3 Study-Insights-Ansicht mit prognostizierter Erinnerungsquote pro Fach, Balken zur Vertrauenskalibrierung, einer grünen 16-Wochen-Lernübersicht ohne Streak-Zähler und einer Liste schwacher Stellen.
+[caption] Ehrliche Telemetrie in Study: prognostizierte Erinnerungsquote pro Fach, Vertrauenskalibrierung (geraten gegenüber sicher), eine 16-Wochen-Lernübersicht und eine Liste schwacher Stellen.
+[alt] Hilt v3 Today-Ansicht im Dunkelmodus mit derselben Liquid-Glass-Doppelarchitektur auf dunklen Farbtokens.
+[caption] Der Dunkelmodus nutzt dieselbe Doppelblatt-Architektur und semantische Farbregeln für Lernsitzungen am späten Abend.
+
+### Section 5 — "KI, die vorschlägt statt zu überschreiben"
+[h2] KI, die vorschlägt statt zu überschreiben
+[p] Die Rust-Binary bringt `hilt mcp` mit, einen Stdio-MCP-Server, der alle 17 Tool-Namen und Schemata gegenüber dem `~/.hiltapp/data.json`-Spiegel eingefroren hält, damit Assistenten wie Claude Desktop oder Cursor Decks, Schwachstellen und Prüfungspläne lesen können, ohne bestehende Einrichtungen zu brechen.
+[p] Dieselbe Leitplanke gilt für MCP wie für geplante Pro-KI-Funktionen (Kartenentwürfe, Handschrift zu LaTeX, quellengebundene Lernleitfäden): KI schreibt niemals still in die Arbeit einer Person. Jede Ausgabe erscheint cyan getönt als Vorschlag mit Quellenlink zum Behalten oder Verwerfen.
+
+### Section 6 — "Was es noch nicht kann"
+[h2] Was es noch nicht kann
+[p] Eine Engine mit zwei nativen UIs verhindert abweichende Regeln, verdoppelt aber die Oberflächenarbeit: Der Rust-Kern ist den nativen Hüllen voraus, und mehrere Ansichten, das PencilKit-Canvas sowie das PDF-Seitenpanel werden noch auf volle v3-Parität gebracht.
+[p] Eine geräteübergreifende Kontosynchronisation gibt es noch nicht. Workspaces bleiben lokal in SQLite und JSON mit Zip-Backups samt Medien; Ende-zu-Ende-verschlüsselter Sync folgt erst nach v1-Parität.
+[p] Im Dioxus-Notizeditor gilt Rückgängigmachen pro Notiz (begrenzt auf 100 zusammengefasste Schnappschüsse) statt über den gesamten Workspace, und native PDF-Betrachter melden keine fortlaufende Scrollposition an Rust zurück, sodass Seitenanker nur bei expliziter Navigation aktualisieren.
+
+### Section 7 — "Mitverfolgen"
+[h2] Mitverfolgen
+[p] Die Übersicht steht auf hilt.today, während Rust-Kern, ADRs und native Clients im Hiltapp-Repository liegen.
+
+### Pager titles
+[pager] Ausgewählte Arbeiten
+[pager] Dither Studio
+
+---
+
 ## `work/dither-studio/index.html`
 
 **Dither Studio**
@@ -63,7 +128,7 @@ Language: de
 [p] Wie der geordnete Dither-Pass auf dieser Website funktioniert – 8×8 Bayer, zwölf Stufen, Blöcke von zwei CSS-Pixeln –, steht in Der Hero ist gedithert, nicht weichgezeichnet.
 
 ### Pager titles
-[pager] Ausgewählte Arbeiten
+[pager] Hilt
 [pager] Cortex
 
 ---

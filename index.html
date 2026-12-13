@@ -314,7 +314,7 @@
             <h2 class="section__title" id="work-title" data-i18n="home.workTitle">Selected work</h2>
             <div class="section__aside">
               <p class="section__note" data-i18n-html="home.workNoteHtml">
-                Four projects across desktop, browser, and terminal. Source code and releases are on
+                Five projects across native, desktop, browser, and terminal. Source code and releases are on
                 <a href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">GitHub</a>.
               </p>
               <div class="light-switch" role="group" data-i18n-attr="aria-label:phase.lightGroup" aria-label="Time of day">
@@ -329,6 +329,75 @@
 
           <div class="projects">
             <article class="project project--lead">
+              <figure class="project__visual">
+                <a
+                  class="project__media-link"
+                  href="/work/hilt/"
+                  data-i18n-attr="aria-label:home.hiltOpenAria"
+                  aria-label="Open Hilt case study"
+                >
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/work/hilt-720.webp 720w, /work/hilt.webp 1440w"
+                      sizes="(max-width: 900px) 92vw, 820px"
+                    />
+                    <img
+                      src="/work/hilt.jpg"
+                      srcset="/work/hilt-720.jpg 720w, /work/hilt.jpg 1440w"
+                      sizes="(max-width: 900px) 92vw, 820px"
+                      width="1440"
+                      height="900"
+                      alt="Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox."
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  </picture>
+                </a>
+              </figure>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3>
+                    <a href="/work/hilt/">Hilt</a>
+                  </h3>
+                  <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Local-first</span>
+                </div>
+                <p class="project__desc" data-i18n="home.hiltDesc">
+                  A local-first study workspace combining notes, sources, adaptive FSRS flashcards,
+                  and calendar-aware planning—built with Yannis Raijmakers on one pure Rust core
+                  shared across SwiftUI and Dioxus.
+                </p>
+                <ul class="project__stats">
+                  <li><strong>11</strong><span data-i18n="home.hiltStat0">Rust crates</span></li>
+                  <li><strong>97</strong><span data-i18n="home.hiltStat1">parity fixtures</span></li>
+                  <li><strong>17</strong><span data-i18n="home.hiltStat2">MCP tools</span></li>
+                </ul>
+                <div class="project__links">
+                  <a href="/work/hilt/" data-track="case-hilt"
+                    ><span data-i18n="home.linkCaseStudy">Case study</span> <span aria-hidden="true">→</span></a
+                  >
+                  <a
+                    href="https://hilt.today"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>hilt.today</span> <span class="visually-hidden">for Hilt</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href="https://github.com/Hilt-get-a-grip-on-studying/Hiltapp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub <span class="visually-hidden">repository for Hilt</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
               <figure class="project__visual">
                 <a
                   class="project__media-link"
@@ -558,7 +627,7 @@
               </div>
             </article>
 
-            <article class="project project--split">
+            <article class="project">
               <figure class="project__visual">
                 <a
                   class="project__media-link"
@@ -755,7 +824,7 @@
               </div>
               <div class="facts__row">
                 <dt data-i18n="home.factProjectsDt">Projects</dt>
-                <dd>Dither Studio, Cortex, W3Plan, PapersPlease</dd>
+                <dd>Hilt, Dither Studio, Cortex, W3Plan, PapersPlease</dd>
               </div>
               <div class="facts__row">
                 <dt>CV</dt>
@@ -775,7 +844,7 @@
           <header class="section__head">
             <h2 class="section__title" id="skills-title" data-i18n="home.skillsTitle">Stack</h2>
             <p class="section__note" data-i18n="home.skillsNote">
-              Languages and technologies used across the four projects above.
+              Languages and technologies used across the five projects above.
             </p>
           </header>
 

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="de" data-phase="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Hilt · Thijn Köhne</title>
+    <meta
+      name="description"
+      content="Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers…"
+    />
+    <link rel="canonical" href="https://thijnperd.github.io/de/work/hilt/" />
+    <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/work/hilt/" />
+    <link rel="alternate" hreflang="nl" href="https://thijnperd.github.io/nl/work/hilt/" />
+    <link rel="alternate" hreflang="de" href="https://thijnperd.github.io/de/work/hilt/" />
+    <link rel="alternate" hreflang="x-default" href="https://thijnperd.github.io/work/hilt/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Thijn Köhne" />
+    <meta property="og:title" content="Hilt · Thijn Köhne" />
+    <meta
+      property="og:description"
+      content="Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers…"
+    />
+    <meta property="og:url" content="https://thijnperd.github.io/de/work/hilt/" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:image" content="https://thijnperd.github.io/og/hilt.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hilt · Thijn Köhne" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hilt · Thijn Köhne" />
+    <meta
+      name="twitter:description"
+      content="Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers…"
+    />
+    <meta name="twitter:image" content="https://thijnperd.github.io/og/hilt.jpg" />
+    <meta name="theme-color" content="#e4e6e1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="case-page">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+    <header class="page-bar page-bar--wide">
+      <div class="page-bar__inner">
+        <div class="page-bar__left">
+          <a class="page-bar__brand" href="/" data-i18n-attr="aria-label:ui.homeAria" aria-label="Thijn Köhne, home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <rect class="brand-mark__bg" x="0.75" y="0.75" width="30.5" height="30.5" rx="4" stroke-width="1.5" />
+                <polygon class="brand-mark__dot" points="16,5.5 25.1,10.75 16,16 6.9,10.75" />
+                <polygon class="brand-mark__fg" points="6.9,10.75 16,16 16,26.5 6.9,21.25" />
+                <polygon class="brand-mark__fg" points="16,16 25.1,10.75 25.1,21.25 16,26.5" opacity=".14" />
+                <rect class="brand-mark__fg" x="16.2" y="16.4" width="2" height="2" />
+                <rect class="brand-mark__fg" x="16.2" y="20.8" width="2" height="2" />
+                <rect class="brand-mark__fg" x="18.4" y="17.3" width="2" height="2" />
+                <rect class="brand-mark__fg" x="18.4" y="21.7" width="2" height="2" />
+                <rect class="brand-mark__fg" x="20.6" y="13.8" width="2" height="2" />
+                <rect class="brand-mark__fg" x="20.6" y="18.2" width="2" height="2" />
+                <rect class="brand-mark__fg" x="22.8" y="14.8" width="2" height="2" />
+                <rect class="brand-mark__fg" x="22.8" y="19.2" width="2" height="2" />
+              </svg>
+            </span>
+            <span class="page-bar__name">thijnperd</span>
+          </a>
+          <button
+            class="phase-btn"
+            type="button"
+            data-phase-cycle
+            aria-label="Cycle time of day, currently Daylight"
+          >
+            <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <circle cx="8" cy="8" r="2.8" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            </span>
+            <span class="phase-btn__clock" data-sky-clock>12:00</span>
+            <span class="phase-btn__sep" aria-hidden="true">·</span>
+            <span class="phase-btn__label" data-status-text>Daylight</span>
+          </button>
+        </div>
+        <div class="page-bar__right">
+          <nav class="page-nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Primary">
+            <a href="/#work" aria-current="page" data-i18n="ui.navWork">Work</a>
+            <a href="/writing/" data-i18n="ui.navWriting">Writing</a>
+            <a href="/cv/" data-i18n="ui.navCv">CV</a>
+            <a href="/colophon/" data-hide-mobile data-i18n="ui.navColophon">Colophon</a>
+          </nav>
+          <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
+              <a class="lang-switch__option" href="/work/hilt/" hreflang="en" lang="en" data-lang-pick="en">EN</a>
+              <a class="lang-switch__option" href="/nl/work/hilt/" hreflang="nl" lang="nl" data-lang-pick="nl">NL</a>
+              <a class="lang-switch__option" href="/de/work/hilt/" hreflang="de" lang="de" data-lang-pick="de" aria-current="page">DE</a>
+            </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main" id="main" tabindex="-1">
+      <div class="case-shell">
+        <article>
+          <header class="case-hero">
+            <div class="case-hero__eyebrow">
+              <nav class="crumb" aria-label="Breadcrumb">
+                <a href="/#work" data-i18n="article.crumbWork">Work</a><span aria-hidden="true">/</span><span>01</span>
+              </nav>
+              <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Local-first</span>
+            </div>
+
+            <div class="case-hero__grid">
+              <div class="case-hero__intro">
+                <h1 class="case-hero__title">Hilt</h1>
+                <p class="case-hero__lede">Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.</p>
+
+                <ul class="project__stats case-hero__stats">
+                  <li><strong>11</strong><span data-i18n="home.hiltStat0">Rust crates</span></li>
+                  <li><strong>97</strong><span data-i18n="home.hiltStat1">parity fixtures</span></li>
+                  <li><strong>17</strong><span data-i18n="home.hiltStat2">MCP tools</span></li>
+                </ul>
+
+                <div class="case-hero__actions">
+                  <a
+                    class="btn btn--primary"
+                    href="https://hilt.today"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>hilt.today</span>
+                    <span class="btn__arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    class="btn btn--ghost"
+                    href="https://github.com/Hilt-get-a-grip-on-studying/Hiltapp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="ui.github">GitHub</span>
+                    <span class="btn__arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="case-hero__aside">
+                <div class="case-spec">
+                  <dl class="case-spec__list">
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.role">Role</dt>
+                      <dd>Mitentwickler · Architektur, Rust-Kern, UI und Designsystem mit Yannis Raijmakers</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.stack">Stack</dt>
+                      <dd>Rust, SwiftUI, Dioxus, SQLite, FSRS, MCP</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.status">Status</dt>
+                      <dd>Aktive Entwicklung · v3-Design und native Neuentwicklung</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <p class="article__outcome">
+                  <span data-i18n="article.outcome">Outcome</span>Lauffähige native Builds für macOS, iPadOS/iOS, Windows, Linux und WASM auf Basis einer einzigen reinen Rust-Engine.</p>
+              </div>
+            </div>
+
+            <figure class="case-hero__media">
+              <img
+                src="/work/hilt.webp"
+                width="1440"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                alt="Hilt v3 Today-Ansicht unter macOS mit der Vier-Bereiche-Seitenleiste, der 14-Tage-Budgetleiste, dem täglichen FSRS-Wiederholungsblock, Lernaufgaben und dem Posteingang mit Wochenpuffer."
+              />
+              <figcaption>Der v3-Today-Bildschirm: Liquid-Glass-Seitenleiste mit vier Bereichen, 14-Tage-Budgetringe, täglicher FSRS-Wiederholungsblock und Lernaufgaben neben einem Posteingang, der den Wochenpuffer vor der Schlafenszeit verfolgt.</figcaption>
+            </figure>
+          </header>
+
+          <div class="case-sections">
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Schluss mit fünf zusammengeklebten Apps</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Effektiv zu lernen bedeutet oft, fünf Werkzeuge zu jonglieren, die nicht miteinander sprechen: Notion für Vorlesungsnotizen, Anki für Karteikarten, Google Calendar für Prüfungen, einen separaten Pomodoro-Timer und eine Aufgabenliste. Die Reibung entsteht in den Lücken dazwischen — Notizen bleiben passiv, Karten geraten aus dem Takt zu anstehenden Klausuren, und jede Sitzung beginnt mit der Frage, was überhaupt zuerst geöffnet werden soll.</p>
+                <p>Hilt vereint den gesamten Lernkreislauf in einem lokalen Workspace: Quellen, Notizen, adaptive FSRS-Karteikarten, Fehlertelemetrie und kalenderbasierte Planung. Jede Funktion durchläuft denselben Filter: Reibung abbauen, Schwachstellen gezielt treffen oder aktives Abrufen erzwingen — niemals passives Organisieren hinzufügen.</p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Ein reiner Rust-Kern, zwei native UIs</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Hilt startete als React- und Electron-PWA (<code>Hiltweb</code>). Sobald sich der Lernkreislauf im Unterricht auf Apple Pencil und iPadOS verlagerte, reichte eine Browser-Hülle nicht mehr aus — native Tinte, natives PDF-Rendering und verlässlicher App-Store-Speicher zählten mehr als eine einzelne Web-Oberfläche. Gleichzeitig brauchten Nutzer unter Windows, Linux und im Browser einen vollwertigen Client, ohne dass zwei Codebasen bei Wiederholungsplänen oder Migrationen still auseinanderdriften.</p>
+                <p>Die Neuentwicklung verlagert jede Domänenregel in einen Rust-Workspace aus 11 Crates unter <code>core/</code>: Schematypen (<code>hilt-domain</code>), Migrationen und kaskadierende Mutationen (<code>hilt-workspace</code>), FSRS-Planung über <code>fsrs-rs</code> (<code>hilt-fsrs</code>), Prüfungs- und Kapazitätsplanung (<code>hilt-planner</code>), Notizblöcke und LaTeX (<code>hilt-notes</code>), Importer für Anki <code>.apkg</code>, ICS und <code>.pptx</code> (<code>hilt-import</code>), gebündelte SQLite-Persistenz (<code>hilt-store</code>) sowie den MCP-Server (<code>hilt-mcp</code>). Die Logik-Crates sind strikt rein — keine Uhr, kein Dateisystem, kein Netzwerk, keine Threads; Zeit wird als Parameter übergeben.</p>
+                <p>SwiftUI auf macOS, iPadOS und iOS bindet den Kern über Mozilla UniFFI ein, während ein einziger Dioxus-Client exakt dieselben Crates für Windows, Linux und WASM direkt im Prozess verlinkt. Eine Suite aus 97 Golden Fixtures in CI lässt die eingefrorene TypeScript-Referenz und den Rust-Port über identische Workspaces und Wiederholungsfolgen laufen, damit während der Neuentwicklung nichts abdriftet.</p>
+
+                <figure class="article__figure">
+                  <img
+                    src="/work/hilt-plan.webp"
+                    width="1440"
+                    height="900"
+                    alt="Hilt v3 Plan-Ansicht mit einer dreitägigen Kalender-Zeitleiste aus synchronisierten ICS-Vorlesungen, automatisch gesetzten FSRS-Wiederholungsblöcken und einem Rückwärts-Prüfungsplaner mit prognostizierter Erinnerungsquote."
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>Kalenderbasierte Planung: schreibgeschützte ICS-Vorlesungen stehen neben automatisch gesetzten FSRS-Zeitfenstern und einem Rückwärts-Prüfungsplaner, der die prognostizierte Erinnerungsquote am Prüfungstag gegen das tägliche Lernbudget rechnet.</figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Notizen und Karten sind ein Objekt</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Notizen von Hand in ein getrenntes Karteikarten-Deck zu kopieren ist der Punkt, an dem die meisten Studierenden aufhören, Karten zu erstellen. In Hilt zeigt jede Notiz ihre erzeugten Karten, und jede Karte verweist zurück auf Notiz und Quellseite. Ein inline getipptes <code>&gt;&gt;</code>, eine <code>==cloze==</code>-Lücke oder eine ausgefüllte Cornell-Stichwortspalte synchronisiert direkt in FSRS, ohne die Seite zu verlassen.</p>
+                <p>Ein verlässlicher Block-Editor über nativen Desktop und SwiftUI hinweg erforderte zwei ungewöhnliche Entscheidungen. Erstens ließen kontrollierte Textfelder den Cursor bei jeder Inline-Umformung springen, sodass wir das Transaktionsmodell von <code>taino-edit</code> direkt in <code>hilt-notes</code> portierten: Zeichenoffset-Diffs, cursorbewusstes Teilen von Blöcken, IME-sichere Komposition und zusammengefasstes Rückgängigmachen liegen einmal zentral in Rust. Zweitens kompiliert LaTeX in reinem Rust über <code>pulldown-latex</code> zu nativem MathML mit 11 MINT-Fachpaketen (<code>mhchem</code>, <code>siunitx</code>, Physikeinheiten) — ganz ohne KaTeX- oder MathJax-JavaScript-Paket.</p>
+
+                <div class="case-gallery">
+                  <figure class="article__figure">
+                    <img
+                      src="/work/hilt-notes.webp"
+                      width="1440"
+                      height="900"
+                      alt="Hilt v3 Doppelansicht aus Notiz und Quellen mit einer Cornell-Biochemie-Vorlesungsnotiz, Inline-FSRS-Chips, einer Slash-Datenbanktabelle, PDF-Markierungen und einer Audioleiste mit Zeitstempeln."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Doppelansicht Note + Sources: Cornell-Stichworte mit Inline-FSRS-Chips und einer <code>/database</code>-Tabelle neben markierten PDF-Seiten und einer Vorlesungsaufnahme mit Zeitstempeln.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/work/hilt-review.webp"
+                      width="1440"
+                      height="900"
+                      alt="Hilt v3 FSRS-Wiederholungssitzung im Fokusmodus mit grünem Fortschrittsbalken, Quellenlink, Kalibrierungsergebnis und den Bewertungsknöpfen Again, Hard, Good und Easy."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Ablenkungsfreie FSRS-Wiederholung: Die Navigation tritt zurück, jede Karte verweist auf ihre Vorlesungsquelle, und die Einschätzung vor der Antwort wird gegen das tatsächliche Ergebnis geprüft.</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Ruhig gestaltet, ehrliche Telemetrie</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Frühe Produktentscheidungen schlossen Streaks, XP, Ranglisten, Maskottchen und Zuordnungsspiele im Quizlet-Stil aus. Solche Muster erzeugen Unruhe statt Beherrschung. Auch Notion-artige Datenbank-Baukästen ließen wir weg, weil sie zu stundenlangem Wiki-Konfigurieren verleiten, in dem Notizen liegen bleiben.</p>
+                <p>Das v3-Design behandelt die App als ruhiges Werkzeug: Heller Modus als Basis, feine Haarlinien für Struktur, DM Mono für jede Zahl und Farbe streng nach Bedeutung — Cyan für Aktion und Jetzt, Hilt-Grün für Beherrschung und Abschluss sowie Fachfarben für die Zuordnung. Die Navigation schrumpfte von fünf Bereichen auf vier (<code>Today · Plan · Study · Courses</code>), wobei Insights und Kalibrierung in Study aufgehen, begleitet von einer Git-artigen 16-Wochen-Übersicht ohne Streak-Zähler.</p>
+
+                <div class="case-gallery">
+                  <figure class="article__figure">
+                    <img
+                      src="/work/hilt-insights.webp"
+                      width="1440"
+                      height="900"
+                      alt="Hilt v3 Study-Insights-Ansicht mit prognostizierter Erinnerungsquote pro Fach, Balken zur Vertrauenskalibrierung, einer grünen 16-Wochen-Lernübersicht ohne Streak-Zähler und einer Liste schwacher Stellen."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Ehrliche Telemetrie in Study: prognostizierte Erinnerungsquote pro Fach, Vertrauenskalibrierung (geraten gegenüber sicher), eine 16-Wochen-Lernübersicht und eine Liste schwacher Stellen.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/work/hilt-dark.webp"
+                      width="1440"
+                      height="900"
+                      alt="Hilt v3 Today-Ansicht im Dunkelmodus mit derselben Liquid-Glass-Doppelarchitektur auf dunklen Farbtokens."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Der Dunkelmodus nutzt dieselbe Doppelblatt-Architektur und semantische Farbregeln für Lernsitzungen am späten Abend.</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">KI, die vorschlägt statt zu überschreiben</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Die Rust-Binary bringt <code>hilt mcp</code> mit, einen Stdio-MCP-Server, der alle 17 Tool-Namen und Schemata gegenüber dem <code>~/.hiltapp/data.json</code>-Spiegel eingefroren hält, damit Assistenten wie Claude Desktop oder Cursor Decks, Schwachstellen und Prüfungspläne lesen können, ohne bestehende Einrichtungen zu brechen.</p>
+                <p>Dieselbe Leitplanke gilt für MCP wie für geplante Pro-KI-Funktionen (Kartenentwürfe, Handschrift zu LaTeX, quellengebundene Lernleitfäden): KI schreibt niemals still in die Arbeit einer Person. Jede Ausgabe erscheint cyan getönt als Vorschlag mit Quellenlink zum Behalten oder Verwerfen.</p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Was es noch nicht kann</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Eine Engine mit zwei nativen UIs verhindert abweichende Regeln, verdoppelt aber die Oberflächenarbeit: Der Rust-Kern ist den nativen Hüllen voraus, und mehrere Ansichten, das PencilKit-Canvas sowie das PDF-Seitenpanel werden noch auf volle v3-Parität gebracht.</p>
+                <p>Eine geräteübergreifende Kontosynchronisation gibt es noch nicht. Workspaces bleiben lokal in SQLite und JSON mit Zip-Backups samt Medien; Ende-zu-Ende-verschlüsselter Sync folgt erst nach v1-Parität.</p>
+                <p>Im Dioxus-Notizeditor gilt Rückgängigmachen pro Notiz (begrenzt auf 100 zusammengefasste Schnappschüsse) statt über den gesamten Workspace, und native PDF-Betrachter melden keine fortlaufende Scrollposition an Rust zurück, sodass Seitenanker nur bei expliziter Navigation aktualisieren.</p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Mitverfolgen</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Die Übersicht steht auf <a href="https://hilt.today" target="_blank" rel="noopener noreferrer">hilt.today</a>, während Rust-Kern, ADRs und native Clients im <a href="https://github.com/Hilt-get-a-grip-on-studying/Hiltapp" target="_blank" rel="noopener noreferrer">Hiltapp-Repository</a> liegen.</p>
+              </div>
+            </section>
+          </div>
+
+          <nav class="case-pager" aria-label="Project pagination">
+            <a class="case-pager__card" href="/#work">
+              <span class="case-pager__dir" data-i18n="article.allWork">← All work</span>
+              <span class="case-pager__title" data-i18n="home.workTitle">Ausgewählte Arbeiten</span>
+            </a>
+            <a class="case-pager__card case-pager__card--next" href="/de/work/dither-studio/">
+              <span class="case-pager__dir"><span data-i18n="article.nextProject">Next</span> →</span>
+              <span class="case-pager__title">Dither Studio</span>
+            </a>
+          </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      <div class="page-footer__inner">
+        <p>© <span data-year>2026</span> Thijn Köhne</p>
+        <p>
+          <a href="/writing/" data-i18n="ui.writing">Writing</a> · <a href="/cv/" data-i18n="ui.cv">CV</a> ·
+          <a href="/colophon/" data-i18n="ui.colophon">Colophon</a> · <a href="/writing/feed.xml">RSS</a> ·
+          <a href="/" data-i18n="ui.home">Home</a>
+        </p>
+        <div class="footer__social">
+          <a
+            class="footer__icon-link"
+            href="https://github.com/thijnperd"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="github.com/thijnperd"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+            </svg>
+          </a>
+          <a
+            class="footer__icon-link"
+            href="https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            title="linkedin.com/in/thijn-köhne-85893625a"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M8 11v5" />
+              <path d="M8 8v.01" />
+              <path d="M12 16v-5" />
+              <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+              <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+    <nav class="mobile-tabbar" data-tabbar data-i18n-attr="aria-label:ui.navMobile" aria-label="Mobile navigation">
+      <div class="tabbar__track" data-tabbar-track>
+        <ul class="tabbar__list tabbar__list--base">
+          <li>
+            <a class="tabbar__item" href="/#work" data-tab-id="work" aria-current="page">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWork">Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/writing/" data-tab-id="writing">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                <path d="M9 13h6" />
+                <path d="M9 17h6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWriting">Writing</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/cv/" data-tab-id="cv">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M15 8h2" />
+                <path d="M15 12h2" />
+                <path d="M7 16h10" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navCvTab">CV</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#about" data-tab-id="about">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navAbout">About</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#contact" data-tab-id="contact">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9 -6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navContact">Contact</span>
+            </a>
+          </li>
+        </ul>
+        <div class="tabbar__indicator" data-tabbar-indicator aria-hidden="true"></div>
+      </div>
+    </nav>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

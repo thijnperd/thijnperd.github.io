@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const DOCS = [
+  'work/hilt/index.html',
   'work/dither-studio/index.html',
   'work/cortex/index.html',
   'work/w3plan/index.html',

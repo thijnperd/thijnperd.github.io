@@ -2,6 +2,71 @@ Language: nl
 
 ---
 
+## `work/hilt/index.html`
+
+**Hilt**
+
+[h1] Hilt
+[lede] Een local-first studiewerkruimte die notities, bronnen, adaptieve FSRS-flashcards en agendaplanning samenbrengt — gebouwd met Yannis Raijmakers op één pure Rust-kern gedeeld door SwiftUI en Dioxus.
+[spec · Role] Medebedenker · architectuur, Rust-kern, UI en designsystem met Yannis Raijmakers
+[spec · Stack] Rust, SwiftUI, Dioxus, SQLite, FSRS, MCP
+[spec · Status] In ontwikkeling · v3-ontwerp en native herschrijving
+[outcome] Werkende native builds op macOS, iPadOS/iOS, Windows, Linux en WASM op één pure Rust-engine.
+[alt] Hilt v3 Today-weergave op macOS met de zijbalk van vier plekken, 14-daagse budgetstrook, dagelijks FSRS-herhaalblok, studietaken en inbox met weekmarge.
+[caption] Het v3 Today-scherm: een Liquid Glass-zijbalk met vier plekken, 14-daagse budgetringen, het dagelijkse FSRS-herhaalblok en studietaken naast een Inbox die de weekmarge vóór bedtijd bijhoudt.
+
+### Section 1 — "Stoppen met vijf apps aan elkaar plakken"
+[h2] Stoppen met vijf apps aan elkaar plakken
+[p] Goed studeren betekent meestal jongleren met vijf tools die niet met elkaar praten: Notion voor collegenotities, Anki voor flashcards, Google Calendar voor tentamens, een losse Pomodoro-timer en een takenlijst. De wrijving zit in de naden ertussen — notities blijven passief, kaarten lopen uit de pas met aankomende toetsen en elke sessie begint met kiezen wat je als eerste opent.
+[p] Hilt brengt de hele studieloop samen in één local-first werkruimte: bronnen, notities, adaptieve FSRS-flashcards, fouttelemetrie en agendabewuste planning. Elke functie gaat door één filter: wrijving verlagen, zwakke plekken aanpakken of actief terughalen afdwingen — nooit passief organiseren toevoegen.
+
+### Section 2 — "Eén pure Rust-kern, twee native UI's"
+[h2] Eén pure Rust-kern, twee native UI's
+[p] Hilt begon als een React- en Electron-PWA (`Hiltweb`). Zodra de studieloop draaide om Apple Pencil en iPadOS in de les, voldeed een browsershell niet meer — native inkt, native PDF-weergave en opslaggaranties in de App Store wogen zwaarder dan één gedeelde web-UI. Tegelijk hadden gebruikers op Windows, Linux en web een volwaardige client nodig zonder dat twee codebases stilzwijgend uit elkaar lopen op herhaalschema's of werkruimtemigraties.
+[p] De herschrijving verplaatst alle domeinregels naar een Rust-workspace van 11 crates onder `core/`: schematypen (`hilt-domain`), migraties en gekoppelde mutaties (`hilt-workspace`), FSRS-planning via `fsrs-rs` (`hilt-fsrs`), tentamen- en capaciteitsplanning (`hilt-planner`), notitieblokken en LaTeX (`hilt-notes`), importers voor Anki `.apkg`, ICS en `.pptx` (`hilt-import`), gebundelde SQLite-opslag (`hilt-store`) en de MCP-server (`hilt-mcp`). De logicacrates zijn strikt puur — geen klok, bestandssysteem, netwerk of threads; tijd komt binnen als parameter.
+[p] SwiftUI op macOS, iPadOS en iOS praat via Mozilla UniFFI met de kern, terwijl één Dioxus-client precies dezelfde crates in-process koppelt voor Windows, Linux en WASM. Een set van 97 golden fixtures in CI draait zowel de bevroren TypeScript-referentie als de Rust-poort over identieke werkruimtes en herhaalreeksen, zodat niets verloopt tijdens de herschrijving.
+[alt] Hilt v3 Plan-weergave met een driedaagse tijdlijn van gesynchroniseerde ICS-colleges, automatisch geplaatste FSRS-herhaalblokken en een achterwaartse tentamenplanner met voorspelde herinnering.
+[caption] Agendabewuste planning: alleen-lezen ICS-colleges staan naast automatisch geplaatste FSRS-blokken en een achterwaartse tentamenplanner die de voorspelde herinnering op toetsdag afzet tegen het dagelijkse studiebudget.
+
+### Section 3 — "Notities en kaarten zijn één ding"
+[h2] Notities en kaarten zijn één ding
+[p] Notities kopiëren naar een los flashcard-deck is het punt waarop de meeste studenten stoppen met kaarten maken. In Hilt toont elke notitie de kaarten die eruit voortkomen en linkt elke kaart terug naar zijn notitie en bronpagina. Inline `>>` typen, een begrip in `==cloze==` zetten of een Cornell-trefwoordkolom invullen synchroniseert direct naar FSRS zonder de pagina te verlaten.
+[p] Een betrouwbare blok-editor bouwen voor native desktop en SwiftUI dwong twee ongebruikelijke keuzes af. Ten eerste lieten gecontroleerde tekstvelden de cursor verspringen bij elke inline herschrijving, dus portten we het transactiemodel van `taino-edit` rechtstreeks naar `hilt-notes`: diffs op tekenoffset, cursorbewuste bloksplitsingen, IME-veilige invoer en samengevoegd ongedaan maken leven één keer in Rust. Ten tweede compileert LaTeX in puur Rust via `pulldown-latex` naar native MathML met 11 bètavakpakketten (`mhchem`, `siunitx`, natuurkundige eenheden) — zonder KaTeX- of MathJax-bundel in JavaScript.
+[alt] Hilt v3 Note en Sources dubbele weergave met een Cornell-collegenotitie biochemie, inline FSRS-chips, een slash-databasetabel, PDF-markeringen en een audiobalk met tijdstempels.
+[caption] Dubbel paneel Note + Sources: Cornell-trefwoorden met inline FSRS-chips en een `/database`-tabel naast gemarkeerde PDF-pagina's en een collegeropname met tijdstempels.
+[alt] Hilt v3 FSRS-herhaalsessie in focusmodus met een groene voortgangsbalk, bronlink, kalibratieresultaat en de knoppen Again, Hard, Good en Easy.
+[caption] Afleidingsvrij herhalen met FSRS: navigatie stapt opzij, elke kaart linkt terug naar zijn collegebron en vertrouwen vóór het antwoord wordt vergeleken met de echte uitkomst.
+
+### Section 4 — "Rustig ontworpen, eerlijke telemetrie"
+[h2] Rustig ontworpen, eerlijke telemetrie
+[p] Vroege productbeslissingen schrapten streaks, XP, ranglijsten, mascottes en koppelspelletjes zoals bij Quizlet. Zulke patronen kweken onrust in plaats van beheersing. Ook Notion-achtige databasebouwers sloegen we over, omdat die uitnodigen tot urenlang wiki's inrichten waarin notities blijven liggen.
+[p] Het v3-ontwerp benadert de app als een rustig instrument: lichte modus als basis, haarlijnen voor structuur, DM Mono voor elk getal en kleur strikt gereserveerd voor betekenis — cyaan voor actie en nu, Hilt-groen voor beheersing en afgerond werk, en vakkleuren voor herkomst. De navigatie kromp van vijf plekken terug naar vier (`Today · Plan · Study · Courses`), waarbij Insights en kalibratie binnen Study vallen naast een Git-achtige studiegrafiek van 16 weken die echte regelmaat toont zonder reeksteller.
+[alt] Hilt v3 Study Insights-weergave met voorspelde herinnering per vak, balken voor vertrouwenskalibratie, een groene studiegrafiek van 16 weken zonder reeksteller en een lijst met zwakke plekken.
+[caption] Eerlijke telemetrie binnen Study: voorspelde herinnering per vak, vertrouwenskalibratie (gokken tegenover zeker), een studiegrafiek van 16 weken en een overzicht van zwakke plekken.
+[alt] Hilt v3 Today-weergave in donkere modus met dezelfde Liquid Glass-architectuur met twee panelen op donkere kleurtokens.
+[caption] De donkere modus gebruikt dezelfde tweepaneelsarchitectuur en semantische kleurregels voor herhaalsessies later op de avond.
+
+### Section 5 — "AI die voorstelt, nooit overschrijft"
+[h2] AI die voorstelt, nooit overschrijft
+[p] De Rust-binary bevat `hilt mcp`, een stdio MCP-server die alle 17 toolnamen en schema's bevroren houdt op de `~/.hiltapp/data.json`-spiegel, zodat assistenten zoals Claude Desktop of Cursor decks, zwakke plekken en tentamenplanningen kunnen lezen zonder bestaande configuraties te breken.
+[p] Eén vaste regel geldt voor zowel MCP als geplande Pro AI-functies (kaarten voorstellen, handschrift naar LaTeX, brongedragen studiegidsen): AI schrijft nooit stilzwijgend in het werk van een student. Elk voorstel verschijnt cyaangetint met een bronlink die je zelf bewaart of weggooit.
+
+### Section 6 — "Wat het nog niet kan"
+[h2] Wat het nog niet kan
+[p] Eén engine met twee native UI's voorkomt afwijkende regels, maar verdubbelt het UI-werk: de Rust-kern loopt voor op de native schillen en verschillende schermen, het PencilKit-canvas en het PDF-zijpaneel worden nog naar volledige v3-pariteit gebracht.
+[p] Synchronisatie tussen apparaten via accounts is er nog niet. Werkruimtes blijven lokaal in SQLite en JSON met zip-back-ups inclusief media; end-to-end versleutelde synchronisatie staat pas op de planning na v1-pariteit.
+[p] In de Dioxus-notitie-editor werkt ongedaan maken per notitie (tot 100 samengevoegde snapshots) in plaats van over de hele werkruimte, en native PDF-viewers geven geen doorlopende scrollpositie terug aan Rust, waardoor pagina-ankers pas bij expliciete navigatie bijwerken.
+
+### Section 7 — "Volg het project"
+[h2] Volg het project
+[p] Bekijk het overzicht op hilt.today of lees de Rust-kern, ADR's en native clients in de Hiltapp-repository.
+
+### Pager titles
+[pager] Geselecteerd werk
+[pager] Dither Studio
+
+---
+
 ## `work/dither-studio/index.html`
 
 **Dither Studio**
@@ -63,7 +128,7 @@ Language: nl
 [p] Lees De hero is geditherd, niet vervaagd voor hoe de geordende dither-pass op deze site werkt — 8×8 Bayer, twaalf niveaus, blokken van twee CSS-pixels.
 
 ### Pager titles
-[pager] Geselecteerd werk
+[pager] Hilt
 [pager] Cortex
 
 ---

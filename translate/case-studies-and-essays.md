@@ -29,6 +29,71 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ---
 
+## `work/hilt/index.html`
+
+**Hilt**
+
+[h1] Hilt
+[lede] A local-first study workspace that puts notes, sources, adaptive FSRS flashcards and calendar-aware planning in one place — built with Yannis Raijmakers on one pure Rust core shared across SwiftUI and Dioxus.
+[spec · Role] Co-creator · architecture, Rust core, UI & design system with Yannis Raijmakers
+[spec · Stack] Rust, SwiftUI, Dioxus, SQLite, FSRS, MCP
+[spec · Status] Active development · v3 design & native rewrite
+[outcome] Working native builds on macOS, iPadOS/iOS, Windows, Linux and WASM backed by one pure Rust engine.
+[alt] Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox with weekly cushion.
+[caption] The v3 Today screen: a 4-place Liquid Glass sidebar, 14-day budget rings, the daily FSRS review block and study tasks beside an Inbox that tracks weekly cushion before bedtime.
+
+### Section 1 — "Stop duct-taping five apps together"
+[h2] Stop duct-taping five apps together
+[p] Studying well usually means juggling five tools that never talk to each other: Notion for lecture notes, Anki for flashcards, Google Calendar for exams, a separate Pomodoro timer and a to-do list. The friction sits in the gaps between them — notes stay passive, cards drift out of sync with upcoming tests, and every session starts with deciding what to open first.
+[p] Hilt puts the full study loop in one local-first workspace: sources, notes, adaptive FSRS flashcards, mistake telemetry and calendar-aware planning. Every feature is filtered through one rule: reduce friction, target weak spots or enforce active recall — never add passive organising.
+
+### Section 2 — "One pure Rust core, two native UIs"
+[h2] One pure Rust core, two native UIs
+[p] Hilt started as a React and Electron PWA (`Hiltweb`). Once the study loop centred on Apple Pencil and iPadOS in class, a browser shell was no longer enough — native ink, native PDF rendering and App Store storage guarantees mattered more than a single web UI. At the same time, Windows, Linux and browser users still needed a first-class client without letting two codebases quietly disagree on review schedules or workspace migrations.
+[p] The rewrite moves every domain rule into an 11-crate Rust workspace under `core/`: schema types (`hilt-domain`), migrations and cascading mutations (`hilt-workspace`), FSRS scheduling over `fsrs-rs` (`hilt-fsrs`), exam and capacity planning (`hilt-planner`), note blocks and LaTeX (`hilt-notes`), importers for Anki `.apkg`, ICS and `.pptx` (`hilt-import`), bundled SQLite persistence (`hilt-store`) and the MCP server (`hilt-mcp`). The logic crates are strictly pure — no clock, filesystem, network or threads; time is passed in as a parameter.
+[p] SwiftUI on macOS, iPadOS and iOS binds to the core through Mozilla UniFFI, while a single Dioxus client links the exact same crates in-process for Windows, Linux and WASM. A 97-case golden-fixture suite in CI runs both the frozen TypeScript reference and the Rust port over identical workspaces and review sequences so nothing drifts during the rewrite.
+[alt] Hilt v3 Plan view showing a 3-day calendar timeline with synced ICS lectures, auto-placed FSRS review blocks and a backwards exam planner sidebar with predicted recall.
+[caption] Calendar-aware planning: read-only ICS lectures sit alongside auto-placed FSRS review slots and a backwards exam planner that computes predicted recall on test day against the daily study budget.
+
+### Section 3 — "Notes and cards are one thing"
+[h2] Notes and cards are one thing
+[p] Copy-pasting notes into a separate flashcard deck is where most students stop making cards. In Hilt, every note shows the cards it generated and every card links back to its note and source page. Typing `>>` inline, wrapping a phrase in `==cloze==` or filling a Cornell cue column syncs straight into FSRS without leaving the page.
+[p] Building a reliable block editor across native desktop and SwiftUI forced two unusual choices. First, controlled text inputs teleported the caret on every inline rewrite, so we ported `taino-edit`'s transaction model directly into `hilt-notes`: character-offset diffs, caret-aware block splits, IME-safe composition and coalesced undo live once in Rust. Second, LaTeX compiles to native MathML in pure Rust via `pulldown-latex` with 11 STEM subject packs (`mhchem`, `siunitx`, physics units) — zero KaTeX or MathJax JavaScript bundle.
+[alt] Hilt v3 Note and Sources dual-sheet view with a Cornell biochemistry lecture note, inline FSRS chips, a slash-database table, PDF highlights and a timestamped audio bar.
+[caption] Dual-sheet Note + Sources: Cornell cues with inline FSRS chips and a `/database` table beside highlighted PDF pages and a timestamped lecture audio bar.
+[alt] Hilt v3 FSRS review session in focus mode showing a green progress bar, source link, confidence calibration result and Again, Hard, Good, Easy rating buttons.
+[caption] Distraction-free FSRS review: navigation steps aside, each card links back to its lecture source, and pre-answer confidence is checked against actual recall.
+
+### Section 4 — "Calm by design, honest telemetry"
+[h2] Calm by design, honest telemetry
+[p] Early product decisions ruled out streaks, XP, leaderboards, mascots and Quizlet-style matching games. Those patterns manufacture anxiety instead of mastery. We also skipped Notion-style database builders, which invite hours of wiki configuration where notes go to die.
+[p] The v3 design treats the app as a quiet instrument: light mode first, hairline structure, DM Mono for every figure, and colour reserved strictly for meaning — Study Sky cyan for action and now, Hilt Green for mastery and completion, and subject colours for course identity. Navigation collapsed from five places down to four (`Today · Plan · Study · Courses`), folding Insights and Calibration into Study alongside a 16-week Git-style record that shows real consistency without a streak counter.
+[alt] Hilt v3 Study Insights view displaying predicted recall per course, confidence calibration bars, a 16-week green study record without streak counters and a Weak Spots list.
+[caption] Honest telemetry inside Study: predicted recall per course, confidence calibration (guessing vs. certain), a 16-week study record and a Weak Spots sheet.
+[alt] Hilt v3 Today view in Dark Mode using the same Liquid Glass dual-sheet architecture mapped to Color Dark tokens.
+[caption] Dark Mode uses the same dual-sheet architecture and semantic colour rules for late-evening review sessions.
+
+### Section 5 — "AI that proposes, never overwrites"
+[h2] AI that proposes, never overwrites
+[p] The Rust binary ships with `hilt mcp`, a stdio MCP server that keeps all 17 tool names and schemas frozen against the `~/.hiltapp/data.json` mirror so assistants like Claude Desktop or Cursor can inspect decks, weak spots and exam schedules without breaking existing setups.
+[p] One guardrail applies to both MCP and planned Pro AI features (card drafting, handwriting-to-LaTeX, source-grounded study guides): AI never writes silently into a student's work. Every output arrives as a cyan-tinted proposal with a source link that you keep or discard.
+
+### Section 6 — "What it cannot do yet"
+[h2] What it cannot do yet
+[p] One engine with two native UIs removes rule drift, but it doubles UI surface work: the Rust core is ahead of the native shells, and several screens, the PencilKit canvas and the PDF side pane are still being ported to full v3 parity.
+[p] There is no cross-device account sync yet. Workspaces stay local in SQLite and JSON with media-inclusive zip backups; end-to-end encrypted sync is planned only after v1 parity lands.
+[p] In the Dioxus note editor, undo is note-local (capped at 100 coalesced snapshots) rather than workspace-wide, and native PDF viewers cannot report continuous scroll positions back to Rust, so page anchors update on explicit navigation.
+
+### Section 7 — "Follow along"
+[h2] Follow along
+[p] Read the overview on hilt.today or inspect the Rust core, ADRs and native clients in the Hiltapp repository.
+
+### Pager titles
+[pager] Selected work
+[pager] Dither Studio
+
+---
+
 ## `work/dither-studio/index.html`
 
 **Dither Studio**
@@ -90,7 +155,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] For how the ordered-dither pass on this site works — 8×8 Bayer, twelve levels, two-CSS-pixel blocks — read The hero is dithered, not blurred.
 
 ### Pager titles
-[pager] Selected work
+[pager] Hilt
 [pager] Cortex
 
 ---

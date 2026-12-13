@@ -36,6 +36,7 @@ export default defineConfig({
       input: {
         home: page('./index.html'),
         notFound: page('./404.html'),
+        workHilt: page('./work/hilt/index.html'),
         workDither: page('./work/dither-studio/index.html'),
         workCortex: page('./work/cortex/index.html'),
         workW3Plan: page('./work/w3plan/index.html'),
@@ -46,6 +47,7 @@ export default defineConfig({
         writingPlainFiles: page('./writing/plain-files/index.html'),
         colophon: page('./colophon/index.html'),
         cv: page('./cv/index.html'),
+        nlWorkHilt: page('./nl/work/hilt/index.html'),
         nlWorkDither: page('./nl/work/dither-studio/index.html'),
         nlWorkCortex: page('./nl/work/cortex/index.html'),
         nlWorkW3Plan: page('./nl/work/w3plan/index.html'),
@@ -53,6 +55,7 @@ export default defineConfig({
         nlWritingDither: page('./nl/writing/dithering-the-hero/index.html'),
         nlWritingPlanner: page('./nl/writing/school-planner-distribution/index.html'),
         nlWritingPlainFiles: page('./nl/writing/plain-files/index.html'),
+        deWorkHilt: page('./de/work/hilt/index.html'),
         deWorkDither: page('./de/work/dither-studio/index.html'),
         deWorkCortex: page('./de/work/cortex/index.html'),
         deWorkW3Plan: page('./de/work/w3plan/index.html'),
