@@ -56,6 +56,11 @@ export function formatLocalClock(date = new Date()) {
 }
 
 const TIME_STORAGE_KEY = 'thijnperd-time';
+let liveTimeOfDay = null;
+
+export function getLiveTimeOfDay() {
+  return liveTimeOfDay;
+}
 
 export function getStoredTimeOfDay() {
   try {
@@ -193,6 +198,7 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
 
   function update(t) {
     const value = Math.min(Math.max(Number(t) || 0, 0), 1);
+    liveTimeOfDay = value;
     const scheme = value >= 0.24 && value < 0.80 ? 'day' : 'night';
     const stops = scheme === 'day'
       ? LIGHT_RGB

@@ -340,17 +340,17 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   ctx.fillStyle = ink;
   ctx.fillText(`building${dots}`, 54, y);
 
-  y += 31;
+  y += 28;
   ctx.font = `400 11.5px ${MONO}`;
   ctx.fillStyle = dim;
   ctx.fillText('dither-studio · hilt · cortex · w3plan · papersplease', 34, y);
 
-  y += 52;
+  y += 42;
   ctx.font = `500 14px ${MONO}`;
   ctx.fillStyle = dim;
   ctx.fillText('> light:', 34, y);
 
-  y += 34;
+  y += 32;
   ctx.font = `600 27px ${MONO}`;
   ctx.fillStyle = accent;
   if (glow > 0) {
@@ -360,7 +360,7 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   ctx.fillText(status, 34, y);
   ctx.shadowBlur = 0;
 
-  y += 44;
+  y += 38;
   const barWidth = 176;
   ctx.fillStyle = 'rgba(255,255,255,0.09)';
   ctx.fillRect(34, y, barWidth, 5);
@@ -384,29 +384,55 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   }
   ctx.globalAlpha = 1;
 
-  y += 42;
   if (terminal.shellActive || terminal.inputBuffer || terminal.outputLine) {
+    const promptY = 296;
     if (terminal.outputLine) {
       ctx.font = `400 10.5px ${MONO}`;
       ctx.fillStyle = ink;
-      ctx.fillText(terminal.outputLine.slice(0, 62), 34, y - 20);
+      const maxWidth = w - 68;
+      const rawLines = String(terminal.outputLine).split('\n');
+      const wrapped = [];
+      for (const raw of rawLines) {
+        if (ctx.measureText(raw).width <= maxWidth) {
+          wrapped.push(raw);
+          continue;
+        }
+        const words = raw.split(' ');
+        let line = '';
+        for (const word of words) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && ctx.measureText(candidate).width > maxWidth) {
+            wrapped.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) wrapped.push(line);
+      }
+      const visible = wrapped.slice(0, 2);
+      const startY = visible.length > 1 ? 256 : 272;
+      for (let i = 0; i < visible.length; i += 1) {
+        ctx.fillText(visible[i], 34, startY + i * 16);
+      }
     }
     ctx.font = `500 13px ${MONO}`;
     ctx.fillStyle = accent;
     const prompt = `$ ${terminal.inputBuffer}`;
-    ctx.fillText(prompt, 34, y);
+    ctx.fillText(prompt, 34, promptY);
     const cursorX = 34 + ctx.measureText(prompt).width + 3;
     ctx.globalAlpha = Math.floor(elapsed * 2.2) % 2 === 0 ? 0.95 : 0.15;
-    ctx.fillRect(Math.min(w - 42, cursorX), y - 12, 8, 15);
+    ctx.fillRect(Math.min(w - 42, cursorX), promptY - 12, 8, 15);
     ctx.globalAlpha = 1;
   } else {
+    const idleY = 286;
     ctx.fillStyle = accent;
     ctx.globalAlpha = Math.floor(elapsed * 1.8) % 2 === 0 ? 0.95 : 0.12;
-    ctx.fillRect(34, y - 13, 9, 16);
+    ctx.fillRect(34, idleY - 13, 9, 16);
     ctx.globalAlpha = 1;
     ctx.font = `400 11.5px ${MONO}`;
     ctx.fillStyle = dim;
-    ctx.fillText('local-first · 5 projects  ·  cd <project>', 52, y);
+    ctx.fillText('local-first · 5 projects  ·  cd <project>', 52, idleY);
   }
 
   // Print-style scanlines, drawn last so the screen feels physical.

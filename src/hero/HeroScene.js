@@ -503,7 +503,7 @@ export class HeroScene {
     const interact = this.workstation.interact;
 
     if (head === 'help') {
-      return 'cmds: ls  cd <project>  whoami  dawn/day/dusk/night  book  clear';
+      return 'ls  cd <project>  pwd  whoami  book  clear\ndawn  day  dusk  night  thijn  (tab: cd)';
     }
     if (head === 'ls') {
       return 'dither-studio  hilt  cortex  w3plan  papersplease  writing';

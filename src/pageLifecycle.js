@@ -2,6 +2,7 @@ import { initSite } from './ui/site.js';
 import { initAnalytics, track } from './analytics.js';
 import {
   createAdaptiveUI,
+  getLiveTimeOfDay,
   getStoredTimeOfDay,
   getTimeOfDayFromClock,
   storeTimeOfDay,
@@ -34,7 +35,7 @@ export function mountSubPage() {
   const destroySite = initSite();
   initAnalytics();
 
-  const adaptiveUI = createAdaptiveUI(getStoredTimeOfDay() ?? getTimeOfDayFromClock());
+  const adaptiveUI = createAdaptiveUI(getStoredTimeOfDay() ?? getLiveTimeOfDay() ?? getTimeOfDayFromClock());
   const phaseCycleBtn = document.querySelector('[data-phase-cycle]');
 
   if (phaseCycleBtn) {

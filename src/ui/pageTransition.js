@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { teardownCurrentPage, mountHomePage, mountSubPage } from '../pageLifecycle.js';
+import { getLiveTimeOfDay, getStoredTimeOfDay, getTimeOfDayFromClock } from './adaptiveUI.js';
 
 // Standard ordered 8x8 Bayer threshold matrix normalized to (0, 1).
 const BAYER8 = (() => {
@@ -55,20 +56,72 @@ function mixRgb(a, b, t) {
   ];
 }
 
+// Continuous 24h dither-wave palette matching the hero sky/water/theme stops
+// across midnight -> dawn -> daylight -> dusk -> midnight.
+const TOD_DITHER_STOPS = [
+  // 00:00 Midnight: deep midnight navy, starlight blue, silver moonlight
+  { t: 0.0, primary: [108, 152, 212], deep: [26, 48, 78], soft: [38, 64, 98], spark: [188, 214, 246] },
+  // 04:48 Pre-dawn / twilight: twilight indigo, muted lavender-rose, soft violet mist
+  { t: 0.2, primary: [148, 142, 192], deep: [44, 52, 84], soft: [82, 76, 114], spark: [224, 152, 146] },
+  // 06:36 Dawn: morning slate-blue, dusty rose sky, soft coral-blush horizon
+  { t: 0.275, primary: [196, 152, 153], deep: [84, 114, 146], soft: [240, 212, 200], spark: [226, 134, 130] },
+  // 12:00 Daylight: seafoam jade, deep forest-teal, pale mint, emerald glow
+  { t: 0.5, primary: [104, 189, 164], deep: [17, 60, 51], soft: [192, 226, 211], spark: [48, 164, 132] },
+  // 18:14 Dusk: sunset apricot, dusk mauve-plum, warm golden horizon
+  { t: 0.76, primary: [222, 143, 97], deep: [112, 74, 86], soft: [246, 206, 158], spark: [232, 132, 72] },
+  // 20:10 Late dusk / blue hour: dusk navy, twilight violet-blue, warm dusk ember
+  { t: 0.84, primary: [122, 140, 190], deep: [36, 48, 78], soft: [72, 68, 102], spark: [216, 142, 118] },
+  // 24:00 Midnight
+  { t: 1.0, primary: [108, 152, 212], deep: [26, 48, 78], soft: [38, 64, 98], spark: [188, 214, 246] },
+];
+
+function sampleTodPalette(t) {
+  const clamped = Math.min(Math.max(Number.isFinite(t) ? t : 0.5, 0), 1);
+  let idx = 0;
+  for (let i = 0; i < TOD_DITHER_STOPS.length - 1; i += 1) {
+    if (clamped >= TOD_DITHER_STOPS[i].t) idx = i;
+  }
+  const a = TOD_DITHER_STOPS[idx];
+  const b = TOD_DITHER_STOPS[Math.min(idx + 1, TOD_DITHER_STOPS.length - 1)];
+  const span = Math.max(b.t - a.t, 0.0001);
+  const u = Math.min(Math.max((clamped - a.t) / span, 0), 1);
+  const eased = u * u * (3 - 2 * u);
+  return {
+    primary: mixRgb(a.primary, b.primary, eased),
+    deep: mixRgb(a.deep, b.deep, eased),
+    soft: mixRgb(a.soft, b.soft, eased),
+    spark: mixRgb(a.spark, b.spark, eased),
+  };
+}
+
 function readPalette() {
   const styles = getComputedStyle(document.documentElement);
   const isNight = document.documentElement.dataset.scheme === 'night';
   const paper = parseCssColor(styles.getPropertyValue('--paper'), isNight ? [10, 13, 16] : [228, 230, 225]);
-  const ink = parseCssColor(styles.getPropertyValue('--ink'), isNight ? [233, 234, 228] : [18, 22, 20]);
-  const accent = parseCssColor(styles.getPropertyValue('--accent'), isNight ? [240, 116, 67] : [169, 55, 36]);
-  const mid = mixRgb(paper, ink, isNight ? 0.2 : 0.17);
-  const accentSoft = mixRgb(paper, accent, 0.68);
+  const portraitHi = parseCssColor(styles.getPropertyValue('--portrait-hi'), isNight ? [255, 208, 166] : [200, 230, 216]);
+  const portraitLo = parseCssColor(styles.getPropertyValue('--portrait-lo'), isNight ? [16, 31, 51] : [17, 60, 51]);
+
+  const t = getLiveTimeOfDay() ?? getStoredTimeOfDay() ?? getTimeOfDayFromClock();
+  const tod = sampleTodPalette(t);
+
+  // Blend the live CSS theme stops with the continuous atmospheric TOD palette
+  // so every phase (dawn, daylight, dusk, midnight) has its own distinct color mood.
+  // Keep midnight anchored to its cool moonlit indigo/silver tones rather than warm portrait peach.
+  const primary = isNight ? tod.primary : mixRgb(tod.primary, portraitHi, 0.24);
+  const deep = mixRgb(tod.deep, portraitLo, 0.45);
+  const soft = isNight
+    ? mixRgb(paper, tod.soft, 0.72)
+    : mixRgb(paper, mixRgb(tod.soft, portraitHi, 0.4), 0.65);
+  const spark = tod.spark;
+  const veilTint = mixRgb(paper, primary, isNight ? 0.28 : 0.26);
+
   return {
     paper32: packRgba(paper[0], paper[1], paper[2], 255),
-    mid32: packRgba(mid[0], mid[1], mid[2], 255),
-    ink32: packRgba(ink[0], ink[1], ink[2], 255),
-    accent32: packRgba(accent[0], accent[1], accent[2], 255),
-    accentSoft32: packRgba(accentSoft[0], accentSoft[1], accentSoft[2], 255),
+    veilTint32: packRgba(veilTint[0], veilTint[1], veilTint[2], 255),
+    soft32: packRgba(soft[0], soft[1], soft[2], 255),
+    primary32: packRgba(primary[0], primary[1], primary[2], 255),
+    deep32: packRgba(deep[0], deep[1], deep[2], 255),
+    spark32: packRgba(spark[0], spark[1], spark[2], 255),
   };
 }
 
@@ -177,9 +230,10 @@ function renderDitherFrame(head, spread, edgeGlow, palette, mode) {
   if (!buf32 || !field || !ctx) return;
 
   const invSpread = 1 / Math.max(spread, 0.0001);
-  const { paper32, mid32, ink32, accent32, accentSoft32 } = palette;
-  const accentBand = 0.085 * edgeGlow;
-  const inkBand = 0.175 * edgeGlow;
+  const { paper32, veilTint32, soft32, primary32, deep32, spark32 } = palette;
+  const sparkBand = 0.09 * edgeGlow;
+  const primaryBand = 0.22 * edgeGlow;
+  const softBand = 0.36 * edgeGlow;
   const isReveal = mode === 'reveal';
 
   for (let y = 0; y < rows; y += 1) {
@@ -202,12 +256,12 @@ function renderDitherFrame(head, spread, edgeGlow, palette, mode) {
       const threshold = BAYER8[by + (x & 7)];
       if (cov > threshold) {
         const delta = cov - threshold;
-        if (delta < accentBand) {
-          buf32[idx] = ((x + y) & 1) === 0 ? accent32 : accentSoft32;
-        } else if (delta < inkBand) {
-          buf32[idx] = ((x ^ y) & 3) === 0 ? ink32 : mid32;
-        } else if (cov < 0.72 && ((x + y) & 1) === 0 && delta < 0.28) {
-          buf32[idx] = mid32;
+        if (delta < sparkBand) {
+          buf32[idx] = ((x + y) & 1) === 0 ? spark32 : primary32;
+        } else if (delta < primaryBand) {
+          buf32[idx] = ((x ^ y) & 1) === 0 ? primary32 : deep32;
+        } else if (delta < softBand) {
+          buf32[idx] = ((x + y) & 1) === 0 ? soft32 : veilTint32;
         } else {
           buf32[idx] = paper32;
         }
