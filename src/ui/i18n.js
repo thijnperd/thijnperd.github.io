@@ -12,31 +12,17 @@ function normalizeLang(raw) {
 }
 
 function readInitialLanguage() {
-  // A translated page states its language in the markup, and that wins over a stored
-  // preference: otherwise a Dutch page would render German chrome around Dutch copy.
+  // The page states its language in the markup, and that decides. A stored preference or
+  // the browser's language list must not relabel an English page as Dutch: the URL says
+  // English, so the chrome and the screen-reader language have to say English too.
   const pageLang = normalizeLang(document.documentElement.lang);
-  if (pageLang && pageLang !== 'en') return pageLang;
+  if (pageLang) return pageLang;
 
   try {
     const queryLang = normalizeLang(new URLSearchParams(window.location.search).get('lang'));
     if (queryLang) return queryLang;
   } catch {
     /* ignore invalid search strings */
-  }
-
-  try {
-    const stored = normalizeLang(localStorage.getItem(STORAGE_KEY));
-    if (stored) return stored;
-  } catch {
-    /* ignore blocked storage */
-  }
-
-  const prefs = Array.isArray(navigator.languages) && navigator.languages.length
-    ? navigator.languages
-    : [navigator.language];
-  for (const entry of prefs) {
-    const matched = normalizeLang(entry);
-    if (matched) return matched;
   }
 
   return 'en';

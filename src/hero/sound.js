@@ -1,5 +1,6 @@
 // Procedural Web Audio micro-foley + clipped real audio samples for desk interactions.
-// AudioContext never starts before a direct user gesture; mute opt-out persists in localStorage.
+// AudioContext never starts before a direct user gesture. Sound is opt-in: a first visit is
+// silent until the visitor turns it on, and that choice persists in localStorage.
 
 import mugTap1Url from './audio/mug-tap-1.mp3';
 import mugTap2Url from './audio/mug-tap-2.mp3';
@@ -11,9 +12,9 @@ const MUG_URLS = [mugTap1Url, mugTap2Url, mugTap3Url];
 
 function readStoredMute() {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'off';
+    return window.localStorage.getItem(STORAGE_KEY) !== 'on';
   } catch {
-    return false;
+    return true;
   }
 }
 

@@ -260,7 +260,6 @@ function blockSlots(region, regionOffset) {
 // every one of them points somewhere different.
 const LINK_TEXT = {
   nl: {
-    'https://hilt.today': 'hilt.today',
     'https://github.com/Hilt-get-a-grip-on-studying/Hiltapp': 'Hiltapp-repository',
     'https://thijnperd.github.io/dither-studio/': 'De webapp',
     'https://github.com/thijnperd/dither-studio': 'De broncode',
@@ -277,7 +276,6 @@ const LINK_TEXT = {
     '/#work': 'sectie werk',
   },
   de: {
-    'https://hilt.today': 'hilt.today',
     'https://github.com/Hilt-get-a-grip-on-studying/Hiltapp': 'Hiltapp-Repository',
     'https://thijnperd.github.io/dither-studio/': 'Die Web-App',
     'https://github.com/thijnperd/dither-studio': 'Der Quellcode',
@@ -396,6 +394,21 @@ function langSwitch(html, currentLang, path) {
   });
 }
 
+// The page bar, footer and tab bar are shared markup, so their links are still English
+// after translation. Point them at the localized chrome pages now that those exist.
+const CHROME_PAGES = new Set(['', 'writing/', 'cv/']);
+function localizeChromeLinks(html, lang) {
+  const pages = new Set([...DOCS.map((doc) => doc.replace(/index\.html$/, '')), ...CHROME_PAGES]);
+  return html.replace(/(<a\b[^>]*?\shref=")(\/[^"]*)(")/g, (match, open, href, close) => {
+    if (href.startsWith(`/${lang}/`)) return match;
+    if (href.startsWith('/#')) return `${open}/${lang}/${href.slice(1)}${close}`;
+    if (href === '/') return `${open}/${lang}/${close}`;
+    const relative = href.split('#')[0].replace(/^\//, '');
+    if (!pages.has(relative)) return match;
+    return `${open}/${lang}${href}${close}`;
+  });
+}
+
 function localizeHead(html, { lang, path, title, description }) {
   const localPath = `/${lang}/${path}`.replace(/index\.html$/, '');
   const localUrl = `${ORIGIN}${localPath}`;
@@ -425,6 +438,7 @@ function localizeHead(html, { lang, path, title, description }) {
   // JSON-LD carries the page identity as well.
   html = html.replace(/"inLanguage":\s*"en"/g, `"inLanguage": "${lang}"`);
   html = html.replace(/"headline":\s*"[^"]*"/g, `"headline": ${JSON.stringify(title)}`);
+  html = html.replace(/"description":\s*"[^"]*"/g, `"description": ${JSON.stringify(description)}`);
   html = html.replace(/"url":\s*"https:\/\/thijnperd\.github\.io\/[^"]*"/g, `"url": ${JSON.stringify(localUrl)}`);
 
   // The note explaining that the page is English only has no place on a translation.
@@ -522,6 +536,9 @@ for (const [lang, mdFile] of Object.entries(LANGS)) {
       html = html.split(`href="${url}"`).join(`href="/${lang}${url}"`);
     }
 
+    // The shared chrome has to stay in the reader's language as well.
+    html = localizeChromeLinks(html, lang);
+
     // After the link rewrite, so the switch keeps pointing at the original pages.
     html = langSwitch(html, lang, doc);
 
@@ -570,11 +587,19 @@ if (!check && !selftest) {
   sitemap = sitemap.replace(/\s*<url>\s*<loc>[^<]*\/(?:nl|de)\/[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
   const entries = [];
   for (const lang of ['nl', 'de']) {
-    for (const doc of DOCS) {
-      const url = `${ORIGIN}/${lang}/${doc.replace(/index\.html$/, '')}`;
-      const priority = doc.startsWith('work/') ? '0.8' : '0.7';
+    const localized = [
+      { path: '', priority: '0.9' },
+      { path: 'writing/', priority: '0.7' },
+      { path: 'cv/', priority: '0.6' },
+      ...DOCS.map((doc) => ({
+        path: doc.replace(/index\.html$/, ''),
+        priority: doc.startsWith('work/') ? '0.8' : '0.7',
+      })),
+    ].sort((a, b) => a.path.localeCompare(b.path));
+    for (const page of localized) {
+      const url = `${ORIGIN}/${lang}/${page.path}`;
       entries.push(
-        `  <url>\n    <loc>${url}</loc>\n    <lastmod>2026-11-27</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>${priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${url}</loc>\n    <lastmod>2026-12-14</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>${page.priority}</priority>\n  </url>`
       );
     }
   }

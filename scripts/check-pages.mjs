@@ -66,8 +66,9 @@ function compare(lang, doc) {
   ok(`${lang}/${doc}: structure matches`);
 }
 
-// 1. The generator runs cleanly and every page it writes is already committed.
+// 1. Both generators run cleanly and every page they write is already committed.
 execFileSync(process.execPath, ['scripts/build-translated-pages.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/build-localized-chrome.mjs'], { stdio: 'inherit' });
 try {
   execFileSync('git', ['diff', '--exit-code', '--quiet', '--', 'nl', 'de', 'work', 'writing', 'src/ui/translatedPages.js', 'public/sitemap.xml'], {
     stdio: 'inherit',

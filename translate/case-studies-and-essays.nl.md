@@ -65,7 +65,7 @@ Language: nl
 
 ### Section 8 — "Volg het project"
 [h2] Volg het project
-[p] Bekijk het overzicht op hilt.today of lees de Rust-kern, ADR's en native clients in de Hiltapp-repository.
+[p] De app is nog vóór de MVP-fase, dus er is nog geen publieke versie. De Rust-kern, ADR's en native clients staan in de Hiltapp-repository.
 
 ### Pager titles
 [pager] Dither Studio
@@ -189,7 +189,7 @@ Language: nl
 
 ### Section 5 — "Wat lokaal werken kost"
 [h2] Wat lokaal werken kost
-[p] De installer is alleen voor Windows, er is geen mobiele app en er is geen synchronisatie tussen machines: daarvoor heb je iCloud, Dropbox, Syncthing of git nodig. Dat zijn echte beperkingen. Het is ook de reden dat de app binnen een seconde opent, nooit om een account vraagt en dat een kluis verplaatst, geback-upt of geversioneerd kan worden zoals elke andere map. Het bredere verhaal, over alle vier de projecten heen, staat in Platte bestanden, geen accounts.
+[p] De installer is alleen voor Windows, er is geen mobiele app en er is geen synchronisatie tussen machines: daarvoor heb je iCloud, Dropbox, Syncthing of git nodig. Dat zijn echte beperkingen. Het is ook de reden dat de app binnen een seconde opent, nooit om een account vraagt en dat een kluis verplaatst, geback-upt of geversioneerd kan worden zoals elke andere map. Het bredere verhaal, over alle vijf de projecten heen, staat in Platte bestanden, geen accounts.
 
 ### Section 6 — "Probeer het"
 [h2] Probeer het
@@ -445,19 +445,20 @@ Language: nl
 [crumb topic] Local-first
 [kind] Essay
 [h1] Platte bestanden, geen accounts
-[lede] Vier projecten, één regel: de data hoort in een map die de gebruiker kan inzien, verplaatsen en back-uppen zonder een server om toestemming te vragen.
+[lede] Vijf projecten, één regel: de data hoort in een map die de gebruiker kan inzien, verplaatsen en back-uppen zonder een server om toestemming te vragen.
 [spec · Published] 27 nov 2026
 [spec · Reading] 7 minuten
 [spec · Topics] Local-first, bestandsformaten
-[spec · Projects] Vier
+[spec · Projects] Vijf
 
 ### Section 1 — "De standaard is de computer van iemand anders"
 [h2] De standaard is de computer van iemand anders
 [p] De meeste software gaat tegenwoordig uit van een account. Notities, afbeeldingen, planningen en onderzoek leven in een dienst, in een formaat dat die dienst bepaalt, bereikbaar zolang de dienst bereikbaar is. Dat is een goede deal voor synchronisatie en een slechte voor al het andere: de tool kan verdwijnen, het formaat kan veranderen, de prijs kan stijgen en de data gaat niet open zonder de app die haar schreef.
-[p] De vier projecten op deze site wijzen de andere kant op. Niet omdat de cloud slecht is, maar omdat de lokale versie voor precies deze tools eenvoudiger, sneller en makkelijker te vertrouwen is. Het bestand is de interface.
+[p] De vijf projecten op deze site wijzen de andere kant op. Niet omdat de cloud slecht is, maar omdat de lokale versie voor precies deze tools eenvoudiger, sneller en makkelijker te vertrouwen is. Het bestand is de interface.
 
 ### Section 2 — "Hoe dat er in de praktijk uitziet"
 [h2] Hoe dat er in de praktijk uitziet
+[li] Hilt bewaart notities, kaarten en planningen in een lokaal SQLite-bestand; cloudsynchronisatie is een optionele laag erbovenop, niet de plek waar de data woont.
 [li] De webversie van Dither Studio opent vanuit zijn eigen map, zonder build-stap en zonder runtime-afhankelijkheden. Een afgewerkt beeld exporteert als PNG, tekst, WebM of een JSON-recept; dat recept is de hele opstelling, leesbaar in elke editor.
 [li] Cortex leest een kluis met Markdown op de plek waar die al staat. Er is geen import, geen database en geen kopie. Als de app wordt verwijderd, blijven de notities onaangeraakt.
 [li] W3Plan houdt de planning van een leerling op het apparaat. De PTA-data van de school wordt meegeleverd als alleen-lezen JSON-dataset, los van het eigen rooster van de leerling.

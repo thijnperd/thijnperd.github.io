@@ -31,7 +31,7 @@ export const TRANSLATED_PAGES = {
     },
     "/writing/plain-files/": {
       "title": "Platte bestanden, geen accounts",
-      "description": "Vier projecten, één regel: de data hoort in een map die de gebruiker kan inzien, verplaatsen en back-uppen zonder een server om toestemming te vragen."
+      "description": "Vijf projecten, één regel: de data hoort in een map die de gebruiker kan inzien, verplaatsen en back-uppen zonder een server om toestemming te vragen."
     }
   },
   "de": {
@@ -65,7 +65,7 @@ export const TRANSLATED_PAGES = {
     },
     "/writing/plain-files/": {
       "title": "Einfache Dateien, keine Accounts",
-      "description": "Vier Projekte, eine Regel: Die Daten gehören in einen Ordner, den man prüfen, verschieben und sichern kann, ohne einen Server um Erlaubnis zu fragen."
+      "description": "Fünf Projekte, eine Regel: Die Daten gehören in einen Ordner, den man prüfen, verschieben und sichern kann, ohne einen Server um Erlaubnis zu fragen."
     }
   }
 };

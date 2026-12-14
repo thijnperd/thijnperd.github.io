@@ -65,7 +65,7 @@ Language: de
 
 ### Section 8 — "Mitverfolgen"
 [h2] Mitverfolgen
-[p] Die Übersicht steht auf hilt.today, während Rust-Kern, ADRs und native Clients im Hiltapp-Repository liegen.
+[p] Die App ist noch vor dem MVP, daher gibt es noch keine öffentliche Version. Der Rust-Kern, ADRs und native Clients liegen im Hiltapp-Repository.
 
 ### Pager titles
 [pager] Dither Studio
@@ -189,7 +189,7 @@ Language: de
 
 ### Section 5 — "Was rein lokal kostet"
 [h2] Was rein lokal kostet
-[p] Der Installer ist nur für Windows verfügbar, es gibt keine mobile App und keine Synchronisation zwischen Geräten: Diesen Job müssen iCloud, Dropbox, Syncthing oder git übernehmen. Das sind echte Grenzen. Sie sind aber auch der Grund, warum die App in einer Sekunde startet, nie nach einem Account fragt und ein Vault wie jeder andere Ordner verschoben, gesichert oder versioniert werden kann. Das größere Bild über alle vier Projekte hinweg steht in Einfache Dateien, keine Accounts.
+[p] Der Installer ist nur für Windows verfügbar, es gibt keine mobile App und keine Synchronisation zwischen Geräten: Diesen Job müssen iCloud, Dropbox, Syncthing oder git übernehmen. Das sind echte Grenzen. Sie sind aber auch der Grund, warum die App in einer Sekunde startet, nie nach einem Account fragt und ein Vault wie jeder andere Ordner verschoben, gesichert oder versioniert werden kann. Das größere Bild über alle fünf Projekte hinweg steht in Einfache Dateien, keine Accounts.
 
 ### Section 6 — "Ausprobieren"
 [h2] Ausprobieren
@@ -445,19 +445,20 @@ Language: de
 [crumb topic] Local-first
 [kind] Essay
 [h1] Einfache Dateien, keine Accounts
-[lede] Vier Projekte, eine Regel: Die Daten gehören in einen Ordner, den man prüfen, verschieben und sichern kann, ohne einen Server um Erlaubnis zu fragen.
+[lede] Fünf Projekte, eine Regel: Die Daten gehören in einen Ordner, den man prüfen, verschieben und sichern kann, ohne einen Server um Erlaubnis zu fragen.
 [spec · Published] 27. Nov. 2026
 [spec · Reading] 7 Minuten
 [spec · Topics] Local-first, Dateiformate
-[spec · Projects] Vier
+[spec · Projects] Fünf
 
 ### Section 1 — "Der Standard ist der Computer von jemand anderem"
 [h2] Der Standard ist der Computer von jemand anderem
 [p] Die meiste Software setzt heute einen Account voraus. Notizen, Bilder, Pläne und Recherchen leben in einem Dienst, in einem Format, das dieser Dienst bestimmt, erreichbar solange der Dienst erreichbar ist. Das ist ein gutes Geschäft für die Synchronisation und ein schlechtes für alles andere: Das Werkzeug kann verschwinden, das Format sich ändern, der Preis steigen, und die Daten lassen sich ohne die App, die sie geschrieben hat, nicht öffnen.
-[p] Die vier Projekte auf dieser Seite zeigen in die andere Richtung. Nicht weil die Cloud böse wäre, sondern weil die lokale Version für genau diese Werkzeuge einfacher, schneller und leichter vertrauenswürdig ist. Die Datei ist die Oberfläche.
+[p] Die fünf Projekte auf dieser Seite zeigen in die andere Richtung. Nicht weil die Cloud böse wäre, sondern weil die lokale Version für genau diese Werkzeuge einfacher, schneller und leichter vertrauenswürdig ist. Die Datei ist die Oberfläche.
 
 ### Section 2 — "Wie das in der Praxis aussieht"
 [h2] Wie das in der Praxis aussieht
+[li] Hilt legt Notizen, Karten und Pläne in einer lokalen SQLite-Datei ab; die Cloud-Synchronisation ist eine optionale Schicht darüber, nicht der Ort, an dem die Daten leben.
 [li] Der Web-Build von Dither Studio öffnet direkt aus seinem eigenen Ordner, ohne Build-Schritt und ohne Laufzeitabhängigkeiten. Ein fertiges Bild wird als PNG, Text, WebM oder JSON-Rezept exportiert; das Rezept ist das gesamte Setup, lesbar in jedem Editor.
 [li] Cortex liest einen Markdown-Vault dort, wo er bereits liegt. Es gibt keinen Import, keine Datenbank und keine Kopie. Wird die App gelöscht, bleiben die Notizen unberührt.
 [li] W3Plan hält den Plan einer Schülerin oder eines Schülers auf dem Gerät. Die PTA-Daten der Schule werden als schreibgeschützter JSON-Datensatz mitgeliefert, getrennt vom eigenen Plan.

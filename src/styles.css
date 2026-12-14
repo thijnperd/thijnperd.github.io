@@ -2467,6 +2467,7 @@ html[data-phase="dawn"] .ts__end--bottom {
 @media (pointer: coarse) {
   .hero__nav a,
   .lang-switch button,
+  .lang-switch a,
   .page-nav a,
   .phase-btn,
   .light-switch button,
@@ -2505,7 +2506,8 @@ html[data-phase="dawn"] .ts__end--bottom {
     color: HighlightText;
   }
 
-  .lang-switch button[aria-pressed="true"] {
+  .lang-switch button[aria-pressed="true"],
+  .lang-switch a[aria-current="page"] {
     color: Highlight;
     border-bottom-color: Highlight;
   }

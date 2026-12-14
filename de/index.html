@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="de" data-phase="day" class="is-booting">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Thijn Köhne — Local-first-Software, Grafik und Desktop-Tools</title>
+    <meta
+      name="description"
+      content="Portfolio von Thijn Köhne (thijnperd): Local-first-Software, Grafiktools und Desktop-Apps samt Fallstudien und technischen Notizen."
+    />
+    <link rel="canonical" href="https://thijnperd.github.io/de/" />
+    <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/" />
+    <link rel="alternate" hreflang="nl" href="https://thijnperd.github.io/nl/" />
+    <link rel="alternate" hreflang="de" href="https://thijnperd.github.io/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://thijnperd.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Thijn Köhne" />
+    <meta property="og:title" content="Thijn Köhne — Local-first-Software, Grafik und Desktop-Tools" />
+    <meta
+      property="og:description"
+      content="Portfolio von Thijn Köhne (thijnperd): Local-first-Software, Grafiktools und Desktop-Apps samt Fallstudien und technischen Notizen."
+    />
+    <meta property="og:url" content="https://thijnperd.github.io/de/" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:image" content="https://thijnperd.github.io/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Thijn Köhne portfolio card featuring the isometric dithered prism mark and title on warm paper."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Thijn Köhne — Local-first-Software, Grafik und Desktop-Tools" />
+    <meta
+      name="twitter:description"
+      content="Portfolio von Thijn Köhne (thijnperd): Local-first-Software, Grafiktools und Desktop-Apps samt Fallstudien und technischen Notizen."
+    />
+    <meta name="twitter:image" content="https://thijnperd.github.io/og-card.png" />
+    <meta name="theme-color" content="#e4e6e1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Thijn Köhne — writing"
+      href="/writing/feed.xml"
+    />
+    <link rel="preload" href="/src/fonts/clash-display-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script>
+      // If the scene or the bundle never arrives, the skeleton must not hold the
+      // page hostage: it steps aside on its own.
+      window.setTimeout(function () {
+        document.documentElement.classList.remove('is-booting');
+      }, 8000);
+    </script>
+    <noscript>
+      <style>
+        .page-skeleton {
+          display: none !important;
+        }
+        html.is-booting {
+          overflow: auto !important;
+        }
+      </style>
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Thijn Köhne",
+        "alternateName": "thijnperd",
+        "url": "https://thijnperd.github.io/de/",
+        "jobTitle": "Software developer",
+        "address": { "@type": "PostalAddress", "addressCountry": "NL" },
+        "sameAs": ["https://github.com/thijnperd", "https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a"],
+        "knowsAbout": [
+          "Local-first software",
+          "WebGL and Three.js",
+          "Rust",
+          "TypeScript",
+          "Python"
+        ]
+      }
+    </script>
+  </head>
+
+  <body data-i18n-page="home">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Zum Inhalt springen</a>
+
+    <div class="page-skeleton" aria-hidden="true">
+      <div class="page-skeleton__top">
+        <div class="page-skeleton__brand">
+          <span class="page-skeleton__block page-skeleton__mark"></span>
+          <span class="page-skeleton__block page-skeleton__name"></span>
+          <span class="page-skeleton__block page-skeleton__pill"></span>
+        </div>
+        <div class="page-skeleton__nav">
+          <span class="page-skeleton__block"></span>
+          <span class="page-skeleton__block"></span>
+          <span class="page-skeleton__block"></span>
+          <span class="page-skeleton__block"></span>
+          <span class="page-skeleton__block"></span>
+          <span class="page-skeleton__block page-skeleton__lang"></span>
+        </div>
+      </div>
+
+      <div class="page-skeleton__copy">
+        <span class="page-skeleton__block page-skeleton__title"></span>
+        <span class="page-skeleton__block page-skeleton__title page-skeleton__title--short"></span>
+        <span class="page-skeleton__block page-skeleton__line" style="--line: 44ch"></span>
+        <span class="page-skeleton__block page-skeleton__line" style="--line: 50ch"></span>
+        <span class="page-skeleton__block page-skeleton__line" style="--line: 36ch"></span>
+        <div class="page-skeleton__actions">
+          <span class="page-skeleton__block page-skeleton__btn"></span>
+          <span class="page-skeleton__block page-skeleton__btn page-skeleton__btn--ghost"></span>
+        </div>
+      </div>
+
+      <div class="page-skeleton__bottom">
+        <span class="page-skeleton__block page-skeleton__cue"></span>
+        <span class="page-skeleton__block page-skeleton__hint"></span>
+      </div>
+
+      <div class="page-skeleton__dial" aria-hidden="true">
+        <span class="page-skeleton__block"></span>
+      </div>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top">
+        <div class="hero__canvas" data-hero-canvas aria-hidden="true"></div>
+        <div class="hero__scrim" aria-hidden="true"></div>
+
+        <div class="hero__ui">
+          <header class="hero__top">
+            <div class="hero__brand">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" focusable="false">
+                  <rect class="brand-mark__bg" width="32" height="32" />
+                  <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+                  <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+                  <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+                </svg>
+              </span>
+              <a class="brand-name" href="#top">thijnperd</a>
+              <button
+                class="phase-btn"
+                type="button"
+                data-phase-cycle
+                aria-label="Cycle time of day, currently Daylight"
+              >
+                <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                    <circle cx="8" cy="8" r="2.8" />
+                    <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+                  </svg>
+                </span>
+                <span class="phase-btn__clock" data-sky-clock>12:00</span>
+                <span class="phase-btn__sep" aria-hidden="true">·</span>
+                <span class="phase-btn__label" data-status-text>Daylight</span>
+              </button>
+              <button
+                class="sound-btn"
+                type="button"
+                data-sound-toggle
+                aria-pressed="false"
+                data-i18n-attr="aria-label:home.soundOffAria"
+                aria-label="Schreibtisch-Soundeffekte aktivieren"
+              >
+                <svg class="sound-btn__on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 6.2h2.6l3.2-2.7v9L5.1 9.8H2.5z" />
+                  <path d="M10.7 5.5a3.5 3.5 0 0 1 0 5M12.6 3.7a6 6 0 0 1 0 8.6" />
+                </svg>
+                <svg class="sound-btn__off" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 6.2h2.6l3.2-2.7v9L5.1 9.8H2.5z" />
+                  <path d="M10.8 6l3.2 4M14 6l-3.2 4" />
+                </svg>
+              </button>
+            </div>
+
+            <nav class="hero__nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Hauptnavigation">
+              <a href="#work" data-i18n="ui.navWork">Projekte</a>
+              <a href="/de/writing/" data-track="nav-writing" data-i18n="ui.navWriting">Artikel</a>
+              <a href="/de/cv/" data-i18n="ui.navCv">Lebenslauf</a>
+              <a href="#about" data-i18n="ui.navAbout">Über</a>
+              <a href="#contact" data-i18n="ui.navContact">Kontakt</a>
+              <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Sprache">
+              <a class="lang-switch__option" href="/" hreflang="en" lang="en" data-lang-pick="en">EN</a>
+              <a class="lang-switch__option" href="/nl/" hreflang="nl" lang="nl" data-lang-pick="nl">NL</a>
+              <a class="lang-switch__option" href="/de/" hreflang="de" lang="de" data-lang-pick="de" aria-current="page">DE</a>
+            </div>
+            </nav>
+
+            <div class="lang-switch hero__mobile-langs" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Sprache">
+              <a class="lang-switch__option" href="/" hreflang="en" lang="en" data-lang-pick="en">EN</a>
+              <a class="lang-switch__option" href="/nl/" hreflang="nl" lang="nl" data-lang-pick="nl">NL</a>
+              <a class="lang-switch__option" href="/de/" hreflang="de" lang="de" data-lang-pick="de" aria-current="page">DE</a>
+            </div>
+          </header>
+
+          <div class="hero__copy">
+            <h1 class="hero__title" id="hero-title">
+              <span class="hero__title-line">Thijn</span>
+              <span class="hero__title-line hero__title-line--alt"
+                >Köhne<span class="hero__title-dot">.</span></span
+              >
+            </h1>
+
+            <p class="hero__tagline" data-i18n="home.tagline">Softwareentwickler in den Niederlanden für Local-first Desktop- und Webtools rund um Grafik, Notizen, Planung und Recherche.</p>
+
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#work">
+                <span data-i18n="home.ctaWork">Ausgewählte Projekte</span>
+                <svg class="btn__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+                  <path d="M3.5 10h12M11 5.5l4.5 4.5-4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a class="btn btn--ghost" href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">
+                <span>GitHub</span>
+                <span class="btn__arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero__bottom">
+            <a class="scroll-cue" href="#work">
+              <span class="scroll-cue__line" aria-hidden="true"></span>
+              <span data-i18n="home.scroll">Scrollen</span>
+            </a>
+            <p class="hero__hint" data-hero-hint>Drag the dial for sunset, dark mode &amp; project notes</p>
+          </div>
+        </div>
+
+        <div class="hero__zoom-bar">
+          <div
+            class="hero__book-nav"
+            role="group"
+            data-book-nav
+            data-i18n-attr="aria-label:home.bookNavAria"
+            aria-label="Notizbuchseiten"
+            hidden
+          >
+            <button
+              class="hero__book-btn"
+              type="button"
+              data-book-prev
+              data-i18n-attr="aria-label:home.bookPrevAria"
+              aria-label="Vorherige Seite"
+              disabled
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <span class="hero__book-count" data-book-count aria-live="polite">1 / 3</span>
+            <button
+              class="hero__book-btn"
+              type="button"
+              data-book-next
+              data-i18n-attr="aria-label:home.bookNextAria"
+              aria-label="Nächste Seite"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+            <button
+              class="hero__book-clear"
+              type="button"
+              data-book-clear
+              data-i18n="home.bookClear"
+              data-i18n-attr="aria-label:home.bookClearAria"
+              aria-label="Skizzenseite leeren"
+              hidden
+            >Leeren</button>
+          </div>
+
+          <button
+            class="hero__exit"
+            type="button"
+            data-hero-exit
+            data-i18n-attr="aria-label:home.zoomExitAria"
+            aria-label="Zurück aus der Nahaufnahme"
+          >
+            <span class="hero__exit-arrow" aria-hidden="true">←</span>
+            <span data-i18n="home.zoomExit">Zurück</span>
+            <kbd class="hero__exit-key" aria-hidden="true">Esc</kbd>
+          </button>
+        </div>
+
+        <div class="hero__dial" data-time-slider></div>
+      </section>
+
+      <section class="section" id="work" tabindex="-1">
+        <div class="section__grid">
+          <header class="section__head">
+            <h2 class="section__title" id="work-title" data-i18n="home.workTitle">Ausgewählte Projekte</h2>
+            <div class="section__aside">
+              <p class="section__note" data-i18n-html="home.workNoteHtml">Fünf Projekte für Native, Desktop, Browser und Terminal. Quellcode und Releases liegen auf <a href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+              <div class="light-switch" role="group" data-i18n-attr="aria-label:phase.lightGroup" aria-label="Tageszeit">
+                <button type="button" data-phase-set="dawn" aria-pressed="false" data-i18n="phase.dawn">Morgengrauen</button>
+                <button type="button" data-phase-set="day" aria-pressed="true" data-i18n="phase.day">Tageslicht</button>
+                <button type="button" data-phase-set="dusk" aria-pressed="false" data-i18n="phase.dusk">Dämmerung</button>
+                <button type="button" data-phase-set="night" aria-pressed="false" data-i18n="phase.night">Mitternacht</button>
+              </div>
+              <div class="work-time-slider" data-time-slider-horizontal></div>
+            </div>
+          </header>
+
+          <div class="projects">
+            <article class="project project--lead">
+              <figure class="project__visual">
+                <a
+                  class="project__media-link"
+                  href="https://thijnperd.github.io/dither-studio/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-i18n-attr="aria-label:home.ditherOpenAria"
+                  aria-label="Dither Studio Web-App öffnen"
+                >
+                  <picture>
+                    <img
+                      src="/work/dither.jpg"
+                      srcset="/work/dither-720.jpg 720w, /work/dither.jpg 1440w"
+                      sizes="(max-width: 900px) 92vw, 820px"
+                      width="1440"
+                      height="900"
+                      alt="Dither Studio editor showing a dithered artwork on a dark canvas with algorithm, palette, and effect controls in the left panel."
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  </picture>
+                </a>
+              </figure>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3>
+                    <a
+                      href="https://thijnperd.github.io/dither-studio/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Dither Studio</a
+                    >
+                  </h3>
+                  <span class="project__kind" data-i18n="home.kindWebDesktop">Web &amp; Desktop</span>
+                </div>
+                <p class="project__desc" data-i18n="home.ditherDesc">Eine Offline-Dithering-Presse für Bilder, Video und Textraster mit eigenen Paletten, Objektebenen im Desktop-Build und fein abstimmbaren Pipelines direkt aus dem Ordner.</p>
+                <ul class="project__stats">
+                  <li><strong>46</strong><span data-i18n="home.ditherStat0">Algorithmen</span></li>
+                  <li><strong>25</strong><span data-i18n="home.ditherStat1">Effekte</span></li>
+                  <li><strong>0</strong><span data-i18n="home.ditherStat2">Laufzeit-Deps</span></li>
+                </ul>
+                <div class="project__links">
+                  <a href="/de/work/dither-studio/" data-track="case-dither-studio"
+                    ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                  >
+                  <a
+                    href="https://thijnperd.github.io/dither-studio/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="home.linkWebApp">Web-App</span> <span class="visually-hidden">for Dither Studio</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href="https://thijnperd.github.io/Dither-studio_publicity/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="home.linkLaunchFilm">Launch-Film</span> <span class="visually-hidden">for Dither Studio</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href="https://github.com/thijnperd/dither-studio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub <span class="visually-hidden">repository for Dither Studio</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <figure class="project__visual">
+                <a
+                  class="project__media-link"
+                  href="/de/work/hilt/"
+                  data-i18n-attr="aria-label:home.hiltOpenAria"
+                  aria-label="Hilt-Fallstudie öffnen"
+                >
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/work/hilt-720.webp 720w, /work/hilt.webp 1440w"
+                      sizes="(max-width: 900px) 92vw, 640px"
+                    />
+                    <img
+                      src="/work/hilt.jpg"
+                      srcset="/work/hilt-720.jpg 720w, /work/hilt.jpg 1440w"
+                      sizes="(max-width: 900px) 92vw, 640px"
+                      width="1440"
+                      height="900"
+                      alt="Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox."
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  </picture>
+                </a>
+              </figure>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3>
+                    <a href="/de/work/hilt/">Hilt</a>
+                  </h3>
+                  <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Lokal-first</span>
+                </div>
+                <p class="project__desc" data-i18n="home.hiltDesc">Ein lokaler Lern-Workspace für Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung—gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.</p>
+                <ul class="project__stats">
+                  <li><strong>11</strong><span data-i18n="home.hiltStat0">Rust-Crates</span></li>
+                  <li><strong>97</strong><span data-i18n="home.hiltStat1">Paritäts-Fixtures</span></li>
+                  <li><strong>17</strong><span data-i18n="home.hiltStat2">MCP-Tools</span></li>
+                </ul>
+                <div class="project__links">
+                  <a href="/de/work/hilt/" data-track="case-hilt"
+                    ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                  >
+                  <a
+                    href="https://github.com/Hilt-get-a-grip-on-studying/Hiltapp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub <span class="visually-hidden">repository for Hilt</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <figure class="project__visual">
+                <a
+                  class="project__media-link"
+                  href="https://thijnperd.github.io/obsidian-cortex/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-i18n-attr="aria-label:home.cortexOpenAria"
+                  aria-label="Cortex Live-Demo öffnen"
+                >
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/work/cortex-720.webp 720w, /work/cortex.webp 1440w"
+                      sizes="(max-width: 900px) 92vw, 640px"
+                    />
+                    <img
+                      src="/work/cortex.jpg"
+                      srcset="/work/cortex-720.jpg 720w, /work/cortex.jpg 1440w"
+                      sizes="(max-width: 900px) 92vw, 640px"
+                      width="1440"
+                      height="900"
+                      alt="Cortex Brain view showing a 328-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts."
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  </picture>
+                </a>
+              </figure>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3>
+                    <a
+                      href="https://thijnperd.github.io/obsidian-cortex/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Cortex</a
+                    >
+                  </h3>
+                  <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
+                </div>
+                <p class="project__desc" data-i18n="home.cortexDesc">Verwandelt einen Markdown-Ordner in sechs Ansichten — Graph, Gehirn, Zeitstrahl, Atlas, Bento und Entscheidungen — samt Begründungspfad.</p>
+                <ul class="project__stats">
+                  <li><strong>6</strong><span data-i18n="home.cortexStat0">Ansichten</span></li>
+                  <li><strong>5,523</strong><span data-i18n="home.cortexStat1">Notizen getestet</span></li>
+                  <li><strong>100%</strong><span data-i18n="home.cortexStat2">local-first</span></li>
+                </ul>
+                <div class="project__links">
+                  <a href="/de/work/cortex/" data-track="case-cortex"
+                    ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                  >
+                  <a
+                    href="https://thijnperd.github.io/obsidian-cortex/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="home.linkLiveDemo">Live-Demo</span> <span class="visually-hidden">for Cortex</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href="https://github.com/thijnperd/obsidian-cortex"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub <span class="visually-hidden">repository for Cortex</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <figure class="project__visual">
+                <a
+                  class="project__media-link"
+                  href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-i18n-attr="aria-label:home.w3planOpenAria"
+                  aria-label="W3Plan-Rundgang öffnen"
+                >
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/work/w3plan-720.webp 720w, /work/w3plan.webp 1440w"
+                      sizes="(max-width: 900px) 92vw, 640px"
+                    />
+                    <img
+                      src="/work/w3plan.jpg"
+                      srcset="/work/w3plan-720.jpg 720w, /work/w3plan.jpg 1440w"
+                      sizes="(max-width: 900px) 92vw, 640px"
+                      width="1440"
+                      height="900"
+                      alt="W3Plan weekly calendar showing scheduled school exams, domain study blocks, and upcoming test cards in the left sidebar."
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  </picture>
+                </a>
+              </figure>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3>
+                    <a
+                      href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >W3Plan</a
+                    >
+                  </h3>
+                  <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
+                </div>
+                <p class="project__desc" data-i18n="home.w3planDesc">Ein Lern- und Klausurenplaner für Oberstufenschüler am Were Di Drie—begonnen als Basis-App, die wir zu dritt mit Yannis Raijmakers und Billie entwickelten, und danach von Yannis und mir weiter ausgebaut. Verbindet Schul-PTA-Termine, Wochenstunden, Checklisten und Notenrechner.</p>
+                <ul class="project__stats">
+                  <li><strong>643</strong><span data-i18n="home.w3planStat0">PTA-Bausteine</span></li>
+                  <li><strong>29</strong><span data-i18n="home.w3planStat1">Fächer</span></li>
+                  <li><strong>8+</strong><span data-i18n="home.w3planStat2">Abschlussschüler</span></li>
+                </ul>
+                <div class="project__links">
+                  <a href="/de/work/w3plan/" data-track="case-w3plan"
+                    ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                  >
+                  <a
+                    href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="home.linkWalkthrough">Walkthrough</span> <span class="visually-hidden">for W3Plan</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href="https://github.com/Yannis-Raijmakers/W3Plan-desktop"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="home.linkInstallersRepo">Installer-Repo</span> <span class="visually-hidden">for W3Plan</span><span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <figure class="project__visual">
+                <a
+                  class="project__media-link"
+                  href="https://github.com/thijnperd/PapersPlease"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-i18n-attr="aria-label:home.papersOpenAria"
+                  aria-label="PapersPlease auf GitHub öffnen"
+                >
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="/work/papers-720.webp 720w, /work/papers.webp 1440w"
+                      sizes="(max-width: 900px) 92vw, 760px"
+                    />
+                    <img
+                      src="/work/papers.jpg"
+                      srcset="/work/papers-720.jpg 720w, /work/papers.jpg 1440w"
+                      sizes="(max-width: 900px) 92vw, 760px"
+                      width="1440"
+                      height="900"
+                      alt="PapersPlease terminal UI showing six in-scope research papers, relevance scores, open-access and Sci-Hub links, and the abstract detail pane."
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  </picture>
+                </a>
+              </figure>
+              <div class="project__body">
+                <div class="project__head">
+                  <h3>
+                    <a
+                      href="https://github.com/thijnperd/PapersPlease"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >PapersPlease</a
+                    >
+                  </h3>
+                  <span class="project__kind" data-i18n="home.kindCliTuiMcp">CLI, TUI &amp; MCP</span>
+                </div>
+                <p class="project__desc" data-i18n="home.papersDesc">Ein Literatur-Crawler für Suchanfragen und Coding-Agents. Durchsucht akademische APIs, trennt anhand von Titel und Abstract relevante Studien von Randtreffern und prüft Open-Access-Links.</p>
+                <ul class="project__stats">
+                  <li><strong>5</strong><span data-i18n="home.papersStat0">Fach-APIs</span></li>
+                  <li><strong>4</strong><span data-i18n="home.papersStat1">Oberflächen</span></li>
+                  <li><strong>0</strong><span data-i18n="home.papersStat2">Laufzeit-Deps</span></li>
+                </ul>
+                <div class="project__links">
+                  <a href="/de/work/papersplease/" data-track="case-papersplease"
+                    ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                  >
+                  <a
+                    href="https://github.com/thijnperd/PapersPlease"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub <span class="visually-hidden">repository for PapersPlease</span
+                    ><span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="archive" aria-labelledby="archive-title">
+            <header class="archive__head">
+              <h3 id="archive-title" data-i18n="home.archiveTitle">Weitere Tools &amp; Experimente</h3>
+              <p data-i18n="home.archiveSub">Kleinere Hilfsprogramme, Hardware-Brücken und Browser-Experimente auf GitHub.</p>
+            </header>
+            <ul class="archive__list">
+              <li class="archive__row">
+                <div class="archive__info">
+                  <span class="archive__name">coding-etc</span>
+                  <span class="archive__desc" data-i18n="home.archCodingDesc">Eigenständige Browser-Simulationen, Spiele und generative Kunst ohne Abhängigkeiten.</span>
+                </div>
+                <div class="archive__links">
+                  <a href="https://thijnperd.github.io/coding-etc/" target="_blank" rel="noopener noreferrer" data-i18n="home.archIndex">Index ↗</a>
+                  <a href="https://github.com/thijnperd/coding-etc" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+              </li>
+              <li class="archive__row">
+                <div class="archive__info">
+                  <span class="archive__name">WhiteNoiseFields</span>
+                  <span class="archive__desc" data-i18n="home.archWhiteNoiseDesc">Interaktives Perlin-Noise-Strömungsfeld mit generativen Tone.js-Akkorden.</span>
+                </div>
+                <div class="archive__links">
+                  <a href="https://thijnperd.github.io/WhiteNoiseFields/" target="_blank" rel="noopener noreferrer" data-i18n="home.archLive">Live ↗</a>
+                  <a href="https://github.com/thijnperd/WhiteNoiseFields" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+              </li>
+              <li class="archive__row">
+                <div class="archive__info">
+                  <span class="archive__name">PiZero-Elegoo_connector</span>
+                  <span class="archive__desc" data-i18n="home.archPiZeroDesc">Raspberry-Pi-Zero-2-W-Brücke und Web-Dashboard für den Elegoo Centauri Carbon.</span>
+                </div>
+                <div class="archive__links">
+                  <a href="https://github.com/thijnperd/PiZero-Elegoo_connector" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+              </li>
+              <li class="archive__row">
+                <div class="archive__info">
+                  <span class="archive__name">Dagtekst-Widget</span>
+                  <span class="archive__desc" data-i18n="home.archDagtekstDesc">Visueller Baukasten für eigene iOS-Scriptable-Tagestext-Widgets.</span>
+                </div>
+                <div class="archive__links">
+                  <a href="https://thijnperd.github.io/Dagtekst-Widget/" target="_blank" rel="noopener noreferrer" data-i18n="home.archLive">Live ↗</a>
+                  <a href="https://github.com/thijnperd/Dagtekst-Widget" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+              </li>
+              <li class="archive__row">
+                <div class="archive__info">
+                  <span class="archive__name">Chinanimatie</span>
+                  <span class="archive__desc" data-i18n="home.archChinaDesc">Interaktive Zeitleistenkarte des modernen China (1842–2011) mit Yannis Raijmakers.</span>
+                </div>
+                <div class="archive__links">
+                  <a href="https://thijnperd.github.io/Chinanimatie/" target="_blank" rel="noopener noreferrer" data-i18n="home.archLive">Live ↗</a>
+                  <a href="https://github.com/thijnperd/Chinanimatie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+              </li>
+              <li class="archive__row">
+                <div class="archive__info">
+                  <span class="archive__name">Imdb_ML</span>
+                  <span class="archive__desc" data-i18n="home.archImdbDesc">Bewertungsprognose für Filme auf Basis von IMDb-Metadaten und BERT-Embeddings.</span>
+                </div>
+                <div class="archive__links">
+                  <a href="https://github.com/thijnperd/Imdb_ML" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="about" tabindex="-1">
+        <div class="section__grid">
+          <h2 class="section__title" id="about-title" data-i18n="home.aboutTitle">Über mich</h2>
+
+          <div class="about">
+            <figure class="about__portrait">
+              <picture>
+                <source srcset="/portrait.webp" type="image/webp" />
+                <img
+                  src="/portrait.jpg"
+                  alt="Gedithertes Porträt von Thijn Köhne"
+                  data-i18n-attr="alt:home.portraitAlt"
+                  width="683"
+                  height="683"
+                  loading="lazy"
+                  decoding="async"
+                  fetchpriority="low"
+                />
+              </picture>
+              <figcaption class="about__caption" data-i18n="home.portraitCaption">Gedithertes Selbstporträt</figcaption>
+            </figure>
+
+            <div class="about__text">
+              <p class="lede" data-i18n="home.aboutLede">Ich bin Thijn Köhne, Schüler und Softwareentwickler in den Niederlanden. Meist baue ich Werkzeuge für mich und Mitschüler: Offline-Bildeditoren, schnelle visuelle Browser für Klartext-Notizen, Schulplaner und Kommandozeilentools.</p>
+              <p data-i18n="home.aboutP2">Ich bevorzuge Software, die lokal bleibt, sofort startet und Daten in offenen Formaten speichert, die man ohne Konto sichern und prüfen kann.</p>
+              <p data-i18n-html="home.aboutP3Html">Ich schreibe auch darüber, wie diese Tools entstehen: <a href="/de/writing/dithering-the-hero/">der Dither-Pass dieser Seite</a>, das Ausliefern eines <a href="/de/writing/school-planner-distribution/">Schulplaners</a> und warum <a href="/de/writing/plain-files/">einfache Dateien Konten schlagen</a>. Fallstudien stehen unter <a href="/de/#work">Projekte</a>; Artikel unter <a href="/de/writing/">Artikel</a>.</p>
+            </div>
+
+            <dl class="facts">
+              <div class="facts__row">
+                <dt data-i18n="home.factLocationDt">Standort</dt>
+                <dd data-i18n="home.factLocationDd">Niederlande</dd>
+              </div>
+              <div class="facts__row">
+                <dt data-i18n="home.factFocusDt">Fokus</dt>
+                <dd data-i18n="home.factFocusDd">Local-first-Apps, Grafik, Tooling</dd>
+              </div>
+              <div class="facts__row">
+                <dt data-i18n="home.factNowDt">Aktuell</dt>
+                <dd data-i18n="home.factNowDd">Local-first-Tools bauen und technische Notizen festhalten</dd>
+              </div>
+              <div class="facts__row">
+                <dt data-i18n="home.factProjectsDt">Projekte</dt>
+                <dd>Dither Studio, Hilt, Cortex, W3Plan, PapersPlease</dd>
+              </div>
+              <div class="facts__row">
+                <dt>CV</dt>
+                <dd><a href="/de/cv/" data-i18n="home.factCvDd">Eine Seite, druckfertig →</a></dd>
+              </div>
+              <div class="facts__row">
+                <dt data-i18n="home.factLightDt">Licht</dt>
+                <dd><span data-phase-long>Daylight · 12:00</span></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="skills">
+        <div class="section__grid">
+          <header class="section__head">
+            <h2 class="section__title" id="skills-title" data-i18n="home.skillsTitle">Stack</h2>
+            <p class="section__note" data-i18n="home.skillsNote">Sprachen und Technologien aus den fünf oben gezeigten Projekten.</p>
+          </header>
+
+          <div class="skills">
+            <div class="skill">
+              <h3 data-i18n="home.skillsCatLang">Sprachen</h3>
+              <ul>
+                <li data-i18n="home.skillsLangItems.0">JavaScript &amp; TypeScript</li>
+                <li data-i18n="home.skillsLangItems.1">Python</li>
+                <li data-i18n="home.skillsLangItems.2">Rust</li>
+                <li data-i18n="home.skillsLangItems.3">HTML &amp; CSS</li>
+                <li data-i18n="home.skillsLangItems.4">GLSL</li>
+              </ul>
+            </div>
+            <div class="skill">
+              <h3 data-i18n="home.skillsCatGfx">Grafik &amp; UI</h3>
+              <ul>
+                <li data-i18n="home.skillsGfxItems.0">Three.js &amp; WebGL2</li>
+                <li data-i18n="home.skillsGfxItems.1">Canvas 2D</li>
+                <li data-i18n="home.skillsGfxItems.2">Eigene Shader &amp; Dithering</li>
+                <li data-i18n="home.skillsGfxItems.3">React</li>
+                <li data-i18n="home.skillsGfxItems.4">HTML- &amp; CSS-Layout</li>
+              </ul>
+            </div>
+            <div class="skill">
+              <h3 data-i18n="home.skillsCatSys">Desktop &amp; Systeme</h3>
+              <ul>
+                <li data-i18n="home.skillsSysItems.0">Electron</li>
+                <li data-i18n="home.skillsSysItems.1">Node &amp; Vite</li>
+                <li data-i18n="home.skillsSysItems.2">CLI- &amp; TUI-Apps</li>
+                <li data-i18n="home.skillsSysItems.3">MCP-Server</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" tabindex="-1">
+        <div class="contact__inner">
+          <h2 class="contact__title" id="contact-title" data-i18n="home.contactTitle">Kontakt aufnehmen</h2>
+
+          <p class="contact__note" data-i18n="home.contactNote">Für Fragen, Zusammenarbeit oder Fehlerberichte erreichst du mich auf GitHub oder LinkedIn.</p>
+
+          <div class="contact__links">
+            <a
+              class="contact__link"
+              href="https://github.com/thijnperd"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="contact-github"
+            >
+              <svg class="contact__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+              </svg>
+              <span>github.com/thijnperd</span>
+              <svg class="contact__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+                <path d="M5.5 14.5 14.5 5.5M6.5 5.5h8v8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a
+              class="contact__link"
+              href="https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="contact-linkedin"
+            >
+              <svg class="contact__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M8 11v5" />
+                <path d="M8 8v.01" />
+                <path d="M12 16v-5" />
+                <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+                <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" />
+              </svg>
+              <span>linkedin.com/in/thijn-köhne-85893625a</span>
+              <svg class="contact__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+                <path d="M5.5 14.5 14.5 5.5M6.5 5.5h8v8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer">
+        <p>© <span data-year>2026</span> Thijn Köhne</p>
+        <p>
+          <a href="/de/writing/" data-i18n="ui.writing">Artikel</a> · <a href="/de/cv/" data-i18n="ui.cv">Lebenslauf</a> ·
+          <a href="/colophon/" data-i18n="ui.colophon">Kolophon</a> · <a href="/writing/feed.xml">RSS</a>
+        </p>
+        <div class="footer__right">
+          <div class="footer__social">
+            <a
+              class="footer__icon-link"
+              href="https://github.com/thijnperd"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              title="github.com/thijnperd"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+              </svg>
+            </a>
+            <a
+              class="footer__icon-link"
+              href="https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              title="linkedin.com/in/thijn-köhne-85893625a"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M8 11v5" />
+                <path d="M8 8v.01" />
+                <path d="M12 16v-5" />
+                <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+                <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" />
+              </svg>
+            </a>
+          </div>
+          <p><a href="#top" data-i18n="ui.backToTop">Nach oben ↑</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="mobile-tabbar" data-tabbar data-i18n-attr="aria-label:ui.navMobile" aria-label="Mobile Navigation">
+      <div class="tabbar__track" data-tabbar-track>
+        <ul class="tabbar__list tabbar__list--base">
+          <li>
+            <a class="tabbar__item" href="#work" data-tab-id="work">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWork">Projekte</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/de/writing/" data-tab-id="writing">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                <path d="M9 13h6" />
+                <path d="M9 17h6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWriting">Artikel</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/de/cv/" data-tab-id="cv">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M15 8h2" />
+                <path d="M15 12h2" />
+                <path d="M7 16h10" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navCvTab">CV</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="#about" data-tab-id="about">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navAbout">Über</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="#contact" data-tab-id="contact">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9 -6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navContact">Kontakt</span>
+            </a>
+          </li>
+        </ul>
+        <div class="tabbar__indicator" data-tabbar-indicator aria-hidden="true"></div>
+      </div>
+    </nav>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

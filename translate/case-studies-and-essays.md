@@ -1,7 +1,7 @@
 # Translation source — case studies and essays
 
 Everything on this site is translated (English, Dutch, German) except the seven long-form documents:
-the four case studies and the three essays. Their bodies are hard-coded English, which is why the
+the five case studies and the three essays. Their bodies are hard-coded English, which is why the
 Dutch and German versions of those pages show a note saying so.
 
 This file holds every translatable string from those seven pages, in reading order.
@@ -92,7 +92,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Section 8 — "Follow along"
 [h2] Follow along
-[p] Read the overview on hilt.today or inspect the Rust core, ADRs and native clients in the Hiltapp repository.
+[p] The app is still pre-MVP, so there is no public build yet. The Rust core, ADRs and native clients are in the Hiltapp repository.
 
 ### Pager titles
 [pager] Dither Studio
@@ -216,7 +216,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Section 5 — "What local-only costs"
 [h2] What local-only costs
-[p] The installer is Windows-only, there is no mobile app, and there is no sync between machines: iCloud, Dropbox, Syncthing or git have to do that job. Those are real limits. They are also the reason the app opens in a second and never asks for an account, and the reason a vault can be moved, backed up or versioned like any other folder. The wider case, across all four projects, is in Plain files, no accounts.
+[p] The installer is Windows-only, there is no mobile app, and there is no sync between machines: iCloud, Dropbox, Syncthing or git have to do that job. Those are real limits. They are also the reason the app opens in a second and never asks for an account, and the reason a vault can be moved, backed up or versioned like any other folder. The wider case, across all five projects, is in Plain files, no accounts.
 
 ### Section 6 — "Try it"
 [h2] Try it
@@ -472,19 +472,20 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [crumb topic] Local-first
 [kind] Essay
 [h1] Plain files, no accounts
-[lede] Four projects, one rule: the data belongs in a folder the person can inspect, move and back up without asking a server for permission.
+[lede] Five projects, one rule: the data belongs in a folder the person can inspect, move and back up without asking a server for permission.
 [spec · Published] 27 Nov 2026
 [spec · Reading] 7 minutes
 [spec · Topics] Local-first, file formats
-[spec · Projects] Four
+[spec · Projects] Five
 
 ### Section 1 — "The default is somebody else's computer"
 [h2] The default is somebody else's computer
 [p] Most software now assumes an account. Notes, images, plans and research live in a service, in a format the service defines, reachable while the service is reachable. It is a good deal for synchronisation, and a bad one for everything else: the tool can disappear, the format can change, the price can move, and the data cannot be opened without the app that wrote it.
-[p] The four projects on this site point the other way. Not because the cloud is evil, but because for these particular tools the local version is simpler, faster and easier to trust. The file is the interface.
+[p] The five projects on this site point the other way. Not because the cloud is evil, but because for these particular tools the local version is simpler, faster and easier to trust. The file is the interface.
 
 ### Section 2 — "What that looks like in practice"
 [h2] What that looks like in practice
+[li] Hilt keeps notes, cards and plans in a local SQLite file; cloud sync is an optional layer above it, not the place the data lives.
 [li] Dither Studio's web build opens from its own folder with no build step and no runtime dependencies. A finished piece exports as PNG, text, WebM or a JSON recipe; the recipe is the whole setup, readable in any editor.
 [li] Cortex reads a vault of Markdown where it already lives. There is no import, no database and no copy. If the app is deleted, the notes are untouched.
 [li] W3Plan keeps a student's schedule on the device. The school's PTA data ships as a read-only JSON dataset, kept separate from a student's own schedule.

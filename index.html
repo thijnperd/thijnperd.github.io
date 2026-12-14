@@ -3,15 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Thijn Köhne</title>
+    <title>Thijn Köhne — local-first software and graphics tools</title>
     <meta
       name="description"
       content="Portfolio of Thijn Köhne (thijnperd): local-first software, graphics tools and desktop apps, plus case studies and notes on how they are built."
     />
     <link rel="canonical" href="https://thijnperd.github.io/" />
+    <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/" />
+    <link rel="alternate" hreflang="nl" href="https://thijnperd.github.io/nl/" />
+    <link rel="alternate" hreflang="de" href="https://thijnperd.github.io/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://thijnperd.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Thijn Köhne" />
-    <meta property="og:title" content="Thijn Köhne" />
+    <meta property="og:title" content="Thijn Köhne — local-first software and graphics tools" />
     <meta
       property="og:description"
       content="Local-first software, graphics tools and desktop apps by Thijn Köhne (thijnperd), with case studies and notes on how they are built."
@@ -25,7 +29,7 @@
       content="Thijn Köhne portfolio card featuring the isometric dithered prism mark and title on warm paper."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Thijn Köhne" />
+    <meta name="twitter:title" content="Thijn Köhne — local-first software and graphics tools" />
     <meta
       name="twitter:description"
       content="Local-first software, graphics tools and desktop apps by Thijn Köhne (thijnperd), with case studies and notes on how they are built."
@@ -58,6 +62,7 @@
       title="Thijn Köhne — writing"
       href="/writing/feed.xml"
     />
+    <link rel="preload" href="/src/fonts/clash-display-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
     <script>
       // If the scene or the bundle never arrives, the skeleton must not hold the
@@ -176,9 +181,9 @@
                 class="sound-btn"
                 type="button"
                 data-sound-toggle
-                aria-pressed="true"
-                data-i18n-attr="aria-label:home.soundOnAria"
-                aria-label="Mute desk sound effects"
+                aria-pressed="false"
+                data-i18n-attr="aria-label:home.soundOffAria"
+                aria-label="Unmute desk sound effects"
               >
                 <svg class="sound-btn__on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M2.5 6.2h2.6l3.2-2.7v9L5.1 9.8H2.5z" />
@@ -198,16 +203,16 @@
               <a href="#about" data-i18n="ui.navAbout">About</a>
               <a href="#contact" data-i18n="ui.navContact">Contact</a>
               <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
-                <button type="button" data-lang-pick="en" aria-pressed="true">EN</button>
-                <button type="button" data-lang-pick="nl" aria-pressed="false">NL</button>
-                <button type="button" data-lang-pick="de" aria-pressed="false">DE</button>
+                <a class="lang-switch__option" href="/" hreflang="en" lang="en" data-lang-pick="en" aria-current="page">EN</a>
+                <a class="lang-switch__option" href="/nl/" hreflang="nl" lang="nl" data-lang-pick="nl">NL</a>
+                <a class="lang-switch__option" href="/de/" hreflang="de" lang="de" data-lang-pick="de">DE</a>
               </div>
             </nav>
 
             <div class="lang-switch hero__mobile-langs" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
-              <button type="button" data-lang-pick="en" aria-pressed="true">EN</button>
-              <button type="button" data-lang-pick="nl" aria-pressed="false">NL</button>
-              <button type="button" data-lang-pick="de" aria-pressed="false">DE</button>
+              <a class="lang-switch__option" href="/" hreflang="en" lang="en" data-lang-pick="en" aria-current="page">EN</a>
+              <a class="lang-switch__option" href="/nl/" hreflang="nl" lang="nl" data-lang-pick="nl">NL</a>
+              <a class="lang-switch__option" href="/de/" hreflang="de" lang="de" data-lang-pick="de">DE</a>
             </div>
           </header>
 
@@ -453,14 +458,6 @@
                   <a href="/work/hilt/" data-track="case-hilt"
                     ><span data-i18n="home.linkCaseStudy">Case study</span> <span aria-hidden="true">→</span></a
                   >
-                  <a
-                    href="https://hilt.today"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span>hilt.today</span> <span class="visually-hidden">for Hilt</span
-                    ><span aria-hidden="true">↗</span>
-                  </a>
                   <a
                     href="https://github.com/Hilt-get-a-grip-on-studying/Hiltapp"
                     target="_blank"
