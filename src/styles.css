@@ -575,36 +575,38 @@ html.is-booting {
 }
 
 .brand-mark svg {
+  display: block;
   width: 100%;
   height: 100%;
-}
-
-.brand-mark__bg {
-  fill: var(--paper);
-  stroke: color-mix(in srgb, var(--accent) 28%, var(--line-strong));
-  transition: stroke 180ms var(--ease-out);
-}
-
-.brand-mark__sky {
-  fill: var(--portrait-hi);
-  opacity: 0.44;
-}
-
-html[data-scheme="night"] .brand-mark__sky {
-  opacity: 0.14;
-}
-
-.brand-mark__t {
-  fill: var(--ink);
-}
-
-.brand-mark__k {
-  fill: var(--accent);
+  border-radius: 20.5%;
+  overflow: hidden;
   transition: transform 220ms var(--ease-out);
 }
 
-.hero__brand:hover .brand-mark__bg,
-.page-bar__brand:hover .brand-mark__bg {
+.brand-mark__bg {
+  fill: var(--portrait-lo);
+}
+
+.brand-mark__dither {
+  fill: color-mix(in srgb, var(--accent) 88%, var(--portrait-hi) 12%);
+}
+
+html[data-scheme="night"] .brand-mark__dither {
+  fill: color-mix(in srgb, var(--accent) 44%, var(--portrait-lo));
+}
+
+.brand-mark__monogram {
+  fill: color-mix(in srgb, var(--portrait-hi) 42%, #ffffff);
+}
+
+.brand-mark__rim {
+  fill: none;
+  stroke: rgba(var(--accent-rgb), 0.42);
+  transition: stroke 180ms var(--ease-out);
+}
+
+.hero__brand:hover .brand-mark__rim,
+.page-bar__brand:hover .brand-mark__rim {
   stroke: var(--accent);
 }
 
@@ -613,9 +615,9 @@ html[data-scheme="night"] .brand-mark__sky {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero__brand:hover .brand-mark__k,
-  .page-bar__brand:hover .brand-mark__k {
-    transform: translateX(0.55px);
+  .hero__brand:hover .brand-mark svg,
+  .page-bar__brand:hover .brand-mark svg {
+    transform: scale(1.04);
   }
 }
 
