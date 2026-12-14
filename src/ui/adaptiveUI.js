@@ -1,19 +1,26 @@
 import { t } from './i18n.js';
 
 const LIGHT_STOPS = [
-  { t: 0.24, ink: '#181c22', paper: '#e2e5ea', accent: '#a63a35', muted: '#4c5563', portraitHi: '#f0c8bd', portraitLo: '#3a4b66' },
-  { t: 0.5, ink: '#121614', paper: '#e4e6e1', accent: '#a93724', muted: '#464e48', portraitHi: '#c8e6d8', portraitLo: '#113c33' },
-  { t: 0.8, ink: '#221609', paper: '#e5d2b0', accent: '#8f3610', muted: '#523f2b', portraitHi: '#f2c494', portraitLo: '#45221a' },
+  { t: 0.24, ink: '#181d26', paper: '#e4e6ec', accent: '#9e3b58', muted: '#4a5366', selBg: '#a63f5d', selFg: '#fbf7f8', portraitHi: '#f0c8bd', portraitLo: '#3a4b66' },
+  { t: 0.275, ink: '#181d26', paper: '#e4e6ec', accent: '#9e3b58', muted: '#4a5366', selBg: '#a63f5d', selFg: '#fbf7f8', portraitHi: '#f0c8bd', portraitLo: '#3a4b66' },
+  { t: 0.36, ink: '#141c24', paper: '#e2e8ed', accent: '#235a8a', muted: '#425161', selBg: '#276496', selFg: '#f5f9fc', portraitHi: '#cde0ee', portraitLo: '#1f4160' },
+  { t: 0.5, ink: '#111815', paper: '#e4e9e4', accent: '#0f6652', muted: '#3f5049', selBg: '#14725c', selFg: '#f4faf7', portraitHi: '#c8e6d8', portraitLo: '#113c33' },
+  { t: 0.66, ink: '#1d1911', paper: '#e7e1cc', accent: '#7d4f10', muted: '#524734', selBg: '#8a5814', selFg: '#fcf8ef', portraitHi: '#ebd9b2', portraitLo: '#3e331c' },
+  { t: 0.76, ink: '#24160b', paper: '#e8d4b4', accent: '#96350d', muted: '#5a402a', selBg: '#a33d12', selFg: '#fdf6ec', portraitHi: '#f2c494', portraitLo: '#4a2520' },
+  { t: 0.8, ink: '#24160b', paper: '#e8d4b4', accent: '#96350d', muted: '#5a402a', selBg: '#a33d12', selFg: '#fdf6ec', portraitHi: '#f2c494', portraitLo: '#4a2520' },
 ];
 
 const DARK_MORNING_STOPS = [
-  { t: 0.0, ink: '#e9eae4', paper: '#0a0d10', accent: '#f07443', muted: '#9aa3a4', portraitHi: '#ffd0a6', portraitLo: '#101f33' },
-  { t: 0.24, ink: '#eceee8', paper: '#141925', accent: '#f07443', muted: '#a0a8b4', portraitHi: '#f3c6ae', portraitLo: '#222b44' },
+  { t: 0.0, ink: '#e8edf5', paper: '#090d14', accent: '#7eb2f5', muted: '#8f9db3', selBg: '#3968a8', selFg: '#f2f7ff', portraitHi: '#cfe2fa', portraitLo: '#101f33' },
+  { t: 0.16, ink: '#eaeef6', paper: '#0e1320', accent: '#94a6f5', muted: '#95a0b8', selBg: '#46589e', selFg: '#f4f6ff', portraitHi: '#d8d8fa', portraitLo: '#182442' },
+  { t: 0.24, ink: '#eceef6', paper: '#151928', accent: '#c098f2', muted: '#9ca4ba', selBg: '#634899', selFg: '#f8f4ff', portraitHi: '#e6ccf5', portraitLo: '#242345' },
 ];
 
 const DARK_EVENING_STOPS = [
-  { t: 0.8, ink: '#eceee8', paper: '#161b26', accent: '#f07443', muted: '#a0a8b4', portraitHi: '#f3c6ae', portraitLo: '#222b44' },
-  { t: 1.0, ink: '#e9eae4', paper: '#0a0d10', accent: '#f07443', muted: '#9aa3a4', portraitHi: '#ffd0a6', portraitLo: '#101f33' },
+  { t: 0.8, ink: '#f0ece8', paper: '#161b29', accent: '#eb8d70', muted: '#a4a4b8', selBg: '#944a38', selFg: '#fff6f2', portraitHi: '#f5ccb8', portraitLo: '#262542' },
+  { t: 0.89, ink: '#eaeef6', paper: '#0e131e', accent: '#8ca8f2', muted: '#95a0b8', selBg: '#415c9e', selFg: '#f4f7ff', portraitHi: '#d4dff8', portraitLo: '#162440' },
+  { t: 0.96, ink: '#e8edf5', paper: '#090d14', accent: '#7eb2f5', muted: '#8f9db3', selBg: '#3968a8', selFg: '#f2f7ff', portraitHi: '#cfe2fa', portraitLo: '#101f33' },
+  { t: 1.0, ink: '#e8edf5', paper: '#090d14', accent: '#7eb2f5', muted: '#8f9db3', selBg: '#3968a8', selFg: '#f2f7ff', portraitHi: '#cfe2fa', portraitLo: '#101f33' },
 ];
 
 const STATUS_ICONS = {
@@ -31,14 +38,14 @@ const PHASE_KEYS = {
 };
 
 const FAVICON_PALETTES = {
-  dawn: { bg: '#e2e5ea', stroke: 'rgba(24,28,34,0.22)', fg: '#181c22', dot: '#a63a35' },
-  day: { bg: '#e4e6e1', stroke: 'rgba(18,22,20,0.22)', fg: '#121614', dot: '#a93724' },
-  dusk: { bg: '#e5d2b0', stroke: 'rgba(34,22,9,0.25)', fg: '#221609', dot: '#8f3610' },
-  night: { bg: '#0a0d10', stroke: 'rgba(233,234,228,0.22)', fg: '#e9eae4', dot: '#f07443' },
+  dawn: { bg: '#e4e6ec', stroke: 'rgba(158,59,88,0.34)', sky: '#f0c8bd', skyOpacity: '0.44', fg: '#181d26', accent: '#9e3b58' },
+  day: { bg: '#e4e9e4', stroke: 'rgba(15,102,82,0.34)', sky: '#c8e6d8', skyOpacity: '0.44', fg: '#111815', accent: '#0f6652' },
+  dusk: { bg: '#e8d4b4', stroke: 'rgba(150,53,13,0.36)', sky: '#f2c494', skyOpacity: '0.44', fg: '#24160b', accent: '#96350d' },
+  night: { bg: '#090d14', stroke: 'rgba(126,178,245,0.38)', sky: '#cfe2fa', skyOpacity: '0.14', fg: '#e8edf5', accent: '#7eb2f5' },
 };
 
-function buildFaviconUri({ bg, stroke, fg, dot }) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="4" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/><polygon points="16,5.5 25.1,10.75 16,16 6.9,10.75" fill="${dot}"/><polygon points="6.9,10.75 16,16 16,26.5 6.9,21.25" fill="${fg}"/><polygon points="16,16 25.1,10.75 25.1,21.25 16,26.5" fill="${fg}" opacity=".14"/><rect x="16.2" y="16.4" width="2" height="2" fill="${fg}"/><rect x="16.2" y="20.8" width="2" height="2" fill="${fg}"/><rect x="18.4" y="17.3" width="2" height="2" fill="${fg}"/><rect x="18.4" y="21.7" width="2" height="2" fill="${fg}"/><rect x="20.6" y="13.8" width="2" height="2" fill="${fg}"/><rect x="20.6" y="18.2" width="2" height="2" fill="${fg}"/><rect x="22.8" y="14.8" width="2" height="2" fill="${fg}"/><rect x="22.8" y="19.2" width="2" height="2" fill="${fg}"/></svg>`;
+function buildFaviconUri({ bg, stroke, sky, skyOpacity, fg, accent }) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/><path d="M6.75 1.5H25.25A5.25 5.25 0 0 1 30.5 6.75V14.5L1.5 22.5V6.75A5.25 5.25 0 0 1 6.75 1.5Z" fill="${sky}" opacity="${skyOpacity}"/><path d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5Z" fill="${fg}"/><path d="M21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" fill="${accent}"/></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -101,6 +108,8 @@ function compileStops(stops) {
     paper: hexToRgb(stop.paper),
     accent: hexToRgb(stop.accent),
     muted: hexToRgb(stop.muted),
+    selBg: hexToRgb(stop.selBg),
+    selFg: hexToRgb(stop.selFg),
     portraitHi: hexToRgb(stop.portraitHi),
     portraitLo: hexToRgb(stop.portraitLo),
   }));
@@ -210,6 +219,8 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
     const paper = samplePair(stops, 'paper', value);
     const accent = samplePair(stops, 'accent', value);
     const muted = samplePair(stops, 'muted', value);
+    const selBg = samplePair(stops, 'selBg', value);
+    const selFg = samplePair(stops, 'selFg', value);
     const portraitHi = samplePair(stops, 'portraitHi', value);
     const portraitLo = samplePair(stops, 'portraitLo', value);
 
@@ -229,6 +240,8 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
       paper.r, paper.g, paper.b,
       accent.r, accent.g, accent.b,
       muted.r, muted.g, muted.b,
+      selBg.r, selBg.g, selBg.b,
+      selFg.r, selFg.g, selFg.b,
       portraitHi.r, portraitHi.g, portraitHi.b,
       portraitLo.r, portraitLo.g, portraitLo.b,
       phase,
@@ -252,6 +265,8 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
     root.style.setProperty('--accent', rgbCss(accent));
     root.style.setProperty('--accent-rgb', `${accent.r}, ${accent.g}, ${accent.b}`);
     root.style.setProperty('--muted', rgbCss(muted));
+    root.style.setProperty('--selection-bg', rgbCss(selBg));
+    root.style.setProperty('--selection-fg', rgbCss(selFg));
     root.style.setProperty('--portrait-hi', rgbCss(portraitHi));
     root.style.setProperty('--portrait-lo', rgbCss(portraitLo));
     root.style.setProperty('--line', rgbaCss(ink, 0.16));
@@ -284,6 +299,9 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
     }
 
     if (themeMeta) themeMeta.setAttribute('content', rgbCss(paper));
+    window.dispatchEvent(new CustomEvent('thijnperd:themechange', {
+      detail: { t: value, phase, scheme },
+    }));
   }
 
   syncClockNodes();

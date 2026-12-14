@@ -57,22 +57,26 @@ function mixRgb(a, b, t) {
 }
 
 // Continuous 24h dither-wave palette matching the hero sky/water/theme stops
-// across midnight -> dawn -> daylight -> dusk -> midnight.
+// across midnight -> pre-dawn -> dawn -> morning -> daylight -> afternoon -> dusk -> blue hour -> midnight.
 const TOD_DITHER_STOPS = [
   // 00:00 Midnight: deep midnight navy, starlight blue, silver moonlight
-  { t: 0.0, primary: [108, 152, 212], deep: [26, 48, 78], soft: [38, 64, 98], spark: [188, 214, 246] },
-  // 04:48 Pre-dawn / twilight: twilight indigo, muted lavender-rose, soft violet mist
-  { t: 0.2, primary: [148, 142, 192], deep: [44, 52, 84], soft: [82, 76, 114], spark: [224, 152, 146] },
-  // 06:36 Dawn: morning slate-blue, dusty rose sky, soft coral-blush horizon
-  { t: 0.275, primary: [196, 152, 153], deep: [84, 114, 146], soft: [240, 212, 200], spark: [226, 134, 130] },
+  { t: 0.0, primary: [108, 152, 212], deep: [26, 48, 78], soft: [40, 68, 106], spark: [188, 214, 246] },
+  // 04:48 Pre-dawn / twilight: twilight indigo, soft lavender-violet, first rose glow
+  { t: 0.2, primary: [164, 146, 214], deep: [46, 48, 86], soft: [88, 76, 124], spark: [224, 168, 232] },
+  // 06:36 Dawn: morning slate-blue, dusty rose sky, coral-blush horizon
+  { t: 0.275, primary: [196, 142, 154], deep: [84, 114, 146], soft: [240, 208, 200], spark: [178, 74, 102] },
+  // 08:38 Morning: crisp sky blue, cool coastal slate, bright horizon mist
+  { t: 0.36, primary: [122, 168, 206], deep: [38, 84, 126], soft: [204, 224, 238], spark: [44, 108, 162] },
   // 12:00 Daylight: seafoam jade, deep forest-teal, pale mint, emerald glow
-  { t: 0.5, primary: [104, 189, 164], deep: [17, 60, 51], soft: [192, 226, 211], spark: [48, 164, 132] },
+  { t: 0.5, primary: [94, 182, 156], deep: [17, 60, 51], soft: [192, 226, 211], spark: [22, 128, 102] },
+  // 15:50 Golden afternoon: warm ochre-gold, sunlit cream, bronze shadow
+  { t: 0.66, primary: [206, 162, 92], deep: [96, 72, 32], soft: [236, 220, 178], spark: [152, 102, 28] },
   // 18:14 Dusk: sunset apricot, dusk mauve-plum, warm golden horizon
-  { t: 0.76, primary: [222, 143, 97], deep: [112, 74, 86], soft: [246, 206, 158], spark: [232, 132, 72] },
-  // 20:10 Late dusk / blue hour: dusk navy, twilight violet-blue, warm dusk ember
-  { t: 0.84, primary: [122, 140, 190], deep: [36, 48, 78], soft: [72, 68, 102], spark: [216, 142, 118] },
+  { t: 0.76, primary: [222, 143, 97], deep: [112, 74, 86], soft: [246, 206, 158], spark: [186, 74, 28] },
+  // 20:10 Blue hour: twilight periwinkle, deep dusk navy, warm fading copper
+  { t: 0.84, primary: [132, 146, 202], deep: [38, 48, 82], soft: [78, 72, 112], spark: [232, 142, 116] },
   // 24:00 Midnight
-  { t: 1.0, primary: [108, 152, 212], deep: [26, 48, 78], soft: [38, 64, 98], spark: [188, 214, 246] },
+  { t: 1.0, primary: [108, 152, 212], deep: [26, 48, 78], soft: [40, 68, 106], spark: [188, 214, 246] },
 ];
 
 function sampleTodPalette(t) {
@@ -97,27 +101,36 @@ function sampleTodPalette(t) {
 function readPalette() {
   const styles = getComputedStyle(document.documentElement);
   const isNight = document.documentElement.dataset.scheme === 'night';
-  const paper = parseCssColor(styles.getPropertyValue('--paper'), isNight ? [10, 13, 16] : [228, 230, 225]);
-  const portraitHi = parseCssColor(styles.getPropertyValue('--portrait-hi'), isNight ? [255, 208, 166] : [200, 230, 216]);
+  const paper = parseCssColor(styles.getPropertyValue('--paper'), isNight ? [9, 13, 20] : [228, 233, 228]);
+  const accent = parseCssColor(styles.getPropertyValue('--accent'), isNight ? [126, 178, 245] : [15, 102, 82]);
+  const portraitHi = parseCssColor(styles.getPropertyValue('--portrait-hi'), isNight ? [207, 226, 250] : [200, 230, 216]);
   const portraitLo = parseCssColor(styles.getPropertyValue('--portrait-lo'), isNight ? [16, 31, 51] : [17, 60, 51]);
 
   const t = getLiveTimeOfDay() ?? getStoredTimeOfDay() ?? getTimeOfDayFromClock();
   const tod = sampleTodPalette(t);
 
-  // Blend the live CSS theme stops with the continuous atmospheric TOD palette
-  // so every phase (dawn, daylight, dusk, midnight) has its own distinct color mood.
-  // Keep midnight anchored to its cool moonlit indigo/silver tones rather than warm portrait peach.
-  const primary = isNight ? tod.primary : mixRgb(tod.primary, portraitHi, 0.24);
+  // Leading/trailing halftone frontier tones tied directly to the live TOD theme.
+  const primary = isNight ? tod.primary : mixRgb(tod.primary, portraitHi, 0.2);
   const deep = mixRgb(tod.deep, portraitLo, 0.45);
   const soft = isNight
     ? mixRgb(paper, tod.soft, 0.72)
-    : mixRgb(paper, mixRgb(tod.soft, portraitHi, 0.4), 0.65);
-  const spark = tod.spark;
-  const veilTint = mixRgb(paper, primary, isNight ? 0.28 : 0.26);
+    : mixRgb(paper, mixRgb(tod.soft, portraitHi, 0.38), 0.68);
+  const spark = mixRgb(tod.spark, accent, 0.55);
+
+  // Three-stop ordered-Bayer atmospheric curtain tones (zenith -> mid-sky -> horizon)
+  // so the covered state is always a living dithered TOD sky surface instead of a blank page.
+  const veilHi = mixRgb(paper, tod.deep, isNight ? 0.42 : 0.34);
+  const veilMid = isNight
+    ? mixRgb(paper, tod.soft, 0.56)
+    : mixRgb(paper, tod.primary, 0.48);
+  const veilLow = isNight
+    ? mixRgb(paper, tod.primary, 0.44)
+    : mixRgb(paper, tod.soft, 0.56);
 
   return {
-    paper32: packRgba(paper[0], paper[1], paper[2], 255),
-    veilTint32: packRgba(veilTint[0], veilTint[1], veilTint[2], 255),
+    veilLow32: packRgba(veilLow[0], veilLow[1], veilLow[2], 255),
+    veilMid32: packRgba(veilMid[0], veilMid[1], veilMid[2], 255),
+    veilHi32: packRgba(veilHi[0], veilHi[1], veilHi[2], 255),
     soft32: packRgba(soft[0], soft[1], soft[2], 255),
     primary32: packRgba(primary[0], primary[1], primary[2], 255),
     deep32: packRgba(deep[0], deep[1], deep[2], 255),
@@ -148,6 +161,7 @@ let rows = 0;
 let imgData = null;
 let buf32 = null;
 let field = null;
+let veilGrad = null;
 let activeTimeline = null;
 let isSwapping = false;
 let currentPathname = window.location.pathname;
@@ -180,6 +194,7 @@ function prepareSurface(ox = 0.5, oy = 0.5) {
   }
 
   field = new Float32Array(cols * rows);
+  veilGrad = new Float32Array(cols * rows);
   const aspect = vw / vh;
   const cx = Math.min(Math.max(ox, 0), 1);
   const cy = Math.min(Math.max(oy, 0), 1);
@@ -198,6 +213,10 @@ function prepareSurface(ox = 0.5, oy = 0.5) {
       const ripple = Math.sin(u * 9.5 + v * 6.0) * Math.cos(u * 5.5 - v * 8.5) * 0.05;
       const val = radial * 0.72 + sweep + ripple;
       field[rowOff + x] = val;
+      veilGrad[rowOff + x] = Math.min(
+        Math.max(0.08 + 0.84 * (v * 0.68 + u * 0.32) + Math.sin(u * 5.0 + v * 3.6) * 0.06, 0),
+        1,
+      );
       if (val < minV) minV = val;
       if (val > maxV) maxV = val;
     }
@@ -215,30 +234,50 @@ function clearBuffer() {
   ctx.putImageData(imgData, 0, 0);
 }
 
-function fillSolid(palette) {
-  if (!buf32 || !ctx) return;
-  buf32.fill(palette.paper32);
+function renderHoldFrame(drift, palette) {
+  if (!buf32 || !veilGrad || !ctx) return;
+  const { veilLow32, veilMid32, veilHi32 } = palette;
+  const invRows = 1 / Math.max(rows - 1, 1);
+
+  for (let y = 0; y < rows; y += 1) {
+    const by = (y & 7) * 8;
+    const rowOff = y * cols;
+    const rowDrift = Math.sin(drift * 2.6 + y * invRows * 3.4) * 0.065;
+    for (let x = 0; x < cols; x += 1) {
+      const idx = rowOff + x;
+      const threshold = BAYER8[by + (x & 7)];
+      let tone = veilGrad[idx] + rowDrift;
+      if (tone < 0) tone = 0;
+      else if (tone > 1) tone = 1;
+      buf32[idx] = tone < 0.5
+        ? ((tone * 2) > threshold ? veilMid32 : veilHi32)
+        : (((tone - 0.5) * 2) > threshold ? veilLow32 : veilMid32);
+    }
+  }
+
   ctx.putImageData(imgData, 0, 0);
 }
 
 /**
  * Render one frame of the ordered 8x8 Bayer halftone wipe.
- * mode === 'cover': transparent -> Bayer halftone wave -> solid paper.
- * mode === 'reveal': solid paper -> Bayer halftone wave -> transparent.
+ * mode === 'cover': transparent -> Bayer halftone wave -> dithered TOD curtain.
+ * mode === 'reveal': dithered TOD curtain -> Bayer halftone wave -> transparent.
  */
-function renderDitherFrame(head, spread, edgeGlow, palette, mode) {
-  if (!buf32 || !field || !ctx) return;
+function renderDitherFrame(head, spread, edgeGlow, drift, palette, mode) {
+  if (!buf32 || !field || !veilGrad || !ctx) return;
 
   const invSpread = 1 / Math.max(spread, 0.0001);
-  const { paper32, veilTint32, soft32, primary32, deep32, spark32 } = palette;
-  const sparkBand = 0.09 * edgeGlow;
-  const primaryBand = 0.22 * edgeGlow;
-  const softBand = 0.36 * edgeGlow;
+  const invRows = 1 / Math.max(rows - 1, 1);
+  const { veilLow32, veilMid32, veilHi32, soft32, primary32, deep32, spark32 } = palette;
+  const sparkBand = 0.095 * edgeGlow;
+  const primaryBand = 0.23 * edgeGlow;
+  const softBand = 0.37 * edgeGlow;
   const isReveal = mode === 'reveal';
 
   for (let y = 0; y < rows; y += 1) {
     const by = (y & 7) * 8;
     const rowOff = y * cols;
+    const rowDrift = Math.sin(drift * 2.6 + y * invRows * 3.4) * 0.065;
     for (let x = 0; x < cols; x += 1) {
       const idx = rowOff + x;
       const wave = (head - field[idx]) * invSpread;
@@ -248,12 +287,18 @@ function renderDitherFrame(head, spread, edgeGlow, palette, mode) {
         buf32[idx] = 0;
         continue;
       }
+
+      const threshold = BAYER8[by + (x & 7)];
       if (cov >= 1) {
-        buf32[idx] = paper32;
+        let tone = veilGrad[idx] + rowDrift;
+        if (tone < 0) tone = 0;
+        else if (tone > 1) tone = 1;
+        buf32[idx] = tone < 0.5
+          ? ((tone * 2) > threshold ? veilMid32 : veilHi32)
+          : (((tone - 0.5) * 2) > threshold ? veilLow32 : veilMid32);
         continue;
       }
 
-      const threshold = BAYER8[by + (x & 7)];
       if (cov > threshold) {
         const delta = cov - threshold;
         if (delta < sparkBand) {
@@ -261,9 +306,14 @@ function renderDitherFrame(head, spread, edgeGlow, palette, mode) {
         } else if (delta < primaryBand) {
           buf32[idx] = ((x ^ y) & 1) === 0 ? primary32 : deep32;
         } else if (delta < softBand) {
-          buf32[idx] = ((x + y) & 1) === 0 ? soft32 : veilTint32;
+          buf32[idx] = ((x + y) & 1) === 0 ? soft32 : veilMid32;
         } else {
-          buf32[idx] = paper32;
+          let tone = veilGrad[idx] + rowDrift;
+          if (tone < 0) tone = 0;
+          else if (tone > 1) tone = 1;
+          buf32[idx] = tone < 0.5
+            ? ((tone * 2) > threshold ? veilMid32 : veilHi32)
+            : (((tone - 0.5) * 2) > threshold ? veilLow32 : veilMid32);
         }
       } else {
         buf32[idx] = 0;
@@ -357,45 +407,71 @@ async function fetchDocument(urlHref) {
 
 function playCoverTimeline(palette) {
   return new Promise((resolve) => {
-    const spread = 0.56;
-    const state = { head: 0, edge: 0 };
+    const spread = 0.52;
+    const duration = 0.58;
+    const state = { head: 0, edge: 0, drift: 0 };
 
     if (activeTimeline) activeTimeline.kill();
     const tl = gsap.timeline({
       onComplete: () => {
-        fillSolid(palette);
+        renderHoldFrame(state.drift, palette);
         activeTimeline = null;
-        resolve();
+        resolve(state.drift);
       },
     });
 
     tl.to(state, {
       head: 1 + spread + 0.02,
-      duration: 0.72,
+      drift: duration,
+      duration,
       ease: 'sine.inOut',
-      onUpdate: () => renderDitherFrame(state.head, spread, state.edge, palette, 'cover'),
+      onUpdate: () => renderDitherFrame(state.head, spread, state.edge, state.drift, palette, 'cover'),
     }, 0);
 
     tl.to(state, {
       edge: 1,
-      duration: 0.22,
+      duration: 0.18,
       ease: 'sine.out',
     }, 0);
 
     tl.to(state, {
-      edge: 0,
+      edge: 0.4,
       duration: 0.2,
       ease: 'sine.in',
-    }, 0.5);
+    }, duration - 0.2);
 
     activeTimeline = tl;
   });
 }
 
-function playRevealTimeline(palette) {
+function startHoldVeil(palette, initialDrift) {
+  const state = { drift: initialDrift };
+  if (activeTimeline) activeTimeline.kill();
+  const tween = gsap.to(state, {
+    drift: initialDrift + 12,
+    duration: 12,
+    ease: 'none',
+    repeat: -1,
+    onUpdate: () => renderHoldFrame(state.drift, palette),
+  });
+  activeTimeline = tween;
+
+  let stopped = false;
+  return () => {
+    if (!stopped) {
+      stopped = true;
+      tween.kill();
+      if (activeTimeline === tween) activeTimeline = null;
+    }
+    return state.drift;
+  };
+}
+
+function playRevealTimeline(palette, initialDrift) {
   return new Promise((resolve) => {
-    const spread = 0.58;
-    const state = { head: 0, edge: 1 };
+    const spread = 0.54;
+    const duration = 0.64;
+    const state = { head: 0, edge: 0.95, drift: initialDrift };
 
     if (activeTimeline) activeTimeline.kill();
     const tl = gsap.timeline({
@@ -408,16 +484,17 @@ function playRevealTimeline(palette) {
 
     tl.to(state, {
       head: 1 + spread + 0.02,
-      duration: 0.78,
+      drift: initialDrift + duration,
+      duration,
       ease: 'sine.inOut',
-      onUpdate: () => renderDitherFrame(state.head, spread, state.edge, palette, 'reveal'),
+      onUpdate: () => renderDitherFrame(state.head, spread, state.edge, state.drift, palette, 'reveal'),
     }, 0);
 
     tl.to(state, {
-      edge: 0.12,
-      duration: 0.66,
+      edge: 0.14,
+      duration: 0.54,
       ease: 'sine.out',
-    }, 0.1);
+    }, 0.08);
 
     activeTimeline = tl;
   });
@@ -470,19 +547,24 @@ export async function navigateWithDither(
 
   // Wait one frame so the transparent veil is composited cleanly, then start cover.
   await nextFrames(1);
-  await playCoverTimeline(palette);
+  const coverDrift = await playCoverTimeline(palette);
+
+  // Keep the Bayer-dithered TOD curtain gently alive while the incoming page
+  // finishes fetching and mounting — never a blank white screen.
+  const stopHold = startHoldVeil(palette, coverDrift);
 
   let incomingDoc;
   try {
     incomingDoc = await docPromise;
   } catch {
     // Fallback to standard browser navigation if fetch fails.
+    stopHold();
     isSwapping = false;
     window.location.assign(resolved.href);
     return;
   }
 
-  // Swap DOM and boot the incoming page completely hidden behind solid paper.
+  // Swap DOM and boot the incoming page completely hidden behind the dithered TOD curtain.
   swapDocumentBody(incomingDoc, resolved, pushHistory);
 
   const isHome = document.body?.dataset?.i18nPage === 'home';
@@ -495,14 +577,14 @@ export async function navigateWithDither(
     }
   }
 
-  // Let layout, fonts, and first paint finish cleanly behind the solid veil.
-  await nextFrames(2);
+  // Let layout and first paint settle behind the live dither curtain.
+  await nextFrames(1);
 
   // Release pointer blocking early once reveal starts, and sweep the Bayer dither away.
+  const revealDrift = stopHold();
   const nextPalette = readPalette();
-  fillSolid(nextPalette);
   canvas.classList.remove('is-blocking');
-  await playRevealTimeline(nextPalette);
+  await playRevealTimeline(nextPalette, revealDrift);
 
   // Keep the 100% transparent frame on screen for 1 rAF before hiding visibility
   // so there is zero trailing compositing pop.

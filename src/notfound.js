@@ -26,8 +26,9 @@ const smoothstep = (edge0, edge1, value) => {
 function readColors() {
   const styles = getComputedStyle(document.documentElement);
   return {
-    ink: styles.getPropertyValue('--ink').trim() || '#121614',
-    paper: styles.getPropertyValue('--paper').trim() || '#e4e6e1',
+    ink: styles.getPropertyValue('--ink').trim() || '#111815',
+    paper: styles.getPropertyValue('--paper').trim() || '#e4e9e4',
+    accent: styles.getPropertyValue('--accent').trim() || '#0f6652',
   };
 }
 
@@ -121,7 +122,11 @@ export function initNotFoundSignal(canvas) {
           ? 0.62 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.8 + u * 4 + f * 2))
           : 0.012 + 0.3 * horizon * (0.3 + 0.7 * f);
 
-        if (BAYER8[(y & 7) * 8 + (x & 7)] < density) {
+        const threshold = BAYER8[(y & 7) * 8 + (x & 7)];
+        if (threshold < density) {
+          ctx.fillStyle = (inside && density - threshold < 0.14) || (!inside && f > 0.72)
+            ? colors.accent
+            : colors.ink;
           ctx.fillRect(x, y, 1, 1);
         }
       }
@@ -168,31 +173,53 @@ export function initNotFoundSignal(canvas) {
     });
   };
 
+  const onThemeChange = () => {
+    if (!canvas.isConnected) {
+      stop();
+      window.removeEventListener('thijnperd:themechange', onThemeChange);
+      return;
+    }
+    colors = readColors();
+    if (!running) render(time);
+  };
+  window.addEventListener('thijnperd:themechange', onThemeChange);
+
   build();
   render(time);
 
   if (reduceMotion || saveData) return;
 
   document.fonts?.ready.then(() => {
+    if (!canvas.isConnected) return;
     build();
     render(time);
   });
 
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(scheduleBuild).observe(canvas);
+  const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(scheduleBuild) : null;
+  if (resizeObserver) {
+    resizeObserver.observe(canvas);
   } else {
     window.addEventListener('resize', scheduleBuild, { passive: true });
   }
 
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(
+  const intersectionObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(
       (entries) => {
+        if (!canvas.isConnected) {
+          stop();
+          intersectionObserver.disconnect();
+          resizeObserver?.disconnect();
+          document.removeEventListener('visibilitychange', sync);
+          window.removeEventListener('thijnperd:themechange', onThemeChange);
+          return;
+        }
         visible = entries[0]?.isIntersecting ?? true;
         sync();
       },
       { threshold: 0 },
-    ).observe(canvas);
-  }
+    )
+    : null;
+  if (intersectionObserver) intersectionObserver.observe(canvas);
 
   document.addEventListener('visibilitychange', sync);
   start();
