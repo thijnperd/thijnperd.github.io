@@ -23,16 +23,17 @@ const COLORS = {
   grille: '#8f948e',
   hinge: '#3a403c',
   mug: '#efe7d8',
+  espressoCup: '#f4eee3',
+  espressoStripe: '#633a24',
   coffee: '#2a1710',
   coaster: '#a38b6b',
   teaTag: '#e0c3a4',
   teaTagInk: '#7d3a22',
 };
 
-// The mug holds coffee until the light turns, then rooibos. Interpolated so the
-// drink changes over with the sky instead of switching in a single frame.
-const COFFEE_LIQUID = new THREE.Color('#2a1710');
-const COFFEE_SPECULAR = new THREE.Color('#7a5642');
+// The cup holds espresso in the morning/day, then switches to a tall rooibos
+// tea mug from dusk through the night.
+const ESPRESSO_SPECULAR = new THREE.Color('#c88b58');
 const ROOIBOS_LIQUID = new THREE.Color('#973715');
 const ROOIBOS_SPECULAR = new THREE.Color('#d9854e');
 
@@ -41,8 +42,7 @@ const smoothUnit = (x) => {
   return v * v * (3 - 2 * v);
 };
 
-// 0 = coffee, 1 = rooibos. Coffee from dawn through the afternoon, rooibos from
-// dusk until the early hours.
+// 0 = morning/day espresso cup, 1 = evening/night rooibos tea mug.
 function rooibosMix(t) {
   if (!Number.isFinite(t)) return 0;
   if (t < 0.13) return 1;
@@ -52,15 +52,16 @@ function rooibosMix(t) {
   return 1;
 }
 
-// Scale: 1 unit is roughly 37 cm. Desk 1.2 m x 0.63 m, a 13" laptop, an A5
-// notebook and a 8 cm mug all follow the same ruler.
-const DESK = { w: 2.95, d: 1.7, t: 0.085 };
+// Scale: 1 unit is roughly 37 cm. Generous desk spacing keeps every prop's
+// silhouette clear from the hero camera angle (no overlap between laptop, orb,
+// notebook/pen, or cup steam).
+const DESK = { w: 3.12, d: 1.74, t: 0.085 };
 const TOP = 0.04; // desk surface height in workstation space
 const LAYOUT = {
-  laptop: { x: -0.24, z: -0.08, ry: 0.06 },
-  notebook: { x: -1.04, z: 0.3, ry: 0.24 },
-  mug: { x: 0.78, z: 0.34, ry: -0.62 },
-  orb: { x: 0.5, y: 0.82, z: -0.16 },
+  laptop: { x: -0.2, z: -0.1, ry: 0.05 },
+  notebook: { x: -1.1, z: 0.26, ry: 0.14 },
+  mug: { x: 1.08, z: 0.3, ry: -0.58 },
+  orb: { x: 0.56, y: 0.94, z: -0.34 },
 };
 
 // Scratch objects for the per-frame update (no allocations in the loop).
@@ -260,7 +261,7 @@ function drawSignature(terminal, elapsed, paletteKey, tier) {
   ctx.textAlign = 'center';
   ctx.font = `400 12px ${MONO}`;
   ctx.fillStyle = tier.dim;
-  ctx.fillText('local-first · 4 projects', w / 2, h - 26);
+  ctx.fillText('local-first · 5 projects', w / 2, h - 26);
   ctx.textAlign = 'left';
 
   ctx.fillStyle = 'rgba(0,0,0,0.16)';
@@ -340,9 +341,9 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   ctx.fillText(`building${dots}`, 54, y);
 
   y += 31;
-  ctx.font = `400 12px ${MONO}`;
+  ctx.font = `400 11.5px ${MONO}`;
   ctx.fillStyle = dim;
-  ctx.fillText('dither-studio · cortex · w3plan · papersplease', 34, y);
+  ctx.fillText('dither-studio · hilt · cortex · w3plan · papersplease', 34, y);
 
   y += 52;
   ctx.font = `500 14px ${MONO}`;
@@ -386,9 +387,9 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   y += 42;
   if (terminal.shellActive || terminal.inputBuffer || terminal.outputLine) {
     if (terminal.outputLine) {
-      ctx.font = `400 11px ${MONO}`;
+      ctx.font = `400 10.5px ${MONO}`;
       ctx.fillStyle = ink;
-      ctx.fillText(terminal.outputLine.slice(0, 44), 34, y - 20);
+      ctx.fillText(terminal.outputLine.slice(0, 62), 34, y - 20);
     }
     ctx.font = `500 13px ${MONO}`;
     ctx.fillStyle = accent;
@@ -405,7 +406,7 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
     ctx.globalAlpha = 1;
     ctx.font = `400 11.5px ${MONO}`;
     ctx.fillStyle = dim;
-    ctx.fillText('local-first · 4 projects', 52, y);
+    ctx.fillText('local-first · 5 projects  ·  cd <project>', 52, y);
   }
 
   // Print-style scanlines, drawn last so the screen feels physical.
@@ -532,6 +533,46 @@ function createPageTexture() {
   return texture;
 }
 
+// Velvety roasted-hazelnut espresso crema with a dark rim and warm center swirl.
+function createCremaTexture() {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const cx = size / 2;
+  const cy = size / 2;
+
+  const base = ctx.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, cx);
+  base.addColorStop(0, '#c0824a');
+  base.addColorStop(0.42, '#995b2d');
+  base.addColorStop(0.78, '#6a381b');
+  base.addColorStop(1, '#361a0d');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle tiger-stripe crema mottling.
+  const rand = seededRandom(43);
+  for (let i = 0; i < 18; i += 1) {
+    const a = rand() * Math.PI * 2;
+    const rad = rand() * (cx * 0.72);
+    const rx = 2 + rand() * 5;
+    const ry = 1.5 + rand() * 3.5;
+    ctx.save();
+    ctx.translate(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+    ctx.rotate(rand() * Math.PI);
+    ctx.fillStyle = rand() > 0.45 ? 'rgba(218, 164, 108, 0.22)' : 'rgba(54, 24, 10, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 /* Geometry helpers */
 
 function paint(geometry, hex) {
@@ -650,6 +691,7 @@ function createDesk(textures) {
   });
   ao.instanceMatrix.needsUpdate = true;
   ao.renderOrder = 1;
+  ao.raycast = () => {};
   desk.add(ao);
 
   // Light spill: the screen's cool pool and the orb's warm one, additive, one draw.
@@ -665,8 +707,8 @@ function createDesk(textures) {
   });
   const spill = new THREE.InstancedMesh(plane, spillMat, 2);
   const spillSpecs = [
-    [L.laptop.x + 0.04, L.laptop.z + 0.42, L.laptop.ry, 1.9, 1.35],
-    [L.orb.x, L.orb.z, 0, 1.45, 1.45],
+    [L.laptop.x + 0.04, L.laptop.z + 0.42, L.laptop.ry, 1.75, 1.25],
+    [L.orb.x, L.orb.z, 0, 1.2, 1.2],
   ];
   spillSpecs.forEach(([x, z, ry, sx, sz], i) => {
     _dummy.position.set(x, TOP + 0.002, z);
@@ -678,6 +720,7 @@ function createDesk(textures) {
   });
   spill.instanceMatrix.needsUpdate = true;
   spill.renderOrder = 2;
+  spill.raycast = () => {};
   desk.add(spill);
 
   return { desk, spill };
@@ -814,17 +857,18 @@ function createLaptop(terminal, detailMat, textures) {
   // plane on purpose: a camera-facing sprite tilts into the panel and cuts a
   // hard diagonal across the screen at most view angles.
   const screenGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.35, 0.9),
+    new THREE.PlaneGeometry(1.12, 0.72),
     new THREE.MeshBasicMaterial({
       color: '#ffc48a',
       map: textures.radial,
       transparent: true,
-      opacity: 0.05,
+      opacity: 0.04,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
   );
   screenGlow.position.set(0, lidY, -0.06);
+  screenGlow.raycast = () => {};
   lidPivot.add(screenGlow);
 
   // Anchor used to aim the screen point light and the prompt particles.
@@ -839,19 +883,95 @@ function createLaptop(terminal, detailMat, textures) {
   return { laptop, screenMat, glowMat, screenAnchor, keyboardAnchor, lidPivot, screenGlow, keys, keySpecs };
 }
 
-function createMug(hitMat) {
+function createMug(hitMat, textures) {
   const mug = new THREE.Group();
   mug.position.set(LAYOUT.mug.x, TOP, LAYOUT.mug.z);
 
+  /* 1. Morning / Day vessel: Italian porcelain espresso demitasse + ceramic saucer */
+  const espressoGroup = new THREE.Group();
+  mug.add(espressoGroup);
+
+  const espressoCeramicMat = new THREE.MeshPhongMaterial({
+    color: COLORS.espressoCup,
+    specular: '#6c665d',
+    shininess: 64,
+  });
+
+  // Sculpted concave ceramic saucer with a foot ring and central cup well.
+  const saucerProfile = [
+    [0.0001, 0.0], [0.084, 0.0], [0.092, 0.004], [0.124, 0.011],
+    [0.145, 0.022], [0.147, 0.025], [0.141, 0.026], [0.118, 0.017],
+    [0.072, 0.012], [0.054, 0.011], [0.048, 0.009], [0.0001, 0.009],
+  ].map(([x, y]) => new THREE.Vector2(x, y));
+  const saucer = new THREE.Mesh(new THREE.LatheGeometry(saucerProfile, 44), espressoCeramicMat);
+  espressoGroup.add(saucer);
+
+  const espressoBody = new THREE.Group();
+  espressoBody.position.y = 0.01;
+  espressoBody.rotation.y = LAYOUT.mug.ry;
+  espressoGroup.add(espressoBody);
+
+  // Classic thick-walled tulip demitasse silhouette (~6 cm tall).
+  const demitasseProfile = [
+    [0.0001, 0.0], [0.042, 0.0], [0.047, 0.008], [0.056, 0.026],
+    [0.070, 0.060], [0.079, 0.102], [0.083, 0.136], [0.082, 0.144],
+    [0.077, 0.147], [0.072, 0.143], [0.070, 0.118], [0.062, 0.068],
+    [0.047, 0.032], [0.0001, 0.024],
+  ].map(([x, y]) => new THREE.Vector2(x, y));
+  const demitasseLathe = new THREE.LatheGeometry(demitasseProfile, 40);
+
+  const espArc = Math.PI * 1.18;
+  const espHandle = new THREE.TorusGeometry(0.035, 0.0105, 10, 24, espArc);
+  espHandle.rotateZ(-espArc / 2);
+  espHandle.translate(0.088, 0.084, 0);
+
+  const espressoShell = new THREE.Mesh(merge([demitasseLathe, espHandle]), espressoCeramicMat);
+  espressoBody.add(espressoShell);
+
+  // Warm roasted-espresso pinstripe band near the upper rim.
+  const stripeMat = new THREE.MeshLambertMaterial({ color: COLORS.espressoStripe });
+  const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.0822, 0.0022, 6, 40), stripeMat);
+  stripe.rotation.x = Math.PI / 2;
+  stripe.position.y = 0.132;
+  espressoBody.add(stripe);
+
+  const cremaMat = new THREE.MeshPhongMaterial({
+    color: '#ffffff',
+    map: textures.crema,
+    specular: ESPRESSO_SPECULAR,
+    shininess: 96,
+  });
+  const crema = new THREE.Mesh(new THREE.CircleGeometry(0.071, 32), cremaMat);
+  crema.rotation.x = -Math.PI / 2;
+  crema.position.y = 0.121;
+  espressoBody.add(crema);
+
+  const espressoRippleMat = new THREE.MeshBasicMaterial({
+    color: '#f2cfb0',
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const espressoRipple = new THREE.Mesh(new THREE.RingGeometry(0.015, 0.023, 24), espressoRippleMat);
+  espressoRipple.rotation.x = -Math.PI / 2;
+  espressoRipple.position.y = 0.1225;
+  espressoRipple.visible = false;
+  espressoRipple.raycast = () => {};
+  espressoBody.add(espressoRipple);
+
+  /* 2. Evening / Night vessel: tall ceramic mug + wooden coaster + rooibos tea tag */
+  const teaGroup = new THREE.Group();
+  mug.add(teaGroup);
+
   const coasterMat = new THREE.MeshLambertMaterial({ color: COLORS.coaster });
-  const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.155, 0.01, 40), coasterMat);
-  coaster.position.y = 0.005;
-  mug.add(coaster);
+  const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.146, 0.149, 0.009, 40), coasterMat);
+  coaster.position.y = 0.0045;
+  teaGroup.add(coaster);
 
   const body = new THREE.Group();
-  body.position.y = 0.01;
+  body.position.y = 0.009;
   body.rotation.y = LAYOUT.mug.ry;
-  mug.add(body);
+  teaGroup.add(body);
 
   // Lathe profile: foot chamfer, a gentle taper, a rounded rim and a real wall.
   const profile = [
@@ -876,8 +996,8 @@ function createMug(hitMat) {
   body.add(shell);
 
   const coffeeMat = new THREE.MeshPhongMaterial({
-    color: COLORS.coffee,
-    specular: '#7a5642',
+    color: ROOIBOS_LIQUID,
+    specular: ROOIBOS_SPECULAR,
     shininess: 110,
   });
   const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.0955, 36), coffeeMat);
@@ -894,15 +1014,13 @@ function createMug(hitMat) {
   });
   const coffeeRipple = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.032, 28), coffeeRippleMat);
   coffeeRipple.rotation.x = -Math.PI / 2;
-  coffeeRipple.position.y = 0.199;
+  coffeeRipple.position.y = 0.1995;
   coffeeRipple.visible = false;
+  coffeeRipple.raycast = () => {};
   body.add(coffeeRipple);
 
   // The paper tag of a rooibos bag, hung over the rim on the side away from the
-  // handle: a string down the wall and a small printed tag at its end. It is
-  // part of the drink, so it fades in and out with the hour instead of popping.
-  // A little emissive keeps the paper readable in the dark room, where a purely
-  // lit tag turns into another part of the mug's silhouette.
+  // handle: a string down the wall and a small printed tag at its end.
   const tagMat = new THREE.MeshLambertMaterial({
     color: COLORS.teaTag,
     emissive: '#b39a7f',
@@ -921,9 +1039,6 @@ function createMug(hitMat) {
   const teaPivot = new THREE.Group();
   teaTag.add(teaPivot);
 
-  // The mug is turned away from the camera, so the rim angle is chosen against
-  // that rotation: front-left of the cup, clear of the handle. The tag hangs
-  // a little outside the wall, where it is not swallowed by the ceramic.
   const rimAngle = Math.PI * 0.407;
   const rimDir = new THREE.Vector3(Math.cos(rimAngle), 0, Math.sin(rimAngle));
   const rimPoint = new THREE.Vector3(rimDir.x * 0.099, 0.242, rimDir.z * 0.099);
@@ -940,11 +1055,9 @@ function createMug(hitMat) {
 
   const tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.067, 0.0024), tagMat);
   tag.position.copy(tagTopLocal).addScaledVector(rimDir, 0.006).add(new THREE.Vector3(0, -0.031, 0));
-  // Paper hangs with its face out of the cup, the way a real tag does.
   tag.rotation.set(0.04, Math.atan2(rimDir.x, rimDir.z), -0.12);
   teaPivot.add(tag);
 
-  // A printed band and a stitch hole, so it reads as paper and not a white card.
   const ink = new THREE.Mesh(new THREE.PlaneGeometry(0.034, 0.005), tagInkMat);
   ink.position.set(0, 0.012, 0.0015);
   tag.add(ink);
@@ -956,15 +1069,26 @@ function createMug(hitMat) {
   teaTag.userData.pivot = teaPivot;
   body.add(teaTag);
 
-  const hit = createHitProxy(new THREE.CylinderGeometry(0.175, 0.175, 0.34, 12), hitMat);
-  hit.position.y = 0.17;
+  const hit = createHitProxy(new THREE.CylinderGeometry(0.17, 0.17, 0.28, 12), hitMat);
+  hit.position.y = 0.14;
   mug.add(hit);
 
   const steamAnchor = new THREE.Object3D();
-  steamAnchor.position.set(0, 0.205, 0);
-  body.add(steamAnchor);
+  steamAnchor.position.set(0, 0.14, 0);
+  mug.add(steamAnchor);
 
-  return { mug, steamAnchor, coffeeMat, coffeeRipple, teaTag };
+  return {
+    mug,
+    espressoGroup,
+    espressoBody,
+    espressoRipple,
+    teaGroup,
+    teaBody: body,
+    steamAnchor,
+    coffeeMat,
+    coffeeRipple,
+    teaTag,
+  };
 }
 
 /* Orb: faceted core, fresnel glass shell, comet rings, satellites, halos */
@@ -1078,7 +1202,7 @@ export function createGeometricCore(hitMat = new THREE.MeshBasicMaterial({ visib
   const group = new THREE.Group();
   group.position.set(LAYOUT.orb.x, LAYOUT.orb.y, LAYOUT.orb.z);
 
-  const coreGeo = new THREE.IcosahedronGeometry(0.135, 0);
+  const coreGeo = new THREE.IcosahedronGeometry(0.122, 0);
   const coreMat = new THREE.MeshPhongMaterial({
     color: '#146b58',
     emissive: '#5fd2ae',
@@ -1093,14 +1217,14 @@ export function createGeometricCore(hitMat = new THREE.MeshBasicMaterial({ visib
   const edgesMat = new THREE.LineBasicMaterial({
     color: '#b6ffe9',
     transparent: true,
-    opacity: 0.3,
+    opacity: 0.28,
   });
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(coreGeo), edgesMat);
   core.add(edges);
 
   const shellUniforms = {
     uColor: { value: new THREE.Color('#b6ffe9') },
-    uIntensity: { value: 0.5 },
+    uIntensity: { value: 0.45 },
   };
   const shellMat = new THREE.ShaderMaterial({
     uniforms: shellUniforms,
@@ -1110,34 +1234,34 @@ export function createGeometricCore(hitMat = new THREE.MeshBasicMaterial({ visib
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.21, 1), shellMat);
+  const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.188, 1), shellMat);
   group.add(shell);
 
-  const ringPartsA = createCometRing(0.3, 0.012);
+  const ringPartsA = createCometRing(0.255, 0.009);
   const ringA = new THREE.Group();
   ringA.rotation.set(...RING_TILT_A);
   ringA.add(ringPartsA.mesh);
   group.add(ringA);
 
-  const ringPartsB = createCometRing(0.385, 0.0095);
+  const ringPartsB = createCometRing(0.325, 0.0075);
   const ringB = new THREE.Group();
   ringB.rotation.set(...RING_TILT_B);
   ringB.add(ringPartsB.mesh);
   group.add(ringB);
 
-  // Layered halo: a broad, quiet outer bloom and a tighter warm one.
-  const glow = createGlowSprite({ color: '#7cf7d9', size: 1.15, opacity: 0.08 });
+  // Layered halo: compact and refined so it doesn't add dither noise across the desk.
+  const glow = createGlowSprite({ color: '#7cf7d9', size: 0.82, opacity: 0.06 });
   group.add(glow);
-  const glowInner = createGlowSprite({ color: '#7cf7d9', size: 0.38, opacity: 0.16 });
+  const glowInner = createGlowSprite({ color: '#7cf7d9', size: 0.34, opacity: 0.14 });
   group.add(glowInner);
 
   // Three orbiting micro-octahedra, one instanced draw.
   const satelliteMat = new THREE.MeshBasicMaterial({ color: '#c9fff1' });
-  const satellites = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.019, 0), satelliteMat, 3);
+  const satellites = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.016, 0), satelliteMat, 3);
   satellites.frustumCulled = false;
   group.add(satellites);
 
-  const hit = createHitProxy(new THREE.SphereGeometry(0.42, 14, 10), hitMat);
+  const hit = createHitProxy(new THREE.SphereGeometry(0.36, 14, 10), hitMat);
   group.add(hit);
 
   const coreAnchor = new THREE.Object3D();
@@ -1165,15 +1289,14 @@ export function createGeometricCore(hitMat = new THREE.MeshBasicMaterial({ visib
   };
 }
 
-// Satellite glints plus a few dust motes in the screen light: one points draw.
-const MOTE_COUNT = 4;
+// Satellite glints riding the orb rings: one clean points draw (no loose dust speckles).
 function createGlints(pixelRatio) {
-  const count = 3 + MOTE_COUNT;
+  const count = 3;
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(count * 3);
   const alphas = new Float32Array(count);
   const sizes = new Float32Array(count);
-  for (let i = 0; i < count; i += 1) sizes[i] = i < 3 ? 2.4 : 0.9;
+  for (let i = 0; i < count; i += 1) sizes[i] = 2.0;
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('aAlpha', new THREE.BufferAttribute(alphas, 1));
   geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
@@ -1210,6 +1333,7 @@ export function createWorkstationGroup({
     wood: createWoodTexture(),
     radial: createRadialTexture(),
     pages: createPageTexture(),
+    crema: createCremaTexture(),
   };
   const detailMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -1217,7 +1341,7 @@ export function createWorkstationGroup({
   const terminal = createTerminalTexture();
   const deskParts = createDesk(textures);
   const laptopParts = createLaptop(terminal, detailMat, textures);
-  const mugParts = createMug(hitMat);
+  const mugParts = createMug(hitMat, textures);
   const notebookParts = createNotebook({
     textures,
     detailMat,
@@ -1273,7 +1397,7 @@ export function createWorkstationGroup({
         terminal.signature = false;
       }
       terminal.shellActive = true;
-      if (terminal.inputBuffer.length < 24) {
+      if (terminal.inputBuffer.length < 34) {
         terminal.inputBuffer += ch;
       }
       terminal.dirty = true;
@@ -1324,7 +1448,13 @@ export function createWorkstationGroup({
     keySpecs: laptopParts.keySpecs,
     coffeeMat: mugParts.coffeeMat,
     coffeeRipple: mugParts.coffeeRipple,
+    espressoGroup: mugParts.espressoGroup,
+    espressoBody: mugParts.espressoBody,
+    espressoRipple: mugParts.espressoRipple,
+    teaGroup: mugParts.teaGroup,
+    teaBody: mugParts.teaBody,
     teaTag: mugParts.teaTag,
+    cupEspresso: 1,
     interact,
     screenAnchor: laptopParts.screenAnchor,
     screenMat: laptopParts.screenMat,
@@ -1355,6 +1485,7 @@ export function createWorkstationGroup({
       teaTagAngle: 0,
       teaTagVel: 0,
       hoverOrb: 0,
+      hoverLaptop: 0,
       keyPulseStep: -1,
     },
     pixelRatio,
@@ -1366,18 +1497,11 @@ export function createWorkstationGroup({
 // Satellites ride the ring paths, not loose curves, so the particles and their
 // paths move as one system.
 const RING_SATELLITES = [
-  { ring: 'a', radius: 0.3, offset: 0 },
-  { ring: 'b', radius: 0.385, offset: 1.15 },
-  { ring: 'a', radius: 0.3, offset: Math.PI * 1.06 },
+  { ring: 'a', radius: 0.255, offset: 0 },
+  { ring: 'b', radius: 0.325, offset: 1.15 },
+  { ring: 'a', radius: 0.255, offset: Math.PI * 1.06 },
 ];
 const _sat = new THREE.Vector3();
-
-const MOTE_SEEDS = [
-  [-0.62, 0.34, 0.34, 0.3],
-  [-0.18, 0.52, 0.22, 1.9],
-  [-0.4, 0.66, 0.46, 3.4],
-  [0.05, 0.3, 0.4, 4.8],
-];
 
 export function updateWorkstation(
   workstation,
@@ -1420,33 +1544,66 @@ export function updateWorkstation(
   group.rotation.z = Math.sin(elapsed * 0.5) * 0.0085 - px * 0.016;
   group.rotation.x = Math.cos(elapsed * 0.42) * 0.006 + py * 0.012;
 
-  // The mug changes with the hour: coffee in the morning and at midday,
-  // rooibos from dusk on. It blends with the sky instead of snapping.
+  // Morning/day uses the porcelain espresso cup on its saucer; evening/night
+  // switches to the tall ceramic rooibos tea mug on its coaster.
   const tea = rooibosMix(atm ? atm.t : 0.5);
-  workstation.coffeeMat.color.lerpColors(COFFEE_LIQUID, ROOIBOS_LIQUID, tea);
-  workstation.coffeeMat.specular.lerpColors(COFFEE_SPECULAR, ROOIBOS_SPECULAR, tea);
+  workstation.cupEspresso = 1 - tea;
 
-  // Concentric liquid ripple when the mug is tapped.
-  const ripple = workstation.coffeeRipple;
-  if (ripple) {
-    if (anim.mugRecoil > 0.02) {
-      const p = 1 - anim.mugRecoil;
-      ripple.visible = true;
-      ripple.scale.setScalar(0.5 + p * 2.2);
-      ripple.material.opacity = (1 - p) * 0.42;
-      ripple.material.color.lerpColors(COFFEE_SPECULAR, ROOIBOS_SPECULAR, tea);
-    } else {
-      ripple.visible = false;
+  const espressoScale = 1 - smoothUnit((tea - 0.36) / 0.14);
+  const teaScale = smoothUnit((tea - 0.5) / 0.14);
+  const tapBounce = Math.sin(anim.mugRecoil * Math.PI) * 0.008;
+
+  if (workstation.espressoGroup) {
+    workstation.espressoGroup.visible = espressoScale > 0.01;
+    if (workstation.espressoGroup.visible) {
+      workstation.espressoGroup.scale.setScalar(Math.max(0.01, espressoScale));
+      workstation.espressoBody.position.y = 0.01 + tapBounce;
+    }
+  }
+  if (workstation.teaGroup) {
+    workstation.teaGroup.visible = teaScale > 0.01;
+    if (workstation.teaGroup.visible) {
+      workstation.teaGroup.scale.setScalar(Math.max(0.01, teaScale));
+      workstation.teaBody.position.y = 0.009 + tapBounce;
     }
   }
 
-  // The bag only exists while the tea does: it rises into place as the rooibos
-  // arrives and sinks away again when the mug goes back to coffee.
-  const tagFade = Math.min(1, Math.max(0, (tea - 0.35) / 0.5));
-  workstation.teaTag.visible = tagFade > 0.01;
+  // Keep steam origin aligned to whichever vessel rim is currently on the desk.
+  const espressoSteamY = TOP + 0.136;
+  const teaSteamY = TOP + 0.214;
+  workstation.localPoints.steam.y = THREE.MathUtils.lerp(espressoSteamY, teaSteamY, tea);
+
+  // Concentric liquid ripple on whichever cup is active when tapped.
+  const ripple = workstation.coffeeRipple;
+  const espRipple = workstation.espressoRipple;
+  if (anim.mugRecoil > 0.02) {
+    const p = 1 - anim.mugRecoil;
+    if (espRipple && workstation.espressoGroup?.visible) {
+      espRipple.visible = true;
+      espRipple.scale.setScalar(0.5 + p * 2.0);
+      espRipple.material.opacity = (1 - p) * 0.46;
+    } else if (espRipple) {
+      espRipple.visible = false;
+    }
+    if (ripple && workstation.teaGroup?.visible) {
+      ripple.visible = true;
+      ripple.scale.setScalar(0.5 + p * 2.2);
+      ripple.material.opacity = (1 - p) * 0.42;
+      ripple.material.color.copy(ROOIBOS_SPECULAR);
+    } else if (ripple) {
+      ripple.visible = false;
+    }
+  } else {
+    if (ripple) ripple.visible = false;
+    if (espRipple) espRipple.visible = false;
+  }
+
+  // The tea bag tag fades in once the rooibos mug has settled on the desk.
+  const tagFade = smoothUnit((tea - 0.56) / 0.24);
+  workstation.teaTag.visible = tagFade > 0.01 && Boolean(workstation.teaGroup?.visible);
   if (workstation.teaTag.visible) {
-    workstation.teaTag.position.y = (1 - tagFade) * -0.05;
-    workstation.teaTag.rotation.z = (1 - tagFade) * 0.4;
+    workstation.teaTag.position.y = (1 - tagFade) * -0.04;
+    workstation.teaTag.rotation.z = (1 - tagFade) * 0.35;
     const tagMats = workstation.teaTag.userData.materials;
     for (let i = 0; i < tagMats.length; i += 1) tagMats[i].opacity = tagFade;
 
@@ -1482,6 +1639,9 @@ export function updateWorkstation(
   const hoverOrbK = dt > 0 ? 1 - Math.exp(-7 * dt) : 1;
   anim.hoverOrb += (hoverOrbTarget - anim.hoverOrb) * hoverOrbK;
 
+  const hoverLaptopTarget = interact?.hoverPart === 'laptop' ? 1 : 0;
+  anim.hoverLaptop += (hoverLaptopTarget - anim.hoverLaptop) * hoverOrbK;
+
   anim.ringAngleA += dt * (0.48 + night * 0.34) * ringBoost;
   anim.ringAngleB += dt * (0.38 + night * 0.28) * ringBoost;
   // The ring planes themselves revolve around the orb.
@@ -1491,6 +1651,7 @@ export function updateWorkstation(
 
   // Update the flippable multi-page notebook and pen.
   if (workstation.notebookApi) {
+    workstation.notebookApi.setCoverHover(interact?.hoverPart === 'notebook');
     workstation.notebookApi.update(
       elapsed,
       dt,
@@ -1570,17 +1731,6 @@ export function updateWorkstation(
   }
   core.satellites.instanceMatrix.needsUpdate = true;
 
-  // Dust motes drifting through the screen light, only really visible after dark.
-  const lx = workstation.screenMesh.position.x;
-  const lz = workstation.screenMesh.position.z;
-  for (let m = 0; m < MOTE_COUNT; m += 1) {
-    const [ox, oy, oz, ph] = MOTE_SEEDS[m];
-    const k = (3 + m) * 3;
-    gp[k] = lx + ox + Math.sin(elapsed * 0.23 + ph) * 0.12;
-    gp[k + 1] = oy + Math.sin(elapsed * 0.17 + ph * 1.3) * 0.08;
-    gp[k + 2] = lz + oz + Math.cos(elapsed * 0.19 + ph) * 0.1;
-    glints.alphas[3 + m] = night * (0.18 + 0.16 * Math.sin(elapsed * 0.9 + ph));
-  }
   glints.geometry.attributes.position.needsUpdate = true;
   glints.geometry.attributes.aAlpha.needsUpdate = true;
   glints.material.uniforms.uColor.value.copy(atm.coreTint);
@@ -1611,20 +1761,20 @@ export function updateWorkstation(
   ub.uTrail.value = 4.4 - boost * 3.1;
 
   core.glow.material.color.copy(atm.coreTint);
-  core.glow.material.opacity = (0.02 + night * 0.1 + pulseLift * 0.08) * (0.88 + breath * 0.12);
-  core.glow.scale.setScalar(0.95 + night * 0.3 + breath * 0.05 + pulseLift * 0.16);
+  core.glow.material.opacity = (0.015 + night * 0.075 + pulseLift * 0.065) * (0.88 + breath * 0.12);
+  core.glow.scale.setScalar(0.75 + night * 0.22 + breath * 0.04 + pulseLift * 0.12);
   core.glowInner.material.color.copy(atm.coreColor).lerp(atm.coreTint, 0.5);
-  core.glowInner.material.opacity = (0.05 + night * 0.2 + pulseLift * 0.14) * (0.9 + breath * 0.1);
-  core.glowInner.scale.setScalar(0.5 + breath * 0.04 + pulseLift * 0.1);
+  core.glowInner.material.opacity = (0.04 + night * 0.16 + pulseLift * 0.12) * (0.9 + breath * 0.1);
+  core.glowInner.scale.setScalar(0.42 + breath * 0.03 + pulseLift * 0.08);
 
-  // Screen illuminates the desk as daylight drops, pulsing briefly on toggle.
+  // Screen illuminates the desk as daylight drops, pulsing briefly on toggle or hover.
   const flash = Math.sin(anim.signatureFlash * Math.PI);
-  const screenScalar = 1.08 + night * 0.45 + flash * 0.15;
+  const screenScalar = 1.08 + night * 0.45 + flash * 0.15 + anim.hoverLaptop * 0.08;
   screenMat.color.setRGB(screenScalar, screenScalar, screenScalar);
-  glowMat.color.copy(atm.screenTint).multiplyScalar(0.5 + night * 2.4 + flash * 1.4);
+  glowMat.color.copy(atm.screenTint).multiplyScalar(0.5 + night * 2.4 + flash * 1.4 + anim.hoverLaptop * 0.8);
 
   workstation.screenGlow.material.color.copy(atm.screenTint);
-  workstation.screenGlow.material.opacity = 0.02 + night * 0.16 + flash * 0.08;
+  workstation.screenGlow.material.opacity = 0.015 + night * 0.13 + flash * 0.07 + anim.hoverLaptop * 0.04;
 
   // Light pools on the wood: cool-ish screen spill, warm breathing orb pool.
   spill.setColorAt(0, _color.copy(atm.screenTint).multiplyScalar(0.03 + night * 0.26 + flash * 0.08));

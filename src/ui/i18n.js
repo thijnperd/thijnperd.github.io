@@ -1,5 +1,6 @@
 import { TRANSLATIONS } from './translations.js';
 import { track } from '../analytics.js';
+import { navigateWithDither } from './pageTransition.js';
 
 export const SUPPORTED_LANGS = ['en', 'nl', 'de'];
 const STORAGE_KEY = 'thijnperd-lang';
@@ -139,8 +140,16 @@ export function setLanguage(next, { persist = true } = {}) {
   }
 }
 
+export function syncLanguageFromDocument() {
+  currentLang = readInitialLanguage();
+  applyTranslations();
+  return currentLang;
+}
+
 export function initI18n() {
-  if (initialized) return currentLang;
+  if (initialized) {
+    return syncLanguageFromDocument();
+  }
   initialized = true;
   i18nAbort = new AbortController();
   const { signal } = i18nAbort;
@@ -163,7 +172,9 @@ export function initI18n() {
     if (!alternate) return;
     try {
       const target = new URL(alternate.href, window.location.href);
-      if (target.pathname !== window.location.pathname) window.location.assign(target.href);
+      if (target.pathname !== window.location.pathname) {
+        navigateWithDither(target.href, { originX: event.clientX, originY: event.clientY });
+      }
     } catch {
       /* leave the in-place translation in charge */
     }
@@ -175,10 +186,17 @@ export function initI18n() {
     if (synced && synced !== currentLang) setLanguage(synced, { persist: false });
   }, { signal });
 
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    const restored = readInitialLanguage();
+    if (restored && restored !== currentLang) setLanguage(restored, { persist: false });
+  }, { signal });
+
+  window.addEventListener('pagehide', (event) => {
+    if (event.persisted) return;
     i18nAbort?.abort();
     initialized = false;
-  }, { signal, once: true });
+  }, { signal });
 
   return currentLang;
 }

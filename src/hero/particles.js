@@ -60,19 +60,19 @@ function createPointSystem(count, color, opacity, pixelRatio) {
   return { points, geometry, material, positions, alphas, sizes, count };
 }
 
-export function createPromptParticles({ start, end, count = 52, pixelRatio = 1 }) {
-  const system = createPointSystem(count, new THREE.Color('#9ff0d6'), 0.7, pixelRatio);
+export function createPromptParticles({ start, end, count = 18, pixelRatio = 1 }) {
+  const system = createPointSystem(count, new THREE.Color('#9ff0d6'), 0.55, pixelRatio);
   const seeds = [];
 
   for (let i = 0; i < count; i += 1) {
     seeds.push({
-      u: Math.random(),
+      u: i / count + Math.random() * (0.4 / count),
       offset: Math.random(),
-      speed: 0.075 + Math.random() * 0.11,
-      lift: 0.3 + Math.random() * 0.5,
-      sway: 0.12 + Math.random() * 0.22,
+      speed: 0.065 + Math.random() * 0.08,
+      lift: 0.22 + Math.random() * 0.34,
+      sway: 0.06 + Math.random() * 0.12,
       phase: Math.random() * Math.PI * 2,
-      size: 0.7 + Math.random() * 1.0,
+      size: 0.55 + Math.random() * 0.65,
     });
     system.sizes[i] = seeds[i].size;
   }
@@ -119,8 +119,8 @@ export function createPromptParticles({ start, end, count = 52, pixelRatio = 1 }
     system.geometry.attributes.position.needsUpdate = true;
     system.geometry.attributes.aAlpha.needsUpdate = true;
 
-    system.material.uniforms.uColor.value.copy(atm.coreTint).multiplyScalar(0.6 + atm.night * 0.8);
-    system.material.uniforms.uOpacity.value = (0.2 + atm.night * 0.54) * (1 + boost * 0.35);
+    system.material.uniforms.uColor.value.copy(atm.coreTint).multiplyScalar(0.55 + atm.night * 0.75);
+    system.material.uniforms.uOpacity.value = (0.14 + atm.night * 0.42) * (1 + boost * 0.3);
   }
 
   function setPixelRatio(ratio) {
@@ -229,15 +229,15 @@ const STEAM_FRAGMENT = /* glsl */ `
 // Steam does not leave a cup from one spot: it lifts off the whole surface. Every
 // puff gets its own point on the mouth and picks a new one each time it is reborn,
 // so the plume is several columns that drift together instead of a single jet.
-const MOUTH_RADIUS = 0.058;
+const MOUTH_RADIUS = 0.052;
 function mouthPoint() {
   const angle = Math.random() * Math.PI * 2;
   const radius = Math.sqrt(Math.random()) * MOUTH_RADIUS;
   return { ox: Math.cos(angle) * radius, oz: Math.sin(angle) * radius };
 }
 
-export function createSteamParticles({ origin, count = 120 }) {
-  const total = Math.max(60, Math.min(240, Math.round(count)));
+export function createSteamParticles({ origin, count = 110 }) {
+  const total = Math.max(50, Math.min(180, Math.round(count)));
   // A third of the pool is the dense haze that keeps the mouth of the cup
   // continuous; the rest are the loose wisps that stray off the ribbon.
   const coreCount = Math.round(total * 0.3);
@@ -323,20 +323,21 @@ export function createSteamParticles({ origin, count = 120 }) {
   let gust = 0;
   const tint = new THREE.Color();
 
-  function update(elapsed, atm, deltaTime = 0) {
+  function update(elapsed, atm, deltaTime = 0, { mouthScale = 1 } = {}) {
     const dt = Math.min(Math.max(deltaTime, 0), 0.05);
     gust = Math.max(0, gust - dt * 0.55);
 
     const level = (intensity - 1) / 1.6; // 0 … 1 over the three clicks
     const g = gust * gust;
-    const height = 0.86 + level * 0.34 + g * 0.14;
-    const width = 1 + level * 0.42 + g * 0.4;
+    const scale = 0.76 + 0.24 * THREE.MathUtils.clamp(mouthScale, 0.5, 1.2);
+    const height = (0.62 + level * 0.26 + g * 0.12) * scale;
+    const width = (0.84 + level * 0.34 + g * 0.34) * scale;
     const speedScale = 1 + level * 0.16 + g * 0.3;
     // Density: more of the pool is alive with each click.
-    const alive = total * (0.78 + 0.22 * level);
+    const alive = total * (0.74 + 0.26 * level);
     // The air in the room: one slow lean the whole plume shares, so the ribbon
     // sways even at the height where the individual puffs are spent.
-    const lean = Math.sin(elapsed * 0.23) * 0.06 + Math.sin(elapsed * 0.11 + 1.7) * 0.04;
+    const lean = Math.sin(elapsed * 0.23) * 0.05 + Math.sin(elapsed * 0.11 + 1.7) * 0.032;
 
     for (let i = 0; i < total; i += 1) {
       const seed = seeds[i];
@@ -354,19 +355,19 @@ export function createSteamParticles({ origin, count = 120 }) {
       // One shared, slowly travelling S-curve carries every puff, so the plume
       // bends as a single ribbon of air instead of boiling in place like a jet.
       const ribbonX =
-        Math.sin(lift * 3.8 - elapsed * 0.62) * 0.105 +
-        Math.sin(lift * 1.5 - elapsed * 0.3 + 1.3) * 0.06;
-      const ribbonZ = Math.cos(lift * 2.6 - elapsed * 0.44) * 0.065;
+        Math.sin(lift * 3.8 - elapsed * 0.62) * 0.085 +
+        Math.sin(lift * 1.5 - elapsed * 0.3 + 1.3) * 0.05;
+      const ribbonZ = Math.cos(lift * 2.6 - elapsed * 0.44) * 0.052;
       const anchor = lift * lift * 0.5 + lift * 0.55;
 
       // Individual straying: a whisper at the rim, loose haze higher up.
-      const spread = (0.012 + lift * 0.03 * seed.drift + lift * lift * 0.1 * seed.drift) * width;
+      const spread = (0.01 + lift * 0.025 * seed.drift + lift * lift * 0.082 * seed.drift) * width;
       const wobbleX = Math.sin(elapsed * 0.45 + seed.phase) * spread * 0.55 + seed.side * spread * 0.6;
       const wobbleZ = Math.cos(elapsed * 0.37 + seed.phase * 1.4) * spread * 0.5;
 
-      const cx = origin.x + seed.ox + (ribbonX + lean) * anchor * width + wobbleX;
+      const cx = origin.x + seed.ox * mouthScale + (ribbonX + lean) * anchor * width + wobbleX;
       const cy = origin.y + height * lift;
-      const cz = origin.z + seed.oz + ribbonZ * anchor - 0.015 * lift + wobbleZ;
+      const cz = origin.z + seed.oz * mouthScale + ribbonZ * anchor - 0.012 * lift + wobbleZ;
 
       // It spreads and softens on the way up, then simply dissolves: no puff
       // holds its shape long enough to look blown out of a boiler.

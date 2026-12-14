@@ -1,0 +1,83 @@
+import { initSite } from './ui/site.js';
+import { initAnalytics, track } from './analytics.js';
+import {
+  createAdaptiveUI,
+  getStoredTimeOfDay,
+  getTimeOfDayFromClock,
+  storeTimeOfDay,
+} from './ui/adaptiveUI.js';
+
+const PHASE_PRESETS = { dawn: 0.275, day: 0.5, dusk: 0.76, night: 0.96 };
+
+let activeCleanup = null;
+
+export function registerPageCleanup(fn) {
+  activeCleanup = typeof fn === 'function' ? fn : null;
+}
+
+export function teardownCurrentPage() {
+  if (!activeCleanup) return;
+  const fn = activeCleanup;
+  activeCleanup = null;
+  try {
+    fn();
+  } catch {
+    /* best effort teardown */
+  }
+}
+
+export function mountSubPage() {
+  teardownCurrentPage();
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  const destroySite = initSite();
+  initAnalytics();
+
+  const adaptiveUI = createAdaptiveUI(getStoredTimeOfDay() ?? getTimeOfDayFromClock());
+  const phaseCycleBtn = document.querySelector('[data-phase-cycle]');
+
+  if (phaseCycleBtn) {
+    phaseCycleBtn.addEventListener('click', () => {
+      const phase = document.documentElement.dataset.phase || 'day';
+      const order = { dawn: 'day', day: 'dusk', dusk: 'night', night: 'dawn' };
+      const nextPhase = order[phase] || 'day';
+      const nextTime = PHASE_PRESETS[nextPhase];
+      track(`phase-${nextPhase}`);
+      storeTimeOfDay(nextTime);
+      adaptiveUI.update(nextTime);
+    }, { signal });
+  }
+
+  let destroyed = false;
+  const destroy = () => {
+    if (destroyed) return;
+    destroyed = true;
+    controller.abort();
+    destroySite();
+    adaptiveUI.destroy();
+  };
+
+  window.addEventListener('pagehide', (event) => {
+    if (event.persisted) return;
+    destroy();
+  }, { signal });
+
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || destroyed) return;
+    adaptiveUI.update(getStoredTimeOfDay() ?? getTimeOfDayFromClock());
+  }, { signal });
+
+  registerPageCleanup(destroy);
+}
+
+export async function mountHomePage({ isSwap = false } = {}) {
+  teardownCurrentPage();
+  const { initHomeRuntime } = await import('./homeRuntime.js');
+  const runtime = initHomeRuntime({ isSwap });
+  registerPageCleanup(runtime.destroy);
+  await Promise.race([
+    runtime.ready,
+    new Promise((resolve) => window.setTimeout(resolve, 1400)),
+  ]);
+}

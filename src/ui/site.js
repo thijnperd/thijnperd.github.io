@@ -1,6 +1,7 @@
 import { initI18n } from './i18n.js';
 import { initLocalizedLinks } from './localizedLinks.js';
 import { initTabBar } from './tabBar.js';
+import { initPageTransition } from './pageTransition.js';
 
 export function initSite() {
   initI18n();
@@ -9,10 +10,17 @@ export function initSite() {
   const year = document.querySelector('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
 
+  const controller = new AbortController();
   const printButton = document.querySelector('[data-print]');
   if (printButton) {
-    printButton.addEventListener('click', () => window.print());
+    printButton.addEventListener('click', () => window.print(), { signal: controller.signal });
   }
 
-  initTabBar();
+  const destroyTabBar = initTabBar();
+  initPageTransition();
+
+  return () => {
+    controller.abort();
+    destroyTabBar();
+  };
 }

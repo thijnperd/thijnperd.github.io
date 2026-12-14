@@ -2,9 +2,11 @@
 const GOATCOUNTER_ENDPOINT = import.meta.env.VITE_GOATCOUNTER_ENDPOINT ?? "";
 
 let ready = false;
+let initialized = false;
 
 export function initAnalytics() {
-  if (!GOATCOUNTER_ENDPOINT) return;
+  if (initialized || !GOATCOUNTER_ENDPOINT) return;
+  initialized = true;
 
   window.goatcounter = window.goatcounter || {};
 

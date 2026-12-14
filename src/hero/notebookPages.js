@@ -18,19 +18,19 @@ const PAGE_MODULES = import.meta.glob('./notebook-pages/*.{png,webp,jpg,jpeg,avi
 });
 
 const PAGE_OVERRIDES = {
-  '01-green-mark': {
+  '01-antigravity': {
     scale: 1.0,
-    doodleDensity: 1.08,
-    caption: 'study 01 · green mark',
-    note: 'felt-tip on cotton paper',
-    href: '#work',
-  },
-  '02-antigravity': {
-    scale: 1.0,
-    doodleDensity: 1.08,
-    caption: 'study 02 · antigravity',
+    doodleDensity: 0.96,
+    caption: 'study 01 · antigravity',
     note: 'prism scribble · hand-drawn',
     href: '/writing/dithering-the-hero/',
+  },
+  '02-green-mark': {
+    scale: 1.0,
+    doodleDensity: 0.96,
+    caption: 'study 02 · freebuff',
+    note: 'felt-tip on cotton paper',
+    href: '#work',
   },
 };
 
@@ -660,8 +660,35 @@ export function createNotebookPageStore({ maxAnisotropy = 4 } = {}) {
     if (Math.hypot((cu - prev[0]) * PAGE_WIDTH, (cv - prev[1]) * PAGE_HEIGHT) < 2.2) return;
     activeStroke.push([cu, cv]);
 
-    // Incremental segment draw keeps pointermove 60fps smooth.
-    drawStrokePolyline(sketchEntry.rectoCtx, activeStroke.slice(-3));
+    // Incremental single-segment draw keeps pointermove 60fps without overdraw darkening.
+    const ctx = sketchEntry.rectoCtx;
+    const n = activeStroke.length;
+    ctx.save();
+    ctx.strokeStyle = '#1d1b18';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4.6;
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    if (n === 2) {
+      const p0 = activeStroke[0];
+      const p1 = activeStroke[1];
+      ctx.moveTo(p0[0] * PAGE_WIDTH, (1 - p0[1]) * PAGE_HEIGHT);
+      ctx.lineTo(((p0[0] + p1[0]) * 0.5) * PAGE_WIDTH, (1 - (p0[1] + p1[1]) * 0.5) * PAGE_HEIGHT);
+    } else {
+      const p0 = activeStroke[n - 3];
+      const p1 = activeStroke[n - 2];
+      const p2 = activeStroke[n - 1];
+      ctx.moveTo(((p0[0] + p1[0]) * 0.5) * PAGE_WIDTH, (1 - (p0[1] + p1[1]) * 0.5) * PAGE_HEIGHT);
+      ctx.quadraticCurveTo(
+        p1[0] * PAGE_WIDTH,
+        (1 - p1[1]) * PAGE_HEIGHT,
+        ((p1[0] + p2[0]) * 0.5) * PAGE_WIDTH,
+        (1 - (p1[1] + p2[1]) * 0.5) * PAGE_HEIGHT,
+      );
+    }
+    ctx.stroke();
+    ctx.restore();
     sketchEntry.recto.needsUpdate = true;
   }
 

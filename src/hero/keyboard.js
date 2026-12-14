@@ -131,7 +131,7 @@ export function createKeyboardController({ onChar, onBackspace, onEnter, onKeyCl
     return true;
   }
 
-  function handleKeyDown(event, { captureSpace = false } = {}) {
+  function handleKeyDown(event, { captureSpace = false, captureControlKeys = true, preventPrintable = false } = {}) {
     if (event.ctrlKey || event.metaKey || event.altKey) return false;
 
     shiftHeld = event.shiftKey;
@@ -145,20 +145,19 @@ export function createKeyboardController({ onChar, onBackspace, onEnter, onKeyCl
     }
 
     const idx = resolveIndex(event.code);
-    if (idx >= 0) {
-      held.add(idx);
-      lastManualTime = performance.now() / 1000;
-    }
-
     let handled = false;
     if (event.key === 'Backspace') {
-      event.preventDefault();
-      if (onBackspace) onBackspace();
-      handled = true;
+      if (captureControlKeys) {
+        event.preventDefault();
+        if (onBackspace) onBackspace();
+        handled = true;
+      }
     } else if (event.key === 'Enter') {
-      event.preventDefault();
-      if (onEnter) onEnter();
-      handled = true;
+      if (captureControlKeys) {
+        event.preventDefault();
+        if (onEnter) onEnter();
+        handled = true;
+      }
     } else if (event.key === ' ') {
       if (captureSpace) {
         event.preventDefault();
@@ -166,11 +165,19 @@ export function createKeyboardController({ onChar, onBackspace, onEnter, onKeyCl
         handled = true;
       }
     } else if (event.key && event.key.length === 1) {
+      if (preventPrintable || event.key === '/' || event.key === "'") {
+        event.preventDefault();
+      }
       if (onChar) onChar(event.key);
       handled = true;
     }
 
-    if ((handled || idx >= 0) && !event.repeat && onKeyClick) {
+    if (handled && idx >= 0) {
+      held.add(idx);
+      lastManualTime = performance.now() / 1000;
+    }
+
+    if (handled && !event.repeat && onKeyClick) {
       const row = idx >= 0 ? rowForIndex(idx) : 2;
       onKeyClick(row, event.code === 'Space');
     }

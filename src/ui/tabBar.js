@@ -1,4 +1,5 @@
 import { track } from '../analytics.js';
+import { navigateWithDither } from './pageTransition.js';
 
 const SPRING_K = 620;
 const SPRING_ZETA = 0.85;
@@ -289,7 +290,11 @@ export function initTabBar() {
         /* ignore restricted history */
       }
     } else if (link.href) {
-      window.location.assign(link.href);
+      const rect = link.getBoundingClientRect();
+      navigateWithDither(link.href, {
+        originX: rect.left + rect.width * 0.5,
+        originY: rect.top + rect.height * 0.5,
+      });
     }
   }
 
@@ -555,11 +560,22 @@ export function initTabBar() {
     setActiveIndex(activeIndex, { immediate: true });
   });
 
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    requestAnimationFrame(() => {
+      if (mobileQuery.matches && measure()) {
+        setActiveIndex(activeIndex, { immediate: true, updateAria: false });
+      }
+    });
+  }, { signal });
+
+  window.addEventListener('pagehide', (event) => {
     clearTimeout(holdTimer);
     if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    if (event.persisted) return;
     controller.abort();
-  }, { signal, once: true });
+  }, { signal });
 
   return () => {
     clearTimeout(holdTimer);

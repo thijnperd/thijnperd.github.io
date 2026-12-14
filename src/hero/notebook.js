@@ -406,25 +406,26 @@ export function createNotebook({
     sheetPivot.add(s.group);
   }
 
-  // Pen lying parallel to the notebook's right edge with clean clearance from the laptop.
-  const penBaseX = 0.285;
-  const penBaseZ = 0.12;
-  const penBaseRy = Math.PI / 2 - 0.08;
+  // Pen lying neatly parallel to the notebook's right edge with generous clearance from the laptop.
+  const penBaseX = 0.258;
+  const penBaseZ = 0.07;
+  const penBaseRy = Math.PI / 2 - 0.04;
 
   const penShadowMat = new THREE.MeshBasicMaterial({
     color: '#000000',
     map: textures.radial,
     transparent: true,
-    opacity: 0.3,
+    opacity: 0.28,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
-  const penShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), penShadowMat);
+  const penShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.09), penShadowMat);
   penShadow.rotation.order = 'YXZ';
   penShadow.rotation.set(-Math.PI / 2, penBaseRy, 0);
   penShadow.position.set(penBaseX, 0.0018, penBaseZ);
+  penShadow.raycast = () => {};
   group.add(penShadow);
 
   const pen = new THREE.Group();
@@ -474,6 +475,8 @@ export function createNotebook({
   let leftRestingPage = -1;
   let rightRestingPage = 0;
   let hoverSide = null;
+  let coverHover = false;
+  let coverHoverAmt = 0;
   let hoverRightLift = 0;
   let hoverLeftLift = 0;
   let rightSettle = 0;
@@ -533,6 +536,17 @@ export function createNotebook({
   }
 
   function startFlip(sheetPageIndex, fromP, toP, { initialVelocity = 0, delay = 0 } = {}) {
+    // Reuse an in-flight flip of the same page if the user reversed direction mid-turn.
+    const existing = activeFlips.find((f) => f.pageIndex === sheetPageIndex && !f.dragging);
+    if (existing) {
+      existing.target = toP;
+      existing.direction = toP > existing.progress ? 1 : -1;
+      existing.velocity = initialVelocity;
+      existing.delay = 0;
+      if (onFlipSound) onFlipSound(Math.abs(initialVelocity) || 1);
+      return true;
+    }
+
     const sheet = acquireFlipSheet();
     if (!sheet) return false;
     const data = pageStore.getPage(sheetPageIndex);
@@ -558,15 +572,21 @@ export function createNotebook({
 
   function completeFlip(flip) {
     flip.sheet.group.visible = false;
-    if (flip.target >= 0.5) {
-      // Settled onto the left stack.
-      leftRestingPage = Math.max(leftRestingPage, flip.pageIndex);
-      const leftData = pageStore.getPage(leftRestingPage);
-      if (leftData) setSheetTextures(leftBase, leftData.verso, leftData.verso);
+    if (activeFlips.length === 0) {
+      syncRestingSheets();
+      if (flip.target >= 0.5) leftSettle = 0.22;
+      else rightSettle = 0.22;
+    } else if (flip.target >= 0.5) {
+      // Settled onto the left stack while another flip is still in flight.
+      leftRestingPage = Math.min(currentPage - 1, Math.max(leftRestingPage, flip.pageIndex));
+      if (leftRestingPage >= 0) {
+        const leftData = pageStore.getPage(leftRestingPage);
+        if (leftData) setSheetTextures(leftBase, leftData.verso, leftData.verso);
+      }
       leftSettle = 0.22;
     } else {
-      // Settled onto the right stack.
-      rightRestingPage = Math.min(rightRestingPage, flip.pageIndex);
+      // Settled onto the right stack while another flip is still in flight.
+      rightRestingPage = Math.max(currentPage, Math.min(rightRestingPage, flip.pageIndex));
       const rightData = pageStore.getPage(rightRestingPage);
       if (rightData) setSheetTextures(rightBase, rightData.recto, rightData.recto);
       rightSettle = 0.22;
@@ -768,11 +788,17 @@ export function createNotebook({
     const clampedOpen = THREE.MathUtils.clamp(openPos, 0, 1.04);
     const openUnit = THREE.MathUtils.clamp(openPos, 0, 1);
 
+    // Subtle cover peek when hovered closed, inviting a click.
+    const coverHoverTarget = !isOpen && coverHover ? 1 : 0;
+    const chK = dt > 0 && !reducedMotion ? 1 - Math.exp(-10 * dt) : 1;
+    coverHoverAmt += (coverHoverTarget - coverHoverAmt) * chK;
+    if (coverHoverAmt < 0.002 && !coverHoverTarget) coverHoverAmt = 0;
+
     // Lower hinge smoothly onto the desk once cover lifts past vertical.
     const flatPhase = THREE.MathUtils.clamp((openUnit - 0.35) / 0.65, 0, 1);
     const drop = flatPhase * flatPhase * (3 - 2 * flatPhase);
     hinge.position.y = 0.042 - drop * 0.032;
-    hinge.rotation.z = clampedOpen * 3.12;
+    hinge.rotation.z = clampedOpen * 3.12 + coverHoverAmt * 0.14 * (1 - openUnit);
 
     // Retract the elastic closure band cleanly beneath the back cover when opening.
     const bandPull = THREE.MathUtils.clamp(openUnit / 0.28, 0, 1);
@@ -968,6 +994,9 @@ export function createNotebook({
       endDrag,
       setHoverSide(side) {
         hoverSide = side;
+      },
+      setCoverHover(active) {
+        coverHover = Boolean(active);
       },
       isOnSketchPage,
       getRightPageMesh: () => rightBase.rectoMesh,
