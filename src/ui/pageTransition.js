@@ -394,6 +394,7 @@ function swapDocumentBody(incomingDoc, targetUrl, pushHistory) {
 async function fetchDocument(urlHref) {
   const response = await fetch(urlHref, {
     credentials: 'same-origin',
+    cache: 'no-cache',
     headers: { Accept: 'text/html' },
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);

@@ -594,12 +594,10 @@ html[data-scheme="night"] .brand-mark__sky {
   opacity: 0.14;
 }
 
-.brand-mark__fg,
 .brand-mark__t {
   fill: var(--ink);
 }
 
-.brand-mark__dot,
 .brand-mark__k {
   fill: var(--accent);
   transition: transform 220ms var(--ease-out);
