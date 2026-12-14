@@ -7,18 +7,18 @@ Language: nl
 **Hilt**
 
 [h1] Hilt
-[lede] Een local-first studiewerkruimte die notities, bronnen, adaptieve FSRS-flashcards en agendaplanning samenbrengt — gebouwd met Yannis Raijmakers op één pure Rust-kern gedeeld door SwiftUI en Dioxus.
+[lede] Ons huidige project, waarmee we actief toewerken naar het MVP (minimum viable product): een local-first studiewerkruimte gebouwd met Yannis Raijmakers die notities, bronnen, adaptieve FSRS-flashcards en agendaplanning samenbrengt — lokaal draaiend op één pure Rust-kern met lokale en cloud-AI plus online synchronisatie met een Google-account.
 [spec · Role] Medebedenker · architectuur, Rust-kern, UI en designsystem met Yannis Raijmakers
 [spec · Stack] Rust, SwiftUI, Dioxus, SQLite, FSRS, MCP
-[spec · Status] In ontwikkeling · v3-ontwerp en native herschrijving
-[outcome] Werkende native builds op macOS, iPadOS/iOS, Windows, Linux en WASM op één pure Rust-engine.
+[spec · Status] Huidig project · in ontwikkeling richting MVP (minimum viable product)
+[outcome] MVP in actieve ontwikkeling — local-first native builds op macOS, iPadOS/iOS, Windows, Linux en WASM op één pure Rust-engine, met zowel lokale als cloud-AI en online synchronisatie via een Google-account.
 [alt] Hilt v3 Today-weergave op macOS met de zijbalk van vier plekken, 14-daagse budgetstrook, dagelijks FSRS-herhaalblok, studietaken en inbox met weekmarge.
 [caption] Het v3 Today-scherm: een Liquid Glass-zijbalk met vier plekken, 14-daagse budgetringen, het dagelijkse FSRS-herhaalblok en studietaken naast een Inbox die de weekmarge vóór bedtijd bijhoudt.
 
 ### Section 1 — "Stoppen met vijf apps aan elkaar plakken"
 [h2] Stoppen met vijf apps aan elkaar plakken
 [p] Goed studeren betekent meestal jongleren met vijf tools die niet met elkaar praten: Notion voor collegenotities, Anki voor flashcards, Google Calendar voor tentamens, een losse Pomodoro-timer en een takenlijst. De wrijving zit in de naden ertussen — notities blijven passief, kaarten lopen uit de pas met aankomende toetsen en elke sessie begint met kiezen wat je als eerste opent.
-[p] Hilt brengt de hele studieloop samen in één local-first werkruimte: bronnen, notities, adaptieve FSRS-flashcards, fouttelemetrie en agendabewuste planning. Elke functie gaat door één filter: wrijving verlagen, zwakke plekken aanpakken of actief terughalen afdwingen — nooit passief organiseren toevoegen.
+[p] Hilt is ons huidige project terwijl we toewerken naar het MVP (minimum viable product). Het brengt de hele studieloop samen in één werkruimte die lokaal op je apparaat draait — bronnen, notities, adaptieve FSRS-flashcards, fouttelemetrie en agendabewuste planning — en ondersteunt tegelijk lokale en cloud-AI naast online synchronisatie met je Google-account, agenda's en gekoppelde apparaten. Elke functie gaat door één filter: wrijving verlagen, zwakke plekken aanpakken of actief terughalen afdwingen — nooit passief organiseren toevoegen.
 
 ### Section 2 — "Eén pure Rust-kern, twee native UI's"
 [h2] Eén pure Rust-kern, twee native UI's
@@ -46,18 +46,24 @@ Language: nl
 [alt] Hilt v3 Today-weergave in donkere modus met dezelfde Liquid Glass-architectuur met twee panelen op donkere kleurtokens.
 [caption] De donkere modus gebruikt dezelfde tweepaneelsarchitectuur en semantische kleurregels voor herhaalsessies later op de avond.
 
-### Section 5 — "AI die voorstelt, nooit overschrijft"
-[h2] AI die voorstelt, nooit overschrijft
-[p] De Rust-binary bevat `hilt mcp`, een stdio MCP-server die alle 17 toolnamen en schema's bevroren houdt op de `~/.hiltapp/data.json`-spiegel, zodat assistenten zoals Claude Desktop of Cursor decks, zwakke plekken en tentamenplanningen kunnen lezen zonder bestaande configuraties te breken.
-[p] Eén vaste regel geldt voor zowel MCP als geplande Pro AI-functies (kaarten voorstellen, handschrift naar LaTeX, brongedragen studiegidsen): AI schrijft nooit stilzwijgend in het werk van een student. Elk voorstel verschijnt cyaangetint met een bronlink die je zelf bewaart of weggooit.
+### Section 5 — "Lokale en cloud-AI die voorstelt, nooit overschrijft"
+[h2] Lokale en cloud-AI die voorstelt, nooit overschrijft
+[p] Hilt draait lokaal op je machine en ondersteunt zowel lokale AI als cloud-AI. Lokale modellen verzorgen lichte, privé-ondersteuning offline zonder studiemateriaal het apparaat te laten verlaten, terwijl cloud-AI-modellen ingezet kunnen worden voor zwaardere taken zoals kaarten voorstellen, handschrift omzetten naar LaTeX en brongedragen studiegidsen.
+[p] De Rust-binary bevat daarnaast `hilt mcp`, een lokale stdio MCP-server die alle 17 toolnamen en schema's bevroren houdt op de `~/.hiltapp/data.json`-spiegel, zodat assistenten zoals Claude Desktop of Cursor decks, zwakke plekken en tentamenplanningen kunnen lezen zonder bestaande configuraties te breken.
+[p] Eén vaste regel geldt voor lokale AI, cloud-AI en MCP: AI schrijft nooit stilzwijgend in het werk van een student. Elk voorstel verschijnt cyaangetint met een bronlink die je zelf bewaart of weggooit.
 
-### Section 6 — "Wat het nog niet kan"
-[h2] Wat het nog niet kan
-[p] Eén engine met twee native UI's voorkomt afwijkende regels, maar verdubbelt het UI-werk: de Rust-kern loopt voor op de native schillen en verschillende schermen, het PencilKit-canvas en het PDF-zijpaneel worden nog naar volledige v3-pariteit gebracht.
-[p] Synchronisatie tussen apparaten via accounts is er nog niet. Werkruimtes blijven lokaal in SQLite en JSON met zip-back-ups inclusief media; end-to-end versleutelde synchronisatie staat pas op de planning na v1-pariteit.
-[p] In de Dioxus-notitie-editor werkt ongedaan maken per notitie (tot 100 samengevoegde snapshots) in plaats van over de hele werkruimte, en native PDF-viewers geven geen doorlopende scrollpositie terug aan Rust, waardoor pagina-ankers pas bij expliciete navigatie bijwerken.
+### Section 6 — "Draait lokaal, synchroniseert online met Google"
+[h2] Draait lokaal, synchroniseert online met Google
+[p] Elke werkruimte draait eerst lokaal — opgeslagen in gebundelde SQLite en JSON met zip-back-ups inclusief media, zodat notities, kaarten en herhalingen direct openen en offline blijven werken.
+[p] Boven op de lokale uitvoering ondersteunt Hilt online synchronisatie via een Google-account, zodat werkruimtes, studievoortgang, planningen en agendagegevens synchroon blijven op macOS, iPadOS/iOS, Windows, Linux en het web — met continuïteit tussen apparaten zonder je studiemateriaal op te sluiten in een afgesloten clouddienst.
 
-### Section 7 — "Volg het project"
+### Section 7 — "Op weg naar het MVP"
+[h2] Op weg naar het MVP
+[p] Hilt is ons huidige actieve project en we richten ons op het neerzetten van het MVP (minimum viable product) in plaats van het te behandelen als een afgeronde release. Eén engine met twee native UI's voorkomt afwijkende regels, maar verdubbelt het UI-werk: de Rust-kern loopt voor op de native schillen en verschillende schermen, het PencilKit-canvas en het PDF-zijpaneel worden nog naar volledige v3-pariteit gebracht.
+[p] Online synchronisatie via een Google-account, hybride lokale-en-cloud-AI-workflows en conflictafhandeling tussen apparaten worden op dit moment aan elkaar gekoppeld en verstevigd voor het MVP, met de lokale SQLite-werkruimte als bron van waarheid.
+[p] Tijdens de MVP-ontwikkeling blijven er nog enkele technische afwegingen: in de Dioxus-notitie-editor werkt ongedaan maken per notitie (tot 100 samengevoegde snapshots) in plaats van over de hele werkruimte, en native PDF-viewers geven geen doorlopende scrollpositie terug aan Rust, waardoor pagina-ankers pas bij expliciete navigatie bijwerken.
+
+### Section 8 — "Volg het project"
 [h2] Volg het project
 [p] Bekijk het overzicht op hilt.today of lees de Rust-kern, ADR's en native clients in de Hiltapp-repository.
 

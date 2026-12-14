@@ -6,7 +6,7 @@
     <title>Hilt — a local-first study workspace on one Rust core · Thijn Köhne</title>
     <meta
       name="description"
-      content="Hilt combines notes, sources, adaptive FSRS flashcards and calendar-aware planning on a single pure Rust core shared across SwiftUI and Dioxus."
+      content="Hilt is our current project working toward its MVP — a study workspace that runs locally with local and cloud AI, online Google account sync, adaptive FSRS flashcards and calendar-aware planning on one pure Rust core."
     />
     <link rel="canonical" href="https://thijnperd.github.io/work/hilt/" />
     <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/work/hilt/" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Hilt — a local-first study workspace on one Rust core" />
     <meta
       property="og:description"
-      content="11 Rust crates, a 97-fixture parity gate and 17 MCP tools powering native SwiftUI and Dioxus clients for calm, FSRS-scheduled studying."
+      content="Current project working toward the MVP: a local-first study workspace running locally with local and cloud AI, online Google account sync, 11 Rust crates and 17 MCP tools."
     />
     <meta property="og:url" content="https://thijnperd.github.io/work/hilt/" />
     <meta property="og:locale" content="en_GB" />
@@ -32,7 +32,7 @@
     <meta name="twitter:title" content="Hilt — a local-first study workspace on one Rust core" />
     <meta
       name="twitter:description"
-      content="11 Rust crates, a 97-fixture parity gate and 17 MCP tools powering native SwiftUI and Dioxus clients for calm, FSRS-scheduled studying."
+      content="Current project working toward the MVP: a local-first study workspace running locally with local and cloud AI, online Google account sync, 11 Rust crates and 17 MCP tools."
     />
     <meta name="twitter:image" content="https://thijnperd.github.io/og/hilt.jpg" />
     <meta name="theme-color" content="#e4e6e1" />
@@ -130,9 +130,11 @@
               <div class="case-hero__intro">
                 <h1 class="case-hero__title">Hilt</h1>
                 <p class="case-hero__lede">
-                  A local-first study workspace that puts notes, sources, adaptive FSRS flashcards
-                  and calendar-aware planning in one place — built with Yannis Raijmakers on one
-                  pure Rust core shared across SwiftUI and Dioxus.
+                  Our current project, actively building toward the MVP (minimum viable product):
+                  a local-first study workspace built with Yannis Raijmakers that puts notes,
+                  sources, adaptive FSRS flashcards and calendar-aware planning in one place —
+                  running locally on one pure Rust core with local and cloud AI plus online
+                  syncing to a Google account.
                 </p>
 
                 <ul class="project__stats case-hero__stats">
@@ -176,14 +178,14 @@
                     </div>
                     <div class="case-spec__row">
                       <dt data-i18n="article.status">Status</dt>
-                      <dd>Active development · v3 design &amp; native rewrite</dd>
+                      <dd>Current project · working on the MVP (minimum viable product)</dd>
                     </div>
                   </dl>
                 </div>
 
                 <p class="article__outcome">
                   <span data-i18n="article.outcome">Outcome</span>
-                  Working native builds on macOS, iPadOS/iOS, Windows, Linux and WASM backed by one pure Rust engine.
+                  MVP in active development — local-first native builds on macOS, iPadOS/iOS, Windows, Linux and WASM backed by one pure Rust engine, combining local and cloud AI with online Google account sync.
                 </p>
               </div>
             </div>
@@ -221,10 +223,13 @@
                   session starts with deciding what to open first.
                 </p>
                 <p>
-                  Hilt puts the full study loop in one local-first workspace: sources, notes,
-                  adaptive FSRS flashcards, mistake telemetry and calendar-aware planning. Every
-                  feature is filtered through one rule: reduce friction, target weak spots or
-                  enforce active recall — never add passive organising.
+                  Hilt is our current project as we work toward the MVP (minimum viable product).
+                  It puts the full study loop in one workspace that runs locally on your device —
+                  sources, notes, adaptive FSRS flashcards, mistake telemetry and calendar-aware
+                  planning — while supporting both local and cloud AI alongside online syncing to
+                  your Google account, calendars and connected devices. Every feature is filtered
+                  through one rule: reduce friction, target weak spots or enforce active recall —
+                  never add passive organising.
                 </p>
               </div>
             </section>
@@ -396,43 +401,72 @@
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">AI that proposes, never overwrites</h2>
+                <h2 class="case-section__title">Local and cloud AI that proposes, never overwrites</h2>
               </div>
               <div class="case-section__content">
                 <p>
-                  The Rust binary ships with <code>hilt mcp</code>, a stdio MCP server that keeps
-                  all 17 tool names and schemas frozen against the <code>~/.hiltapp/data.json</code>
-                  mirror so assistants like Claude Desktop or Cursor can inspect decks, weak spots
-                  and exam schedules without breaking existing setups.
+                  Hilt runs locally on your machine and supports both local AI and cloud AI. Local
+                  models handle lightweight, private assistance offline without sending study
+                  material off the device, while cloud AI models can be used for heavier tasks such
+                  as card drafting, handwriting-to-LaTeX conversion and source-grounded study
+                  guides.
                 </p>
                 <p>
-                  One guardrail applies to both MCP and planned Pro AI features (card drafting,
-                  handwriting-to-LaTeX, source-grounded study guides): AI never writes silently into
-                  a student's work. Every output arrives as a cyan-tinted proposal with a source
-                  link that you keep or discard.
+                  The Rust binary also ships with <code>hilt mcp</code>, a local stdio MCP server
+                  that keeps all 17 tool names and schemas frozen against the
+                  <code>~/.hiltapp/data.json</code> mirror so assistants like Claude Desktop or
+                  Cursor can inspect decks, weak spots and exam schedules without breaking existing
+                  setups.
+                </p>
+                <p>
+                  One guardrail applies across local AI, cloud AI and MCP: AI never writes silently
+                  into a student's work. Every output arrives as a cyan-tinted proposal with a
+                  source link that you keep or discard.
                 </p>
               </div>
             </section>
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">What it cannot do yet</h2>
+                <h2 class="case-section__title">Runs locally, syncs online with Google</h2>
               </div>
               <div class="case-section__content">
                 <p>
-                  One engine with two native UIs removes rule drift, but it doubles UI surface work:
+                  Every workspace runs locally first — stored in bundled SQLite and JSON with
+                  media-inclusive zip backups so notes, cards and reviews open instantly and keep
+                  working offline.
+                </p>
+                <p>
+                  On top of local execution, Hilt supports online syncing through a Google account
+                  so workspaces, review progress, schedules and calendar data stay up to date
+                  across macOS, iPadOS/iOS, Windows, Linux and the web — giving you cross-device
+                  continuity without locking your study data into a cloud-only silo.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">On the way to the MVP</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Hilt is our current active project, and we are focused on reaching the MVP
+                  (minimum viable product) rather than treating it as a finished release. One
+                  engine with two native UIs removes rule drift, but it doubles UI surface work:
                   the Rust core is ahead of the native shells, and several screens, the PencilKit
-                  canvas and the PDF side pane are still being ported to full v3 parity.
+                  canvas and the PDF side pane are still being brought to full v3 parity.
                 </p>
                 <p>
-                  There is no cross-device account sync yet. Workspaces stay local in SQLite and
-                  JSON with media-inclusive zip backups; end-to-end encrypted sync is planned only
-                  after v1 parity lands.
+                  Online Google-account syncing, hybrid local-and-cloud AI workflows and
+                  cross-device conflict handling are being wired up and hardened for the MVP while
+                  keeping the local SQLite workspace as the source of truth.
                 </p>
                 <p>
-                  In the Dioxus note editor, undo is note-local (capped at 100 coalesced snapshots)
-                  rather than workspace-wide, and native PDF viewers cannot report continuous scroll
-                  positions back to Rust, so page anchors update on explicit navigation.
+                  A few technical trade-offs also remain during MVP development: in the Dioxus note
+                  editor, undo is note-local (capped at 100 coalesced snapshots) rather than
+                  workspace-wide, and native PDF viewers cannot report continuous scroll positions
+                  back to Rust, so page anchors update on explicit navigation.
                 </p>
               </div>
             </section>

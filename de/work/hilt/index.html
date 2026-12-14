@@ -6,7 +6,7 @@
     <title>Hilt · Thijn Köhne</title>
     <meta
       name="description"
-      content="Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers…"
+      content="Unser aktuelles Projekt, bei dem wir aktiv auf das MVP (Minimum Viable Product) hinarbeiten: ein lokaler Lern-Workspace, gemeinsam mit Yannis Raijmakers…"
     />
     <link rel="canonical" href="https://thijnperd.github.io/de/work/hilt/" />
     <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/work/hilt/" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Hilt · Thijn Köhne" />
     <meta
       property="og:description"
-      content="Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers…"
+      content="Unser aktuelles Projekt, bei dem wir aktiv auf das MVP (Minimum Viable Product) hinarbeiten: ein lokaler Lern-Workspace, gemeinsam mit Yannis Raijmakers…"
     />
     <meta property="og:url" content="https://thijnperd.github.io/de/work/hilt/" />
     <meta property="og:locale" content="de_DE" />
@@ -32,7 +32,7 @@
     <meta name="twitter:title" content="Hilt · Thijn Köhne" />
     <meta
       name="twitter:description"
-      content="Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers…"
+      content="Unser aktuelles Projekt, bei dem wir aktiv auf das MVP (Minimum Viable Product) hinarbeiten: ein lokaler Lern-Workspace, gemeinsam mit Yannis Raijmakers…"
     />
     <meta name="twitter:image" content="https://thijnperd.github.io/og/hilt.jpg" />
     <meta name="theme-color" content="#e4e6e1" />
@@ -129,7 +129,7 @@
             <div class="case-hero__grid">
               <div class="case-hero__intro">
                 <h1 class="case-hero__title">Hilt</h1>
-                <p class="case-hero__lede">Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.</p>
+                <p class="case-hero__lede">Unser aktuelles Projekt, bei dem wir aktiv auf das MVP (Minimum Viable Product) hinarbeiten: ein lokaler Lern-Workspace, gemeinsam mit Yannis Raijmakers gebaut, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — lokal auf einem reinen Rust-Kern laufend, mit lokaler KI und Cloud-KI sowie Online-Synchronisation über ein Google-Konto.</p>
 
                 <ul class="project__stats case-hero__stats">
                   <li><strong>11</strong><span data-i18n="home.hiltStat0">Rust crates</span></li>
@@ -172,13 +172,13 @@
                     </div>
                     <div class="case-spec__row">
                       <dt data-i18n="article.status">Status</dt>
-                      <dd>Aktive Entwicklung · v3-Design und native Neuentwicklung</dd>
+                      <dd>Aktuelles Projekt · Arbeit am MVP (Minimum Viable Product)</dd>
                     </div>
                   </dl>
                 </div>
 
                 <p class="article__outcome">
-                  <span data-i18n="article.outcome">Outcome</span>Lauffähige native Builds für macOS, iPadOS/iOS, Windows, Linux und WASM auf Basis einer einzigen reinen Rust-Engine.</p>
+                  <span data-i18n="article.outcome">Outcome</span>MVP in aktiver Entwicklung — lokal-first native Builds für macOS, iPadOS/iOS, Windows, Linux und WASM auf Basis einer einzigen reinen Rust-Engine, kombiniert mit lokaler KI, Cloud-KI und Online-Synchronisation über ein Google-Konto.</p>
               </div>
             </div>
 
@@ -202,7 +202,7 @@
               </div>
               <div class="case-section__content">
                 <p>Effektiv zu lernen bedeutet oft, fünf Werkzeuge zu jonglieren, die nicht miteinander sprechen: Notion für Vorlesungsnotizen, Anki für Karteikarten, Google Calendar für Prüfungen, einen separaten Pomodoro-Timer und eine Aufgabenliste. Die Reibung entsteht in den Lücken dazwischen — Notizen bleiben passiv, Karten geraten aus dem Takt zu anstehenden Klausuren, und jede Sitzung beginnt mit der Frage, was überhaupt zuerst geöffnet werden soll.</p>
-                <p>Hilt vereint den gesamten Lernkreislauf in einem lokalen Workspace: Quellen, Notizen, adaptive FSRS-Karteikarten, Fehlertelemetrie und kalenderbasierte Planung. Jede Funktion durchläuft denselben Filter: Reibung abbauen, Schwachstellen gezielt treffen oder aktives Abrufen erzwingen — niemals passives Organisieren hinzufügen.</p>
+                <p>Hilt ist unser aktuelles Projekt auf dem Weg zum MVP (Minimum Viable Product). Es vereint den gesamten Lernkreislauf in einem Workspace, der lokal auf dem eigenen Gerät läuft — Quellen, Notizen, adaptive FSRS-Karteikarten, Fehlertelemetrie und kalenderbasierte Planung — und zugleich lokale KI, Cloud-KI sowie Online-Synchronisation mit Google-Konto, Kalendern und verbundenen Geräten unterstützt. Jede Funktion durchläuft denselben Filter: Reibung abbauen, Schwachstellen gezielt treffen oder aktives Abrufen erzwingen — niemals passives Organisieren hinzufügen.</p>
               </div>
             </section>
 
@@ -303,22 +303,33 @@
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">KI, die vorschlägt statt zu überschreiben</h2>
+                <h2 class="case-section__title">Lokale KI und Cloud-KI, die vorschlagen statt zu überschreiben</h2>
               </div>
               <div class="case-section__content">
-                <p>Die Rust-Binary bringt <code>hilt mcp</code> mit, einen Stdio-MCP-Server, der alle 17 Tool-Namen und Schemata gegenüber dem <code>~/.hiltapp/data.json</code>-Spiegel eingefroren hält, damit Assistenten wie Claude Desktop oder Cursor Decks, Schwachstellen und Prüfungspläne lesen können, ohne bestehende Einrichtungen zu brechen.</p>
-                <p>Dieselbe Leitplanke gilt für MCP wie für geplante Pro-KI-Funktionen (Kartenentwürfe, Handschrift zu LaTeX, quellengebundene Lernleitfäden): KI schreibt niemals still in die Arbeit einer Person. Jede Ausgabe erscheint cyan getönt als Vorschlag mit Quellenlink zum Behalten oder Verwerfen.</p>
+                <p>Hilt läuft lokal auf dem eigenen Rechner und unterstützt sowohl lokale KI als auch Cloud-KI. Lokale Modelle übernehmen schnelle, private Unterstützung offline, ohne Lernmaterial vom Gerät zu senden, während Cloud-KI-Modelle für anspruchsvollere Aufgaben wie Kartenentwürfe, Handschrift-zu-LaTeX-Umwandlung und quellengebundene Lernleitfäden genutzt werden können.</p>
+                <p>Die Rust-Binary bringt zudem <code>hilt mcp</code> mit, einen lokalen Stdio-MCP-Server, der alle 17 Tool-Namen und Schemata gegenüber dem <code>~/.hiltapp/data.json</code>-Spiegel eingefroren hält, damit Assistenten wie Claude Desktop oder Cursor Decks, Schwachstellen und Prüfungspläne lesen können, ohne bestehende Einrichtungen zu brechen.</p>
+                <p>Für lokale KI, Cloud-KI und MCP gilt dieselbe Leitplanke: KI schreibt niemals still in die Arbeit einer Person. Jede Ausgabe erscheint cyan getönt als Vorschlag mit Quellenlink zum Behalten oder Verwerfen.</p>
               </div>
             </section>
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">Was es noch nicht kann</h2>
+                <h2 class="case-section__title">Läuft lokal, synchronisiert online mit Google</h2>
               </div>
               <div class="case-section__content">
-                <p>Eine Engine mit zwei nativen UIs verhindert abweichende Regeln, verdoppelt aber die Oberflächenarbeit: Der Rust-Kern ist den nativen Hüllen voraus, und mehrere Ansichten, das PencilKit-Canvas sowie das PDF-Seitenpanel werden noch auf volle v3-Parität gebracht.</p>
-                <p>Eine geräteübergreifende Kontosynchronisation gibt es noch nicht. Workspaces bleiben lokal in SQLite und JSON mit Zip-Backups samt Medien; Ende-zu-Ende-verschlüsselter Sync folgt erst nach v1-Parität.</p>
-                <p>Im Dioxus-Notizeditor gilt Rückgängigmachen pro Notiz (begrenzt auf 100 zusammengefasste Schnappschüsse) statt über den gesamten Workspace, und native PDF-Betrachter melden keine fortlaufende Scrollposition an Rust zurück, sodass Seitenanker nur bei expliziter Navigation aktualisieren.</p>
+                <p>Jeder Workspace läuft zuerst lokal — gespeichert in gebündeltem SQLite und JSON mit Zip-Backups samt Medien, sodass Notizen, Karten und Wiederholungen sofort öffnen und offline weiterfunktionieren.</p>
+                <p>Auf dieser lokalen Basis unterstützt Hilt die Online-Synchronisation über ein Google-Konto, damit Workspaces, Lernfortschritt, Zeitpläne und Kalenderdaten zwischen macOS, iPadOS/iOS, Windows, Linux und dem Web aktuell bleiben — geräteübergreifende Kontinuität, ohne Lernmaterial in einem reinen Cloud-Silo einzusperren.</p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Auf dem Weg zum MVP</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Hilt ist unser aktuelles aktives Projekt, und unser Fokus liegt darauf, das MVP (Minimum Viable Product) zu erreichen, statt es als fertige Version zu behandeln. Eine Engine mit zwei nativen UIs verhindert abweichende Regeln, verdoppelt aber die Oberflächenarbeit: Der Rust-Kern ist den nativen Hüllen voraus, und mehrere Ansichten, das PencilKit-Canvas sowie das PDF-Seitenpanel werden noch auf volle v3-Parität gebracht.</p>
+                <p>Online-Synchronisation über Google-Konten, hybride Abläufe aus lokaler KI und Cloud-KI sowie geräteübergreifende Konfliktlösung werden aktuell für das MVP zusammengefügt und gehärtet, während der lokale SQLite-Workspace die führende Datenquelle bleibt.</p>
+                <p>Während der MVP-Entwicklung bleiben noch einige technische Abwägungen bestehen: Im Dioxus-Notizeditor gilt Rückgängigmachen pro Notiz (begrenzt auf 100 zusammengefasste Schnappschüsse) statt über den gesamten Workspace, und native PDF-Betrachter melden keine fortlaufende Scrollposition an Rust zurück, sodass Seitenanker nur bei expliziter Navigation aktualisieren.</p>
               </div>
             </section>
 

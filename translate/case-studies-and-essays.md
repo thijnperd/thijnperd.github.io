@@ -34,18 +34,18 @@ Return the file as it is (same markers) and it gets wired into the matching page
 **Hilt**
 
 [h1] Hilt
-[lede] A local-first study workspace that puts notes, sources, adaptive FSRS flashcards and calendar-aware planning in one place — built with Yannis Raijmakers on one pure Rust core shared across SwiftUI and Dioxus.
+[lede] Our current project, actively building toward the MVP (minimum viable product): a local-first study workspace built with Yannis Raijmakers that puts notes, sources, adaptive FSRS flashcards and calendar-aware planning in one place — running locally on one pure Rust core with local and cloud AI plus online syncing to a Google account.
 [spec · Role] Co-creator · architecture, Rust core, UI & design system with Yannis Raijmakers
 [spec · Stack] Rust, SwiftUI, Dioxus, SQLite, FSRS, MCP
-[spec · Status] Active development · v3 design & native rewrite
-[outcome] Working native builds on macOS, iPadOS/iOS, Windows, Linux and WASM backed by one pure Rust engine.
+[spec · Status] Current project · working on the MVP (minimum viable product)
+[outcome] MVP in active development — local-first native builds on macOS, iPadOS/iOS, Windows, Linux and WASM backed by one pure Rust engine, combining local and cloud AI with online Google account sync.
 [alt] Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox with weekly cushion.
 [caption] The v3 Today screen: a 4-place Liquid Glass sidebar, 14-day budget rings, the daily FSRS review block and study tasks beside an Inbox that tracks weekly cushion before bedtime.
 
 ### Section 1 — "Stop duct-taping five apps together"
 [h2] Stop duct-taping five apps together
 [p] Studying well usually means juggling five tools that never talk to each other: Notion for lecture notes, Anki for flashcards, Google Calendar for exams, a separate Pomodoro timer and a to-do list. The friction sits in the gaps between them — notes stay passive, cards drift out of sync with upcoming tests, and every session starts with deciding what to open first.
-[p] Hilt puts the full study loop in one local-first workspace: sources, notes, adaptive FSRS flashcards, mistake telemetry and calendar-aware planning. Every feature is filtered through one rule: reduce friction, target weak spots or enforce active recall — never add passive organising.
+[p] Hilt is our current project as we work toward the MVP (minimum viable product). It puts the full study loop in one workspace that runs locally on your device — sources, notes, adaptive FSRS flashcards, mistake telemetry and calendar-aware planning — while supporting both local and cloud AI alongside online syncing to your Google account, calendars and connected devices. Every feature is filtered through one rule: reduce friction, target weak spots or enforce active recall — never add passive organising.
 
 ### Section 2 — "One pure Rust core, two native UIs"
 [h2] One pure Rust core, two native UIs
@@ -73,18 +73,24 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [alt] Hilt v3 Today view in Dark Mode using the same Liquid Glass dual-sheet architecture mapped to Color Dark tokens.
 [caption] Dark Mode uses the same dual-sheet architecture and semantic colour rules for late-evening review sessions.
 
-### Section 5 — "AI that proposes, never overwrites"
-[h2] AI that proposes, never overwrites
-[p] The Rust binary ships with `hilt mcp`, a stdio MCP server that keeps all 17 tool names and schemas frozen against the `~/.hiltapp/data.json` mirror so assistants like Claude Desktop or Cursor can inspect decks, weak spots and exam schedules without breaking existing setups.
-[p] One guardrail applies to both MCP and planned Pro AI features (card drafting, handwriting-to-LaTeX, source-grounded study guides): AI never writes silently into a student's work. Every output arrives as a cyan-tinted proposal with a source link that you keep or discard.
+### Section 5 — "Local and cloud AI that proposes, never overwrites"
+[h2] Local and cloud AI that proposes, never overwrites
+[p] Hilt runs locally on your machine and supports both local AI and cloud AI. Local models handle lightweight, private assistance offline without sending study material off the device, while cloud AI models can be used for heavier tasks such as card drafting, handwriting-to-LaTeX conversion and source-grounded study guides.
+[p] The Rust binary also ships with `hilt mcp`, a local stdio MCP server that keeps all 17 tool names and schemas frozen against the `~/.hiltapp/data.json` mirror so assistants like Claude Desktop or Cursor can inspect decks, weak spots and exam schedules without breaking existing setups.
+[p] One guardrail applies across local AI, cloud AI and MCP: AI never writes silently into a student's work. Every output arrives as a cyan-tinted proposal with a source link that you keep or discard.
 
-### Section 6 — "What it cannot do yet"
-[h2] What it cannot do yet
-[p] One engine with two native UIs removes rule drift, but it doubles UI surface work: the Rust core is ahead of the native shells, and several screens, the PencilKit canvas and the PDF side pane are still being ported to full v3 parity.
-[p] There is no cross-device account sync yet. Workspaces stay local in SQLite and JSON with media-inclusive zip backups; end-to-end encrypted sync is planned only after v1 parity lands.
-[p] In the Dioxus note editor, undo is note-local (capped at 100 coalesced snapshots) rather than workspace-wide, and native PDF viewers cannot report continuous scroll positions back to Rust, so page anchors update on explicit navigation.
+### Section 6 — "Runs locally, syncs online with Google"
+[h2] Runs locally, syncs online with Google
+[p] Every workspace runs locally first — stored in bundled SQLite and JSON with media-inclusive zip backups so notes, cards and reviews open instantly and keep working offline.
+[p] On top of local execution, Hilt supports online syncing through a Google account so workspaces, review progress, schedules and calendar data stay up to date across macOS, iPadOS/iOS, Windows, Linux and the web — giving you cross-device continuity without locking your study data into a cloud-only silo.
 
-### Section 7 — "Follow along"
+### Section 7 — "On the way to the MVP"
+[h2] On the way to the MVP
+[p] Hilt is our current active project, and we are focused on reaching the MVP (minimum viable product) rather than treating it as a finished release. One engine with two native UIs removes rule drift, but it doubles UI surface work: the Rust core is ahead of the native shells, and several screens, the PencilKit canvas and the PDF side pane are still being brought to full v3 parity.
+[p] Online Google-account syncing, hybrid local-and-cloud AI workflows and cross-device conflict handling are being wired up and hardened for the MVP while keeping the local SQLite workspace as the source of truth.
+[p] A few technical trade-offs also remain during MVP development: in the Dioxus note editor, undo is note-local (capped at 100 coalesced snapshots) rather than workspace-wide, and native PDF viewers cannot report continuous scroll positions back to Rust, so page anchors update on explicit navigation.
+
+### Section 8 — "Follow along"
 [h2] Follow along
 [p] Read the overview on hilt.today or inspect the Rust core, ADRs and native clients in the Hiltapp repository.
 

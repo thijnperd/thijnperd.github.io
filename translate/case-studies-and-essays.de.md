@@ -7,18 +7,18 @@ Language: de
 **Hilt**
 
 [h1] Hilt
-[lede] Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.
+[lede] Unser aktuelles Projekt, bei dem wir aktiv auf das MVP (Minimum Viable Product) hinarbeiten: ein lokaler Lern-Workspace, gemeinsam mit Yannis Raijmakers gebaut, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — lokal auf einem reinen Rust-Kern laufend, mit lokaler KI und Cloud-KI sowie Online-Synchronisation über ein Google-Konto.
 [spec · Role] Mitentwickler · Architektur, Rust-Kern, UI und Designsystem mit Yannis Raijmakers
 [spec · Stack] Rust, SwiftUI, Dioxus, SQLite, FSRS, MCP
-[spec · Status] Aktive Entwicklung · v3-Design und native Neuentwicklung
-[outcome] Lauffähige native Builds für macOS, iPadOS/iOS, Windows, Linux und WASM auf Basis einer einzigen reinen Rust-Engine.
+[spec · Status] Aktuelles Projekt · Arbeit am MVP (Minimum Viable Product)
+[outcome] MVP in aktiver Entwicklung — lokal-first native Builds für macOS, iPadOS/iOS, Windows, Linux und WASM auf Basis einer einzigen reinen Rust-Engine, kombiniert mit lokaler KI, Cloud-KI und Online-Synchronisation über ein Google-Konto.
 [alt] Hilt v3 Today-Ansicht unter macOS mit der Vier-Bereiche-Seitenleiste, der 14-Tage-Budgetleiste, dem täglichen FSRS-Wiederholungsblock, Lernaufgaben und dem Posteingang mit Wochenpuffer.
 [caption] Der v3-Today-Bildschirm: Liquid-Glass-Seitenleiste mit vier Bereichen, 14-Tage-Budgetringe, täglicher FSRS-Wiederholungsblock und Lernaufgaben neben einem Posteingang, der den Wochenpuffer vor der Schlafenszeit verfolgt.
 
 ### Section 1 — "Schluss mit fünf zusammengeklebten Apps"
 [h2] Schluss mit fünf zusammengeklebten Apps
 [p] Effektiv zu lernen bedeutet oft, fünf Werkzeuge zu jonglieren, die nicht miteinander sprechen: Notion für Vorlesungsnotizen, Anki für Karteikarten, Google Calendar für Prüfungen, einen separaten Pomodoro-Timer und eine Aufgabenliste. Die Reibung entsteht in den Lücken dazwischen — Notizen bleiben passiv, Karten geraten aus dem Takt zu anstehenden Klausuren, und jede Sitzung beginnt mit der Frage, was überhaupt zuerst geöffnet werden soll.
-[p] Hilt vereint den gesamten Lernkreislauf in einem lokalen Workspace: Quellen, Notizen, adaptive FSRS-Karteikarten, Fehlertelemetrie und kalenderbasierte Planung. Jede Funktion durchläuft denselben Filter: Reibung abbauen, Schwachstellen gezielt treffen oder aktives Abrufen erzwingen — niemals passives Organisieren hinzufügen.
+[p] Hilt ist unser aktuelles Projekt auf dem Weg zum MVP (Minimum Viable Product). Es vereint den gesamten Lernkreislauf in einem Workspace, der lokal auf dem eigenen Gerät läuft — Quellen, Notizen, adaptive FSRS-Karteikarten, Fehlertelemetrie und kalenderbasierte Planung — und zugleich lokale KI, Cloud-KI sowie Online-Synchronisation mit Google-Konto, Kalendern und verbundenen Geräten unterstützt. Jede Funktion durchläuft denselben Filter: Reibung abbauen, Schwachstellen gezielt treffen oder aktives Abrufen erzwingen — niemals passives Organisieren hinzufügen.
 
 ### Section 2 — "Ein reiner Rust-Kern, zwei native UIs"
 [h2] Ein reiner Rust-Kern, zwei native UIs
@@ -46,18 +46,24 @@ Language: de
 [alt] Hilt v3 Today-Ansicht im Dunkelmodus mit derselben Liquid-Glass-Doppelarchitektur auf dunklen Farbtokens.
 [caption] Der Dunkelmodus nutzt dieselbe Doppelblatt-Architektur und semantische Farbregeln für Lernsitzungen am späten Abend.
 
-### Section 5 — "KI, die vorschlägt statt zu überschreiben"
-[h2] KI, die vorschlägt statt zu überschreiben
-[p] Die Rust-Binary bringt `hilt mcp` mit, einen Stdio-MCP-Server, der alle 17 Tool-Namen und Schemata gegenüber dem `~/.hiltapp/data.json`-Spiegel eingefroren hält, damit Assistenten wie Claude Desktop oder Cursor Decks, Schwachstellen und Prüfungspläne lesen können, ohne bestehende Einrichtungen zu brechen.
-[p] Dieselbe Leitplanke gilt für MCP wie für geplante Pro-KI-Funktionen (Kartenentwürfe, Handschrift zu LaTeX, quellengebundene Lernleitfäden): KI schreibt niemals still in die Arbeit einer Person. Jede Ausgabe erscheint cyan getönt als Vorschlag mit Quellenlink zum Behalten oder Verwerfen.
+### Section 5 — "Lokale KI und Cloud-KI, die vorschlagen statt zu überschreiben"
+[h2] Lokale KI und Cloud-KI, die vorschlagen statt zu überschreiben
+[p] Hilt läuft lokal auf dem eigenen Rechner und unterstützt sowohl lokale KI als auch Cloud-KI. Lokale Modelle übernehmen schnelle, private Unterstützung offline, ohne Lernmaterial vom Gerät zu senden, während Cloud-KI-Modelle für anspruchsvollere Aufgaben wie Kartenentwürfe, Handschrift-zu-LaTeX-Umwandlung und quellengebundene Lernleitfäden genutzt werden können.
+[p] Die Rust-Binary bringt zudem `hilt mcp` mit, einen lokalen Stdio-MCP-Server, der alle 17 Tool-Namen und Schemata gegenüber dem `~/.hiltapp/data.json`-Spiegel eingefroren hält, damit Assistenten wie Claude Desktop oder Cursor Decks, Schwachstellen und Prüfungspläne lesen können, ohne bestehende Einrichtungen zu brechen.
+[p] Für lokale KI, Cloud-KI und MCP gilt dieselbe Leitplanke: KI schreibt niemals still in die Arbeit einer Person. Jede Ausgabe erscheint cyan getönt als Vorschlag mit Quellenlink zum Behalten oder Verwerfen.
 
-### Section 6 — "Was es noch nicht kann"
-[h2] Was es noch nicht kann
-[p] Eine Engine mit zwei nativen UIs verhindert abweichende Regeln, verdoppelt aber die Oberflächenarbeit: Der Rust-Kern ist den nativen Hüllen voraus, und mehrere Ansichten, das PencilKit-Canvas sowie das PDF-Seitenpanel werden noch auf volle v3-Parität gebracht.
-[p] Eine geräteübergreifende Kontosynchronisation gibt es noch nicht. Workspaces bleiben lokal in SQLite und JSON mit Zip-Backups samt Medien; Ende-zu-Ende-verschlüsselter Sync folgt erst nach v1-Parität.
-[p] Im Dioxus-Notizeditor gilt Rückgängigmachen pro Notiz (begrenzt auf 100 zusammengefasste Schnappschüsse) statt über den gesamten Workspace, und native PDF-Betrachter melden keine fortlaufende Scrollposition an Rust zurück, sodass Seitenanker nur bei expliziter Navigation aktualisieren.
+### Section 6 — "Läuft lokal, synchronisiert online mit Google"
+[h2] Läuft lokal, synchronisiert online mit Google
+[p] Jeder Workspace läuft zuerst lokal — gespeichert in gebündeltem SQLite und JSON mit Zip-Backups samt Medien, sodass Notizen, Karten und Wiederholungen sofort öffnen und offline weiterfunktionieren.
+[p] Auf dieser lokalen Basis unterstützt Hilt die Online-Synchronisation über ein Google-Konto, damit Workspaces, Lernfortschritt, Zeitpläne und Kalenderdaten zwischen macOS, iPadOS/iOS, Windows, Linux und dem Web aktuell bleiben — geräteübergreifende Kontinuität, ohne Lernmaterial in einem reinen Cloud-Silo einzusperren.
 
-### Section 7 — "Mitverfolgen"
+### Section 7 — "Auf dem Weg zum MVP"
+[h2] Auf dem Weg zum MVP
+[p] Hilt ist unser aktuelles aktives Projekt, und unser Fokus liegt darauf, das MVP (Minimum Viable Product) zu erreichen, statt es als fertige Version zu behandeln. Eine Engine mit zwei nativen UIs verhindert abweichende Regeln, verdoppelt aber die Oberflächenarbeit: Der Rust-Kern ist den nativen Hüllen voraus, und mehrere Ansichten, das PencilKit-Canvas sowie das PDF-Seitenpanel werden noch auf volle v3-Parität gebracht.
+[p] Online-Synchronisation über Google-Konten, hybride Abläufe aus lokaler KI und Cloud-KI sowie geräteübergreifende Konfliktlösung werden aktuell für das MVP zusammengefügt und gehärtet, während der lokale SQLite-Workspace die führende Datenquelle bleibt.
+[p] Während der MVP-Entwicklung bleiben noch einige technische Abwägungen bestehen: Im Dioxus-Notizeditor gilt Rückgängigmachen pro Notiz (begrenzt auf 100 zusammengefasste Schnappschüsse) statt über den gesamten Workspace, und native PDF-Betrachter melden keine fortlaufende Scrollposition an Rust zurück, sodass Seitenanker nur bei expliziter Navigation aktualisieren.
+
+### Section 8 — "Mitverfolgen"
 [h2] Mitverfolgen
 [p] Die Übersicht steht auf hilt.today, während Rust-Kern, ADRs und native Clients im Hiltapp-Repository liegen.
 

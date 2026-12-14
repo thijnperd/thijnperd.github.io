@@ -3,7 +3,7 @@ export const TRANSLATED_PAGES = {
   "nl": {
     "/work/hilt/": {
       "title": "Hilt",
-      "description": "Een local-first studiewerkruimte die notities, bronnen, adaptieve FSRS-flashcards en agendaplanning samenbrengt — gebouwd met Yannis Raijmakers op één pure Rust-kern gedeeld door SwiftUI en Dioxus."
+      "description": "Ons huidige project, waarmee we actief toewerken naar het MVP (minimum viable product): een local-first studiewerkruimte gebouwd met Yannis Raijmakers die notities, bronnen, adaptieve FSRS-flashcards en agendaplanning samenbrengt — lokaal draaiend op één pure Rust-kern met lokale en cloud-AI plus online synchronisatie met een Google-account."
     },
     "/work/dither-studio/": {
       "title": "Dither Studio",
@@ -37,7 +37,7 @@ export const TRANSLATED_PAGES = {
   "de": {
     "/work/hilt/": {
       "title": "Hilt",
-      "description": "Ein lokaler Lern-Workspace, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut."
+      "description": "Unser aktuelles Projekt, bei dem wir aktiv auf das MVP (Minimum Viable Product) hinarbeiten: ein lokaler Lern-Workspace, gemeinsam mit Yannis Raijmakers gebaut, der Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung zusammenführt — lokal auf einem reinen Rust-Kern laufend, mit lokaler KI und Cloud-KI sowie Online-Synchronisation über ein Google-Konto."
     },
     "/work/dither-studio/": {
       "title": "Dither Studio",
