@@ -35,7 +35,7 @@ export const TRANSLATIONS = {
       lightGroup: 'Time of day',
     },
     home: {
-      pageTitle: 'Thijn Köhne',
+      pageTitle: 'Thijn Köhne — local-first software and graphics tools',
       pageDescription: 'Portfolio of Thijn Köhne (thijnperd): local-first software, graphics tools and desktop apps, plus case studies and notes on how they are built.',
       tagline: 'Software developer in the Netherlands building local-first desktop and web tools for graphics, notes, planning, and research.',
       ctaWork: 'Selected work',
