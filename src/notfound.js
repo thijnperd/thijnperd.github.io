@@ -1,6 +1,6 @@
 // Fullscreen 8×8 Bayer dithered 404 stage:
-// The dithered blue mascot stands on the left gazing across at a monumental
-// Bayer-dithered "404" occupying the fullscreen viewport.
+// The confused squinting mascot stands on the left gazing directly into a
+// Bayer-dithered "404" positioned squarely inside its eye-level field of view.
 
 const BAYER8 = (() => {
   const m2 = [0, 2, 3, 1];
@@ -87,21 +87,16 @@ function readThemePalette() {
 }
 
 /**
- * Flood-fill away the outer white + crosshair studio backdrop while keeping the
- * mascot's interior white pill eyes 100% intact, returning compact typed arrays.
+ * Flood-fill away the outer white backdrop from a mascot pose PNG while keeping
+ * its interior white eyes 100% intact, returning compact typed arrays for fast Bayer rendering.
  */
-function extractMascotSprite(img, targetW, targetH) {
+export function extractMascotSprite(img, targetW, targetH) {
   const off = document.createElement('canvas');
   off.width = targetW;
   off.height = targetH;
   const octx = off.getContext('2d', { willReadFrequently: true });
   octx.clearRect(0, 0, targetW, targetH);
-
-  const sx = Math.round(img.naturalWidth * 0.14);
-  const sy = Math.round(img.naturalHeight * 0.14);
-  const sw = Math.round(img.naturalWidth * 0.72);
-  const sh = Math.round(img.naturalHeight * 0.74);
-  octx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+  octx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, targetW, targetH);
 
   const data = octx.getImageData(0, 0, targetW, targetH).data;
   const total = targetW * targetH;
@@ -112,12 +107,13 @@ function extractMascotSprite(img, targetW, targetH) {
 
   const looksLikeBackdrop = (idx) => {
     const o = idx * 4;
+    if (data[o + 3] < 32) return true;
     const r = data[o];
     const g = data[o + 1];
     const b = data[o + 2];
     const blueLead = b - Math.max(r, g);
     const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-    return blueLead < 26 && luma > 0.62;
+    return blueLead < 24 && luma > 0.68;
   };
 
   const enqueue = (idx) => {
@@ -157,7 +153,7 @@ function extractMascotSprite(img, targetW, targetH) {
         const g = data[o + 1];
         const b = data[o + 2];
         const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-        if (b - r < 48 && luma > 0.66) fringe[idx] = 1;
+        if (b - r < 46 && luma > 0.66) fringe[idx] = 1;
       }
     }
   }
@@ -192,9 +188,9 @@ function extractMascotSprite(img, targetW, targetH) {
       const minC = Math.min(r, g, b);
       const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
 
-      if (sat < 0.28 && luma > 0.62) {
+      if (sat < 0.3 && luma > 0.6) {
         isEye[idx] = 1;
-        tone[idx] = Math.min(1, Math.max(0, (luma - 0.62) / 0.34));
+        tone[idx] = Math.min(1, Math.max(0, (luma - 0.6) / 0.36));
       } else {
         tone[idx] = Math.min(1, Math.max(0, (luma - 0.12) / 0.56));
       }
@@ -232,14 +228,13 @@ export function initNotFoundSignal(canvas) {
   let glyphMask = null;
   let glyphBox = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
   let sprite = null;
-  let layout = { mascotX: 0, footY: 0, glyphCenterX: 0, glyphBaseY: 0 };
+  let layout = { mascotX: 0, footY: 0, glyphCenterX: 0 };
   let palette = readThemePalette();
 
   let frameId = 0;
   let last = 0;
   let carry = 0;
   let time = 0;
-  let hopAge = 10;
   let visible = true;
   let running = false;
   let resizeFrame = 0;
@@ -255,7 +250,7 @@ export function initNotFoundSignal(canvas) {
     const gridSpacing = 14;
     const denomX = Math.max(cols - 1, 1);
     const denomY = Math.max(rows - 1, 1);
-    const floorLine = portrait ? 0.72 : 0.75;
+    const floorLine = portrait ? 0.74 : 0.78;
 
     for (let y = 0; y < rows; y += 1) {
       const v = y / denomY;
@@ -268,7 +263,6 @@ export function initNotFoundSignal(canvas) {
         const gx = x % gridSpacing;
         let col32 = paper32;
 
-        // Architectural '+' studio grid across the entire fullscreen canvas.
         if (
           (gx === 7 && gy >= 6 && gy <= 8) ||
           (gy === 7 && gx >= 6 && gx <= 8)
@@ -276,11 +270,10 @@ export function initNotFoundSignal(canvas) {
           col32 = gridDot32;
         }
 
-        // Gentle dithered ground plane along the lower horizon.
-        const horizon = floorLine + Math.sin(u * 5.2) * 0.015;
+        const horizon = floorLine + Math.sin(u * 5.2) * 0.014;
         if (v > horizon) {
           const d = Math.min(1, (v - horizon) / (1 - horizon + 0.01));
-          const density = 0.05 + d * 0.36;
+          const density = 0.05 + d * 0.34;
           if (BAYER8[by + (x & 7)] < density) col32 = wave32;
         }
 
@@ -295,7 +288,6 @@ export function initNotFoundSignal(canvas) {
     const cssH = Math.max(rect.height || window.innerHeight, 320);
     portrait = cssW < cssH * 1.05;
 
-    // 4px blocks on desktop keep the fullscreen ordered Bayer pattern fast & iconic.
     const cell = cssW < 640 ? 3 : 4;
     cols = Math.max(100, Math.round(cssW / cell));
     rows = Math.max(96, Math.round(cssH / cell));
@@ -305,23 +297,23 @@ export function initNotFoundSignal(canvas) {
     imgData = ctx.createImageData(cols, rows);
     buf32 = new Uint32Array(imgData.data.buffer);
 
-    // Position the mascot on the left-center gazing RIGHT at the giant "404".
-    const glyphCenterX = portrait ? cols * 0.56 : cols * 0.64;
-    const glyphCenterY = portrait ? rows * 0.34 : rows * 0.49;
-    const mascotX = Math.round(portrait ? cols * 0.32 : cols * 0.25);
-    const footY = Math.round(portrait ? rows * 0.72 : rows * 0.72);
-    const glyphBaseY = Math.round(portrait ? rows * 0.46 : rows * 0.67);
-    layout = { mascotX, footY, glyphCenterX, glyphBaseY };
+    // Position the "404" squarely INSIDE the confused mascot's upward-right FOV cone:
+    // Mascot stands left-center; its squinting eyes (~50% height) look directly up-right
+    // into a well-proportioned "404" floating slightly higher in the center-right.
+    const mascotX = Math.round(portrait ? cols * 0.28 : cols * 0.27);
+    const footY = Math.round(portrait ? rows * 0.72 : rows * 0.76);
+    const glyphCenterX = portrait ? cols * 0.60 : cols * 0.57;
+    const glyphCenterY = portrait ? rows * 0.34 : rows * 0.43;
+    layout = { mascotX, footY, glyphCenterX };
 
-    // Rasterize giant monumental "404" in the mascot's line of sight.
     const glyph = document.createElement('canvas');
     glyph.width = cols;
     glyph.height = rows;
     const g = glyph.getContext('2d', { willReadFrequently: true });
-    let size = portrait ? Math.min(rows * 0.28, cols * 0.52) : Math.min(rows * 0.56, cols * 0.36);
+    let size = portrait ? Math.min(rows * 0.24, cols * 0.44) : Math.min(rows * 0.35, cols * 0.24);
     g.font = `600 ${size}px "Clash Display", "Cabinet Grotesk", sans-serif`;
     const measured = g.measureText('404').width || 1;
-    const maxTarget = portrait ? cols * 0.76 : cols * 0.56;
+    const maxTarget = portrait ? cols * 0.62 : cols * 0.36;
     if (measured > maxTarget) {
       size *= maxTarget / measured;
       g.font = `600 ${size}px "Clash Display", "Cabinet Grotesk", sans-serif`;
@@ -353,9 +345,9 @@ export function initNotFoundSignal(canvas) {
     glyphBox = { minX: gMinX, maxX: gMaxX, minY: gMinY, maxY: gMaxY };
 
     if (mascotLoaded && mascotImg.naturalWidth > 0) {
-      const spriteH = Math.max(48, Math.round(rows * (portrait ? 0.34 : 0.45)));
-      const aspect = (mascotImg.naturalWidth * 0.72) / (mascotImg.naturalHeight * 0.74);
-      const spriteW = Math.max(38, Math.round(spriteH * aspect));
+      const spriteH = Math.max(48, Math.round(rows * (portrait ? 0.32 : 0.42)));
+      const aspect = mascotImg.naturalWidth / mascotImg.naturalHeight;
+      const spriteW = Math.max(36, Math.round(spriteH * aspect));
       sprite = extractMascotSprite(mascotImg, spriteW, spriteH);
     }
 
@@ -386,20 +378,19 @@ export function initNotFoundSignal(canvas) {
   const render = (t) => {
     if (!cols || !rows || !buf32 || !baseBg32 || !glyphMask) return;
 
-    // 1. Copy precomputed fullscreen studio '+' grid + dithered horizon in one memcpy.
     buf32.set(baseBg32);
 
-    const { glyphCore32, glyphMid32, accent32 } = palette;
+    const { glyphCore32, glyphMid32 } = palette;
     const { mascotX, footY, glyphCenterX } = layout;
 
-    // 2. Subtle elliptical ground shadow under the giant "404" so it shares the floor with the mascot.
+    // Ground shadow softly underneath the floating 404 inside the mascot's FOV.
     if (!portrait && glyphBox.maxX > glyphBox.minX) {
-      const gRx = Math.round((glyphBox.maxX - glyphBox.minX) * 0.44);
-      const gRy = Math.max(3, Math.round(rows * 0.025));
-      drawShadow(Math.round(glyphCenterX), footY + 1, gRx, gRy, 0.36);
+      const gRx = Math.round((glyphBox.maxX - glyphBox.minX) * 0.42);
+      const gRy = Math.max(3, Math.round(rows * 0.022));
+      drawShadow(Math.round(glyphCenterX), footY + 1, gRx, gRy, 0.28);
     }
 
-    // 3. Monumental Bayer-dithered "404" in the mascot's line of sight (only iterating glyph bbox!).
+    // Bayer-dithered "404" directly inside the mascot's FOV cone.
     if (glyphBox.maxX >= glyphBox.minX) {
       const spanX = Math.max(glyphBox.maxX - glyphBox.minX, 1);
       const spanY = Math.max(glyphBox.maxY - glyphBox.minY, 1);
@@ -412,9 +403,8 @@ export function initNotFoundSignal(canvas) {
           if (!glyphMask[idx]) continue;
           const uLocal = (x - glyphBox.minX) / spanX;
           const threshold = BAYER8[by + (x & 7)];
-          const wave = 0.5 + 0.5 * Math.sin(t * 1.15 + uLocal * 4.5 - vLocal * 2.8);
-          // Dense tactile Bayer halftone on the giant 404 with an accent rim glow.
-          const density = 0.64 + 0.24 * (1 - vLocal * 0.45) + 0.1 * wave;
+          const wave = 0.5 + 0.5 * Math.sin(t * 1.05 + uLocal * 4.2 - vLocal * 2.6);
+          const density = 0.66 + 0.22 * (1 - vLocal * 0.4) + 0.09 * wave;
           if (threshold < density) {
             buf32[idx] = (density - threshold < 0.16) ? glyphMid32 : glyphCore32;
           }
@@ -422,45 +412,17 @@ export function initNotFoundSignal(canvas) {
       }
     }
 
-    // 4. Mascot hop physics + subtle curious breathing bob.
-    const hopActive = hopAge < 0.72;
-    const hopPhase = hopActive ? hopAge / 0.72 : 0;
-    const hopLift = hopActive ? Math.sin(hopPhase * Math.PI) * rows * 0.1 : 0;
-    const idleBob = reduceMotion ? 0 : Math.sin(t * 2.1) * 1.4;
-    const liftPx = Math.round(hopLift + idleBob);
+    // Grounded shadow beneath the confused mascot (calm, no jumping).
+    const shadowRx = Math.max(10, Math.round(sprite ? (sprite.maxX - sprite.minX) * 0.44 : cols * 0.07));
+    const shadowRy = Math.max(3, Math.round(rows * 0.024));
+    drawShadow(mascotX, footY, shadowRx, shadowRy, 0.64);
 
-    // Click hop radial dither ring around mascot feet.
-    if (hopActive) {
-      const ringR = hopPhase * Math.min(cols, rows) * 0.36;
-      const band = Math.max(3, Math.round(rows * 0.025));
-      const minY = Math.max(0, Math.round(footY - ringR - band));
-      const maxY = Math.min(rows - 1, Math.round(footY + ringR + band));
-      const minX = Math.max(0, Math.round(mascotX - ringR - band));
-      const maxX = Math.min(cols - 1, Math.round(mascotX + ringR + band));
-      for (let y = minY; y <= maxY; y += 1) {
-        const by = (y & 7) * 8;
-        const rowOff = y * cols;
-        for (let x = minX; x <= maxX; x += 1) {
-          const dist = Math.hypot(x - mascotX, (y - footY) * 1.5);
-          if (Math.abs(dist - ringR) < band && BAYER8[by + (x & 7)] < (1 - hopPhase) * 0.85) {
-            buf32[rowOff + x] = accent32;
-          }
-        }
-      }
-    }
-
-    // 5. Mascot ground shadow.
-    const shadowScale = 1 - Math.min(0.32, (hopLift + Math.max(0, idleBob)) / (rows * 0.28));
-    const shadowRx = Math.max(10, Math.round((sprite ? (sprite.maxX - sprite.minX) * 0.44 : cols * 0.08) * shadowScale));
-    const shadowRy = Math.max(3, Math.round(rows * 0.026 * shadowScale));
-    drawShadow(mascotX, footY, shadowRx, shadowRy, 0.65 * shadowScale);
-
-    // 6. Ordered 8×8 Bayer dithered mascot looking across at the "404".
+    // Ordered 8×8 Bayer dithered confused mascot staring right into the "404".
     if (sprite) {
       const sw = sprite.maxX - sprite.minX + 1;
       const sh = sprite.maxY - sprite.minY + 1;
       const originX = Math.round(mascotX - sw / 2);
-      const originY = Math.round(footY - sh + 2 - liftPx);
+      const originY = Math.round(footY - sh + 2);
       const rampMax = MASCOT_BLUE_RAMP.length - 1;
 
       for (let sy = sprite.minY; sy <= sprite.maxY; sy += 1) {
@@ -500,10 +462,8 @@ export function initNotFoundSignal(canvas) {
     const delta = Math.min((now - last) / 1000, 0.1);
     last = now;
     carry += delta;
-    // Cap at 20fps: crisp retro halftone feel and feather-light on phones & low-end PCs.
-    if (carry < 1 / 20) return;
+    if (carry < 1 / 16) return;
     time += carry;
-    if (hopAge < 10) hopAge += carry;
     carry = 0;
     render(time);
   };
@@ -536,12 +496,6 @@ export function initNotFoundSignal(canvas) {
     });
   };
 
-  const onCanvasClick = () => {
-    hopAge = 0;
-    if (!running) render(time);
-  };
-  canvas.addEventListener('click', onCanvasClick);
-
   const onThemeChange = () => {
     if (!canvas.isConnected) {
       stop();
@@ -560,7 +514,7 @@ export function initNotFoundSignal(canvas) {
     build();
     render(time);
   };
-  mascotImg.src = '/mascot-404.jpg';
+  mascotImg.src = '/mascot-confused.png';
 
   build();
   render(time);
@@ -589,7 +543,6 @@ export function initNotFoundSignal(canvas) {
           resizeObserver?.disconnect();
           document.removeEventListener('visibilitychange', sync);
           window.removeEventListener('thijnperd:themechange', onThemeChange);
-          canvas.removeEventListener('click', onCanvasClick);
           return;
         }
         visible = entries[0]?.isIntersecting ?? true;

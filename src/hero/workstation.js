@@ -61,6 +61,7 @@ const LAYOUT = {
   laptop: { x: -0.2, z: -0.1, ry: 0.05 },
   notebook: { x: -1.1, z: 0.26, ry: 0.14 },
   mug: { x: 1.08, z: 0.3, ry: -0.58 },
+  mascot: { x: 0.6, z: 0.36, ry: -0.34 },
   orb: { x: 0.56, y: 0.94, z: -0.34 },
 };
 
@@ -976,12 +977,13 @@ function createDesk(textures) {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
-  const ao = new THREE.InstancedMesh(plane, aoMat, 3);
+  const ao = new THREE.InstancedMesh(plane, aoMat, 4);
   const L = LAYOUT;
   const aoSpecs = [
     [L.laptop.x, L.laptop.z + 0.02, L.laptop.ry, 1.25, 0.95],
     [L.mug.x, L.mug.z, 0, 0.5, 0.5],
     [L.notebook.x, L.notebook.z, L.notebook.ry, 0.62, 0.82],
+    [L.mascot.x, L.mascot.z + 0.015, L.mascot.ry, 0.34, 0.36],
   ];
   aoSpecs.forEach(([x, z, ry, sx, sz], i) => {
     _dummy.position.set(x, TOP + 0.0015, z);
@@ -1405,6 +1407,80 @@ function createMug(hitMat, textures) {
   };
 }
 
+function createMascotPlush(hitMat) {
+  const mascot = new THREE.Group();
+  mascot.position.set(LAYOUT.mascot.x, TOP, LAYOUT.mascot.z);
+  mascot.rotation.y = LAYOUT.mascot.ry;
+
+  const plushRig = new THREE.Group();
+  mascot.add(plushRig);
+
+  // Soft matte-velvet cobalt plush material so it reads unmistakably like a desk plushie.
+  const plushMat = new THREE.MeshPhongMaterial({
+    color: '#2b77f4',
+    specular: '#7bbaff',
+    shininess: 18,
+  });
+  const eyeMat = new THREE.MeshPhongMaterial({
+    color: '#f8fcff',
+    specular: '#ffffff',
+    shininess: 68,
+  });
+  const smileMat = new THREE.MeshLambertMaterial({ color: '#0d2b7a' });
+
+  // Chubby sitting bean/pill plush body (lathe profile sitting softly on y = 0).
+  const bodyProfile = [
+    [0.0001, 0.0],
+    [0.068, 0.0],
+    [0.092, 0.016],
+    [0.104, 0.048],
+    [0.102, 0.088],
+    [0.092, 0.132],
+    [0.086, 0.174],
+    [0.081, 0.205],
+    [0.066, 0.230],
+    [0.038, 0.246],
+    [0.0001, 0.252],
+  ].map(([x, y]) => new THREE.Vector2(x, y));
+  const bodyGeo = new THREE.LatheGeometry(bodyProfile, 28);
+  const body = new THREE.Mesh(bodyGeo, plushMat);
+  body.scale.set(1.0, 1.0, 0.96);
+  body.rotation.x = -0.06; // subtle cozy seated lean
+  plushRig.add(body);
+
+  // Two plump sitting feet sticking forward-outward on the desk.
+  const footGeo = new THREE.CapsuleGeometry(0.028, 0.046, 6, 14);
+  for (const side of [-1, 1]) {
+    const foot = new THREE.Mesh(footGeo, plushMat);
+    foot.position.set(side * 0.064, 0.034, 0.084);
+    foot.rotation.set(Math.PI * 0.34, side * 0.36, side * -0.14);
+    plushRig.add(foot);
+  }
+
+  // Two vertical white pill eyes on the upper face.
+  const eyeGeo = new THREE.CapsuleGeometry(0.0145, 0.030, 6, 12);
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(eyeGeo, eyeMat);
+    eye.position.set(side * 0.030, 0.168, 0.076);
+    eye.scale.set(1, 1, 0.56);
+    eye.rotation.set(-0.08, side * 0.24, 0);
+    plushRig.add(eye);
+  }
+
+  // Tiny curved smile tucked below the eyes.
+  const smileGeo = new THREE.TorusGeometry(0.0135, 0.0034, 6, 14, Math.PI * 0.82);
+  const smile = new THREE.Mesh(smileGeo, smileMat);
+  smile.position.set(0, 0.136, 0.084);
+  smile.rotation.set(-0.08, 0, Math.PI + 0.28);
+  plushRig.add(smile);
+
+  const hit = createHitProxy(new THREE.CylinderGeometry(0.13, 0.14, 0.27, 12), hitMat);
+  hit.position.set(0, 0.135, 0.02);
+  mascot.add(hit);
+
+  return { mascot, plushRig };
+}
+
 /* Orb: faceted core, fresnel glass shell, comet rings, satellites, halos */
 
 const SHELL_VERTEX = /* glsl */ `
@@ -1656,6 +1732,7 @@ export function createWorkstationGroup({
   const deskParts = createDesk(textures);
   const laptopParts = createLaptop(terminal, detailMat, textures);
   const mugParts = createMug(hitMat, textures);
+  const mascotParts = createMascotPlush(hitMat);
   const notebookParts = createNotebook({
     textures,
     detailMat,
@@ -1673,6 +1750,7 @@ export function createWorkstationGroup({
     deskParts.desk,
     laptopParts.laptop,
     mugParts.mug,
+    mascotParts.mascot,
     notebookParts.group,
     coreParts.group,
     glints.points,
@@ -1688,6 +1766,7 @@ export function createWorkstationGroup({
   // Which part of the scene answers a click, found by walking up from the hit mesh.
   coreParts.group.userData.interactive = 'orb';
   mugParts.mug.userData.interactive = 'mug';
+  mascotParts.mascot.userData.interactive = 'mascot';
   laptopParts.laptop.userData.interactive = 'laptop';
   notebookParts.group.userData.interactive = 'notebook';
 
@@ -1699,6 +1778,7 @@ export function createWorkstationGroup({
     hoverPart: null,
     orbPulse: 0,
     mugPulse: 0,
+    mascotPulse: 0,
     signaturePulse: 0,
     reducedMotion: false,
   };
@@ -1779,6 +1859,7 @@ export function createWorkstationGroup({
     teaGroup: mugParts.teaGroup,
     teaBody: mugParts.teaBody,
     teaTag: mugParts.teaTag,
+    mascotRig: mascotParts.plushRig,
     cupEspresso: 1,
     interact,
     screenAnchor: laptopParts.screenAnchor,
@@ -1806,6 +1887,7 @@ export function createWorkstationGroup({
       ringBoostCurrent: 1,
       orbPulse: 0,
       mugRecoil: 0,
+      mascotSquish: 0,
       signatureFlash: 0,
       teaTagAngle: 0,
       teaTagVel: 0,
@@ -1852,6 +1934,10 @@ export function updateWorkstation(
     anim.mugRecoil = Math.min(1, anim.mugRecoil + interact.mugPulse);
     interact.mugPulse = 0;
   }
+  if (interact.mascotPulse > 0) {
+    anim.mascotSquish = Math.min(1, anim.mascotSquish + interact.mascotPulse);
+    interact.mascotPulse = 0;
+  }
   if (interact.signaturePulse > 0) {
     anim.signatureFlash = Math.min(1, anim.signatureFlash + interact.signaturePulse);
     interact.signaturePulse = 0;
@@ -1859,7 +1945,21 @@ export function updateWorkstation(
 
   anim.orbPulse = Math.max(0, anim.orbPulse - dt * 1.9);
   anim.mugRecoil = Math.max(0, anim.mugRecoil - dt * 1.45);
+  anim.mascotSquish = Math.max(0, anim.mascotSquish - dt * 1.8);
   anim.signatureFlash = Math.max(0, anim.signatureFlash - dt * 2.2);
+
+  // Cute squishy plush bounce when clicking the sitting mascot on the desk.
+  if (workstation.mascotRig) {
+    const s = anim.mascotSquish;
+    if (s > 0.005) {
+      const w = Math.sin(s * Math.PI * 2.5) * s;
+      workstation.mascotRig.scale.set(1 + w * 0.14, 1 - w * 0.16, 1 + w * 0.14);
+      workstation.mascotRig.rotation.z = Math.sin(s * Math.PI * 2) * s * 0.14;
+    } else {
+      workstation.mascotRig.scale.set(1, 1, 1);
+      workstation.mascotRig.rotation.z = 0;
+    }
+  }
 
   // Smooth levitation & pointer-reactive tilt in wide view; settle completely
   // rock-steady when zoomed in (deskMotion -> 0) so close-up reading/typing never jitters.

@@ -3,6 +3,8 @@ import { initLocalizedLinks } from './localizedLinks.js';
 import { initTabBar } from './tabBar.js';
 import { initPageTransition } from './pageTransition.js';
 import { initFooterMountains } from './footerMountains.js';
+import { initDitherMascots } from './ditherMascots.js';
+import { initWorkCarousel } from './workCarousel.js';
 
 export function initSite() {
   initI18n();
@@ -19,11 +21,15 @@ export function initSite() {
 
   const destroyTabBar = initTabBar();
   const destroyFooterMountains = initFooterMountains();
+  const destroyDitherMascots = initDitherMascots();
+  const destroyWorkCarousel = initWorkCarousel();
   initPageTransition();
 
   return () => {
     controller.abort();
     destroyTabBar();
     destroyFooterMountains();
+    destroyDitherMascots();
+    destroyWorkCarousel();
   };
 }

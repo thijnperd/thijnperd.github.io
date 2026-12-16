@@ -1224,6 +1224,12 @@ export class HeroScene {
         return;
       }
 
+      if (part === 'mascot') {
+        interact.mascotPulse = 1;
+        this.sound.playOrbChime(2);
+        return;
+      }
+
       if (part === 'laptop') {
         if (canZoom) {
           this._enterZoom('laptop');
