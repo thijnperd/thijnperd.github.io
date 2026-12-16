@@ -2349,12 +2349,20 @@ html[data-phase="dawn"] .ts__end--bottom {
 
 .section__title-row,
 .section__aside-row,
-.page-head-mascot,
-.cv__section-head {
+.page-head-mascot {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.25rem;
+}
+
+.cv__section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1.5rem;
+  min-inline-size: 0;
 }
 
 .colophon-pierre {
@@ -2395,9 +2403,9 @@ html[data-phase="dawn"] .ts__end--bottom {
   height: 4.7rem;
 }
 
-.mascot-cameo--mug {
-  width: clamp(5.75rem, 9.5vw, 7.5rem);
-  height: clamp(7.5rem, 12.4vw, 9.8rem);
+.mascot-cameo--about {
+  width: clamp(5.5rem, 9vw, 7.25rem);
+  height: clamp(7.2rem, 11.8vw, 9.5rem);
 }
 
 .mascot-cameo--laptop {
@@ -2422,10 +2430,13 @@ html[data-phase="dawn"] .ts__end--bottom {
 }
 
 .mascot-cameo--case {
+  order: -1;
+  position: relative;
+  z-index: 2;
   align-self: flex-end;
-  width: clamp(6.75rem, 11vw, 9.25rem);
-  height: clamp(8rem, 12.6vw, 10.5rem);
-  margin-top: 0.5rem;
+  width: clamp(6.5rem, 10vw, 8.5rem);
+  height: clamp(7.4rem, 11.4vw, 9.6rem);
+  margin: 0 1.25rem -1.06rem 0;
 }
 
 .mascot-cameo--sitting {
@@ -4467,7 +4478,8 @@ html[data-scheme="night"] .footer-horizon__wordmark {
   border-top: 1px solid var(--line);
 }
 
-.cv__section > h2 {
+.cv__section > h2,
+.cv__section-head > h2 {
   padding-top: 0.2rem;
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -4690,7 +4702,8 @@ html[data-scheme="night"] .footer-horizon__wordmark {
     page-break-inside: avoid;
   }
 
-  .cv__section > h2 {
+  .cv__section > h2,
+  .cv__section-head > h2 {
     padding-top: 1.5pt;
     font-size: 7.25pt;
     color: #9a3220 !important;

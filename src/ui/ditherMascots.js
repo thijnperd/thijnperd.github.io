@@ -1,10 +1,7 @@
 // Little Pierre — TOD-adapting 8×8 Bayer dithered mascot cameos scattered across the site.
-// Little Pierre's body smoothly shifts color with the hour (dawn berry, morning cobalt,
-// midday emerald, dusk tangerine, midnight moonlit blue), while his props (paintbrush,
-// checkerboard, flashcards, magnifying glass, silver laptop, golden stars, sunglasses,
-// mug, book, and app-icon squircle) render in crisp true-color 8×8 Bayer halftone.
-// Supports live TOD pose swaps (`data-dither-mascot-day` / `data-dither-mascot-night`)
-// and zero-loop IntersectionObserver gating.
+// Little Pierre's body smoothly shifts color with the hour while his props render in
+// crisp true-color 8×8 Bayer halftone. Clean studio-backdrop + floor-shadow removal and
+// edge-defringing prevent white outlines in dark mode.
 
 import { packRgba, readMascotTodPalette } from './mascotPalette.js';
 
@@ -31,7 +28,6 @@ const POSE_SRC = {
   sleeping: '/mascot-sleeping.png',
   peeking: '/mascot-peeking.png',
   hello: '/mascot-hello.png',
-  mug: '/mascot-mug.png',
   lean: '/mascot-lean.png',
   reading: '/mascot-reading.png',
   icon: '/mascot-icon.png',
@@ -42,18 +38,6 @@ const POSE_SRC = {
   stars: '/mascot-stars.png',
   cool: '/mascot-cool.png',
 };
-
-const STRICT_WHITE_POSES = new Set([
-  'sleeping',
-  'reading',
-  'study',
-  'artist',
-  'detective',
-  'laptop',
-  'stars',
-  'cool',
-  'icon',
-]);
 
 const imageCache = new Map();
 
@@ -129,7 +113,17 @@ function extractCameoSprite(canvas, img, pose) {
   let head = 0;
   let tail = 0;
 
-  const strictWhite = STRICT_WHITE_POSES.has(pose);
+  // Protected zones where light/neutral props intentionally live near the exterior.
+  const isProtectedPropZone = (x, y) => {
+    if (pose === 'sleeping') return y < rows * 0.45 && x < cols * 0.42; // floating Zs
+    if (pose === 'reading') return y > rows * 0.72 && x > cols * 0.48; // cream book
+    if (pose === 'study') return y > rows * 0.7 && x > cols * 0.5; // flashcards + pencil
+    if (pose === 'laptop') return y > rows * 0.46 && y < rows * 0.8 && x > cols * 0.42; // silver laptop
+    if (pose === 'artist') return y > rows * 0.2 && y < rows * 0.58 && x > cols * 0.7; // checkerboard tile
+    if (pose === 'stars') return y < rows * 0.36 && x > cols * 0.45; // golden constellation
+    return false;
+  };
+
   const looksLikeBg = (idx) => {
     const o = idx * 4;
     if (data[o + 3] < 24) return true;
@@ -140,28 +134,23 @@ function extractCameoSprite(canvas, img, pose) {
     const minC = Math.min(r, g, b);
     const chroma = maxC - minC;
     const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+    const x = idx % cols;
+    const y = (idx - x) / cols;
 
-    if (pose === 'stars') {
-      // Preserve faint warm golden constellation aura above Little Pierre.
-      const y = (idx / cols) | 0;
-      if (y < rows * 0.38) return luma > 0.965 && chroma < 8;
-      return (luma > 0.925 && chroma < 14) || (y > rows * 0.8 && luma > 0.86 && chroma < 12);
+    if (pose === 'stars' && isProtectedPropZone(x, y)) {
+      return luma > 0.965 && chroma < 8;
     }
 
-    if (strictWhite) {
-      const y = (idx / cols) | 0;
-      if (luma > 0.925 && chroma < 14) return true;
-      // Soft ambient studio floor shadow beneath feet (skip where low props sit).
-      if (pose !== 'reading' && pose !== 'study' && pose !== 'icon' && y > rows * 0.82 && luma > 0.85 && chroma < 10) {
-        return true;
-      }
-      return false;
+    if (isProtectedPropZone(x, y)) {
+      return luma > 0.935 && chroma < 12;
     }
 
-    const blueLead = b - Math.max(r, g);
-    const warmLead = r - b;
-    if (pose === 'mug' && warmLead > 16) return false;
-    return blueLead < 20 && luma > 0.78 && chroma < 24;
+    // Outside protected prop zones: remove pure white studio backdrop AND soft neutral gray
+    // contact shadows under feet/belly so dark mode never gets white puddles around Little Pierre.
+    if (luma > 0.91 && chroma < 16) return true;
+    if (pose !== 'icon' && chroma < 24 && luma > 0.62) return true;
+    if (pose !== 'icon' && y > rows * 0.72 && chroma < 28 && luma > 0.45) return true;
+    return false;
   };
 
   const enqueue = (idx) => {
@@ -189,36 +178,41 @@ function extractCameoSprite(canvas, img, pose) {
     if (y + 1 < rows) enqueue(idx + cols);
   }
 
-  // Peel 1px bright anti-aliased fringe against white studio edges.
-  const fringe = new Uint8Array(total);
-  for (let y = 1; y < rows - (flushBottom ? 0 : 1); y += 1) {
-    for (let x = 1; x < cols - 1; x += 1) {
-      const idx = y * cols + x;
-      if (isBg[idx]) continue;
-      const touchesBg = isBg[idx - 1]
-        || isBg[idx + 1]
-        || isBg[idx - cols]
-        || (y + 1 < rows && isBg[idx + cols]);
-      if (touchesBg) {
+  // Two-pass anti-aliased edge defringe: strips bright blended halo pixels against the
+  // white studio render so Little Pierre has zero white outline in dark mode.
+  for (let pass = 0; pass < 2; pass += 1) {
+    const fringe = new Uint8Array(total);
+    for (let y = 1; y < rows - (flushBottom ? 0 : 1); y += 1) {
+      for (let x = 1; x < cols - 1; x += 1) {
+        const idx = y * cols + x;
+        if (isBg[idx] || isProtectedPropZone(x, y)) continue;
+        const touchesBg = isBg[idx - 1]
+          || isBg[idx + 1]
+          || isBg[idx - cols]
+          || (y + 1 < rows && isBg[idx + cols]);
+        if (!touchesBg) continue;
         const o = idx * 4;
         const r = data[o];
         const g = data[o + 1];
         const b = data[o + 2];
         const chroma = Math.max(r, g, b) - Math.min(r, g, b);
         const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-        const cutoff = strictWhite ? 0.89 : 0.72;
-        if (b - r < 34 && r - b < 24 && chroma < 22 && luma > cutoff) fringe[idx] = 1;
+        if (pose === 'icon') {
+          if (luma > 0.58 && chroma < 24) fringe[idx] = 1;
+        } else if ((chroma < 32 && luma > 0.52) || (b - r < 48 && luma > 0.72)) {
+          fringe[idx] = 1;
+        }
       }
     }
-  }
-  for (let i = 0; i < total; i += 1) {
-    if (fringe[i]) isBg[i] = 1;
+    for (let i = 0; i < total; i += 1) {
+      if (fringe[i]) isBg[i] = 1;
+    }
   }
 
   // Pixel classes:
   // 1 = Little Pierre's body (TOD-adapting ramp)
-  // 2 = white pill eyes / floating Zs
-  // 3 = true-color RGB Bayer prop (paintbrush, checkerboard, flashcards, magnifying glass, laptop, stars, sunglasses, icon squircle, mug, book)
+  // 2 = interior white pill eyes / floating Zs
+  // 3 = true-color RGB Bayer prop
   const mask = new Uint8Array(total);
   const tone = new Float32Array(total);
   const rgb = new Uint8Array(total * 3);
@@ -237,24 +231,29 @@ function extractCameoSprite(canvas, img, pose) {
       const minC = Math.min(r, g, b);
       const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
 
-      // Little Pierre's signature royal/sky cobalt blue (cleanly distinct from teal, purple, charcoal, silver, gold, amber, terracotta).
-      const isPierreBlue = (b > g + 8 && b > r + 24)
-        || (pose !== 'icon' && pose !== 'cool' && pose !== 'laptop' && b > r + 14 && b > g + 4 && luma < 0.45);
+      const touchesBg = (x > 0 && isBg[idx - 1])
+        || (x + 1 < cols && isBg[idx + 1])
+        || (y > 0 && isBg[idx - cols])
+        || (y + 1 < rows && isBg[idx + cols]);
+
+      const isFloatingZ = pose === 'sleeping' && y < rows * 0.45 && x < cols * 0.42;
+
+      // Little Pierre's cobalt blue body (and slightly desaturated anti-aliased blue rims).
+      const isPierreBlue = (b > g + 8 && b > r + 22)
+        || (touchesBg && !isProtectedPropZone(x, y) && pose !== 'icon' && b > r + 8 && b >= g)
+        || (pose !== 'icon' && pose !== 'cool' && pose !== 'laptop' && b > r + 14 && b > g + 4 && luma < 0.46);
 
       if (isPierreBlue) {
         mask[idx] = 1;
-        tone[idx] = Math.min(1, Math.max(0, (luma - 0.12) / 0.56));
+        // Gently pull down any bright anti-aliased edge pixel so rims never flash pale on dark mode.
+        const rawTone = Math.min(1, Math.max(0, (luma - 0.12) / 0.56));
+        tone[idx] = touchesBg ? Math.min(rawTone, 0.58) : rawTone;
       } else if (
-        sat < 0.26
-        && luma > 0.62
-        && !(pose === 'laptop' && y > rows * 0.5)
-        && !(pose === 'reading' && y > rows * 0.72)
-        && !(pose === 'study' && y > rows * 0.68)
-        && !(pose === 'artist' && x > cols * 0.72)
-        && !(pose === 'stars' && y < rows * 0.32)
+        isFloatingZ
+        || (!touchesBg && sat < 0.26 && luma > 0.62 && !isProtectedPropZone(x, y))
       ) {
         mask[idx] = 2;
-        tone[idx] = Math.min(1, Math.max(0, (luma - 0.6) / 0.36));
+        tone[idx] = Math.min(1, Math.max(0, (luma - 0.58) / 0.36));
       } else {
         mask[idx] = 3;
         rgb[idx * 3] = r;
