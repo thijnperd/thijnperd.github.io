@@ -2445,11 +2445,6 @@ html[data-phase="dawn"] .ts__end--bottom {
   margin: 0 0.75rem -1.06rem 0;
 }
 
-.mascot-cameo--sitting {
-  width: clamp(9.25rem, 16vw, 13.75rem);
-  height: clamp(10.5rem, 18.2vw, 15.6rem);
-}
-
 .mascot-cameo--peeking {
   position: absolute;
   bottom: calc(100% - 1px);
@@ -2735,13 +2730,6 @@ html[data-phase="dawn"] .ts__end--bottom {
 .contact__inner {
   max-width: var(--maxw);
   margin-inline: auto;
-}
-
-.contact__head-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
 }
 
 .contact__title {
