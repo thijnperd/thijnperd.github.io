@@ -38,6 +38,9 @@ const POSE_SRC = {
   stars: '/mascot-stars.png',
   cool: '/mascot-cool.png',
   w3plan: '/mascot-w3plan.png',
+  papersplease: '/mascot-papersplease.png',
+  cortex: '/mascot-cortex.png',
+  'dither-studio': '/mascot-dither-studio.png',
 };
 
 const imageCache = new Map();
@@ -119,6 +122,8 @@ function extractCameoSprite(canvas, img, pose) {
 
   // Protected zones where light/neutral props intentionally live near the exterior.
   const isProtectedPropZone = (x, y) => {
+    const nx = (x - dx) / Math.max(dw, 1);
+    const ny = (y - dy) / Math.max(dh, 1);
     if (pose === 'sleeping') return y < rows * 0.45 && x < cols * 0.42; // floating Zs
     if (pose === 'reading') return y > rows * 0.72 && x > cols * 0.48; // cream book
     if (pose === 'study') return y > rows * 0.7 && x > cols * 0.5; // flashcards + pencil
@@ -126,6 +131,25 @@ function extractCameoSprite(canvas, img, pose) {
     if (pose === 'w3plan') return y > rows * 0.66 && x > cols * 0.18 && x < cols * 0.54; // trio laptop
     if (pose === 'artist') return y > rows * 0.2 && y < rows * 0.58 && x > cols * 0.7; // checkerboard tile
     if (pose === 'stars') return y < rows * 0.36 && x > cols * 0.45; // golden constellation
+    if (pose === 'papersplease') return ny < 0.25 || nx > 0.72; // police cap + STOP sign
+    if (pose === 'cortex') return ny < 0.22 || (ny > 0.43 && nx > 0.44); // pith helmet + treasure map
+    if (pose === 'dither-studio') return ny < 0.19 || nx < 0.20 || ny > 0.45; // cap + CMYK roller + apron
+    return false;
+  };
+
+  // True-color dark/cyan props that must never be absorbed into Little Pierre's TOD cobalt body.
+  const isNonBodyProp = (x, y, r, g, b, luma) => {
+    const nx = (x - dx) / Math.max(dw, 1);
+    const ny = (y - dy) / Math.max(dh, 1);
+    if (pose === 'papersplease') {
+      return ny < 0.255 && (b - r < 72 || luma < 0.36);
+    }
+    if (pose === 'dither-studio') {
+      if (ny < 0.25 && (b - r < 72 || luma < 0.38)) return true; // charcoal cap
+      if (nx < 0.20 && ny > 0.32 && ny < 0.58) return true; // floating CMYK paint roller
+      if (ny > 0.52 && ny < 0.85 && nx > 0.46 && (g > 125 || b - g < 60)) return true; // apron cyan splatter
+      if (g > 130 && (b - g) < 52) return true; // bright cyan paint accents
+    }
     return false;
   };
 
@@ -255,9 +279,11 @@ function extractCameoSprite(canvas, img, pose) {
       const isFloatingZ = pose === 'sleeping' && y < rows * 0.45 && x < cols * 0.42;
 
       // Little Pierre's cobalt blue body (and slightly desaturated anti-aliased blue rims).
-      const isPierreBlue = (b > g + 8 && b > r + 22)
+      const isPierreBlue = !isNonBodyProp(x, y, r, g, b, luma) && (
+        (b > g + 8 && b > r + 22)
         || (touchesBg && !isProtectedPropZone(x, y) && pose !== 'icon' && b > r + 8 && b >= g)
-        || (pose !== 'icon' && pose !== 'cool' && pose !== 'laptop' && b > r + 14 && b > g + 4 && luma < 0.46);
+        || (pose !== 'icon' && pose !== 'cool' && pose !== 'laptop' && pose !== 'papersplease' && pose !== 'dither-studio' && b > r + 14 && b > g + 4 && luma < 0.46)
+      );
 
       if (isPierreBlue) {
         mask[idx] = 1;
