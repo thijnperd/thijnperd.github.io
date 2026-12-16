@@ -24,6 +24,9 @@ export function initWorkCarousel() {
   let rafId = 0;
   let drag = null;
   let suppressClickUntil = 0;
+  const motionQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -46,6 +49,10 @@ export function initWorkCarousel() {
       const isCurrent = i === active;
       panels[i].classList.toggle('is-active', isCurrent);
       panels[i].hidden = !isCurrent;
+    }
+    for (let i = 0; i < slides.length; i += 1) {
+      const link = slides[i].querySelector('.work-slide__link');
+      if (link) link.tabIndex = i === active ? 0 : -1;
     }
     for (let i = 0; i < tabs.length; i += 1) {
       const isCurrent = i === active;
@@ -114,7 +121,7 @@ export function initWorkCarousel() {
     const stepPx = getStepPx();
     scroller.scrollTo({
       left: Math.round(target * stepPx),
-      behavior: instant ? 'auto' : 'smooth',
+      behavior: instant || motionQuery?.matches ? 'auto' : 'smooth',
     });
     syncDetails(target);
   };
@@ -195,6 +202,9 @@ export function initWorkCarousel() {
   }
 
   root.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
     if (event.key === 'ArrowRight') {
       event.preventDefault();
       scrollToIndex(active + 1);

@@ -98,7 +98,7 @@ Language: de
 
 ### Section 3 — "Was tatsächlich drinsteckt"
 [h2] Was tatsächlich drinsteckt
-[li] 46 Dither-Algorithmen, von geordneten Mustern bis zur Fehlerdiffusion.
+[li] 52 Dither-Algorithmen, von geordneten Mustern bis zur Fehlerdiffusion.
 [li] 30 integrierte Farbsets sowie fünf installierbare Palettenpakete mit 25 weiteren Paletten.
 [li] Ebenen pro Objekt im Desktop-Build, sodass Motiv und Hintergrund unterschiedlich gedithert werden können.
 [li] Ein Stapel aus bis zu 25 Effekten, jeweils mit eigener Stärke und eigenem Modus.
@@ -149,8 +149,8 @@ Language: de
 [spec · Stack] Rust, axum, WebGL2
 [spec · Status] Windows-Desktop-App, statische Web-Demo
 [outcome] Ein Vault mit 500 Notizen und 5,000 Links.
-[alt] Die Brain-Ansicht von Cortex mit einem 328-Notizen-Vault als 3D-Kortexoberfläche mit Ordnerclustern und Wikilink-Bahnen.
-[caption] Die Brain-Ansicht: ein 328-Notizen-Vault, gefaltet zu einer Kortexoberfläche, mit Ordnern als Clustern und Wikilinks als Bahnen dazwischen.
+[alt] Die Brain-Ansicht von Cortex mit einem 332-Notizen-Vault als 3D-Kortexoberfläche mit Ordnerclustern und Wikilink-Bahnen.
+[caption] Die Brain-Ansicht: ein 332-Notizen-Vault, gefaltet zu einer Kortexoberfläche, mit Ordnern als Clustern und Wikilinks als Bahnen dazwischen.
 
 ### Section 1 — "Notizen wachsen über Ordner hinaus"
 [h2] Notizen wachsen über Ordner hinaus

@@ -80,9 +80,15 @@ const CANONICAL_TARGETS = [
   'colophon',
 ];
 
+const LOCALIZED_PAGE_PATHS = new Set(['/writing/', '/cv/']);
+
 function resolveLocalizedPath(englishPath) {
   const lang = getLanguage();
-  if (lang && lang !== 'en' && TRANSLATED_PAGES[lang]?.[englishPath]) {
+  if (
+    lang &&
+    lang !== 'en' &&
+    (TRANSLATED_PAGES[lang]?.[englishPath] || LOCALIZED_PAGE_PATHS.has(englishPath))
+  ) {
     return `/${lang}${englishPath}`;
   }
   return englishPath;
@@ -440,6 +446,9 @@ export class HeroScene {
     }
     if (part === 'laptop') {
       this.workstation.terminal.isZoomed = false;
+      this.workstation.terminal.shellActive = false;
+      this.workstation.terminal.inputBuffer = '';
+      this.workstation.terminal.dirty = true;
       if (this.workstation.terminal.hoverControl) {
         this.workstation.terminal.hoverControl = null;
         this.workstation.terminal.dirty = true;

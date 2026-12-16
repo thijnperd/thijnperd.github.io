@@ -6,15 +6,16 @@ Copy everything below the line into a new chat with a capable model, attach
 ---
 
 You are translating the long-form copy of a personal portfolio site written by Thijn Köhne, a Dutch
-software developer. The site is already translated into Dutch and German everywhere except its seven
+software developer. The site is already translated into Dutch and German everywhere except its eight
 long-form documents, which are still English-only. Your job is to produce those translations.
 
 ## What you get
 
 - An attached file, `case-studies-and-essays.md`. It contains every translatable string from seven
-  pages: four project case studies and three essays. It is the **only** source of truth for the text.
+  pages: five project case studies and three essays. It is the **only** source of truth for the text.
 - The live pages, if you want context for a screenshot or a diagram caption:
   - https://thijnperd.github.io/work/dither-studio/
+  - https://thijnperd.github.io/work/hilt/
   - https://thijnperd.github.io/work/cortex/
   - https://thijnperd.github.io/work/w3plan/
   - https://thijnperd.github.io/work/papersplease/
@@ -120,7 +121,7 @@ and his negatives ("no account", "nothing leaves the machine") — they carry th
 - Anything inside backticks (`index.html`, `process()`, `cargo run -p cortex -- serve ./vault`,
   `gl_FragCoord`, `2.0 × dpr`, …), file paths, URLs and e-mail addresses.
 - Numbers, units and identifiers: 8×8, 14 levels, 1080p, 24 fps, 5,523 notes, 24,151 links, 643 PTA
-  components, 29 subjects, 291 dates, 133 test moments, 8+, 46 algorithms, 25 effects. Use the locale
+  components, 29 subjects, 291 dates, 133 test moments, 8+, 52 algorithms, 25 effects. Use the locale
   convention for thousands separators where the source uses one (Dutch and German: `5.523`), but do
   not change the value.
 - Dates: 27 Nov 2026 stays a date; write it the way the locale writes dates (`27 nov 2026` in Dutch,

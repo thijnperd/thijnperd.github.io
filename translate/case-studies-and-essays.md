@@ -125,7 +125,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Section 3 — "What is actually in it"
 [h2] What is actually in it
-[li] 46 dither algorithms, from ordered patterns to error diffusion.
+[li] 52 dither algorithms, from ordered patterns to error diffusion.
 [li] 30 built-in ink sets, plus five installable palette packs that add 25 palettes.
 [li] Per-object layers on the desktop build, so a subject and a background can dither differently.
 [li] A stack of up to 25 effects, each with its own amount and mode.
@@ -176,8 +176,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [spec · Stack] Rust, axum, WebGL2
 [spec · Status] Windows desktop app, static web demo
 [outcome] A 500-note vault with 5,000 links.
-[alt] Cortex Brain view showing a 328-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts.
-[caption] The Brain view: a 328-note vault folded into a cortical surface, with folders as clusters and wikilinks as tracts between them.
+[alt] Cortex Brain view showing a 332-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts.
+[caption] The Brain view: a 332-note vault folded into a cortical surface, with folders as clusters and wikilinks as tracts between them.
 
 ### Section 1 — "Notes outgrow folders"
 [h2] Notes outgrow folders

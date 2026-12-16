@@ -493,10 +493,28 @@ export function initNotFoundSignal(canvas) {
     });
   };
 
+  let intersectionObserver = null;
+  let resizeObserver = null;
+  let tornDown = false;
+
+  const teardown = () => {
+    if (tornDown) return;
+    tornDown = true;
+    stop();
+    if (resizeFrame) {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = 0;
+    }
+    intersectionObserver?.disconnect();
+    resizeObserver?.disconnect();
+    window.removeEventListener('resize', scheduleBuild);
+    document.removeEventListener('visibilitychange', sync);
+    window.removeEventListener('thijnperd:themechange', onThemeChange);
+  };
+
   const onThemeChange = () => {
     if (!canvas.isConnected) {
-      stop();
-      window.removeEventListener('thijnperd:themechange', onThemeChange);
+      teardown();
       return;
     }
     palette = readThemePalette();
@@ -522,24 +540,18 @@ export function initNotFoundSignal(canvas) {
     render(time);
   });
 
-  const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(scheduleBuild) : null;
+  resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(scheduleBuild) : null;
   if (resizeObserver) {
     resizeObserver.observe(canvas);
   } else {
     window.addEventListener('resize', scheduleBuild, { passive: true });
   }
 
-  if (reduceMotion || saveData) return;
-
-  const intersectionObserver = 'IntersectionObserver' in window
+  intersectionObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver(
       (entries) => {
         if (!canvas.isConnected) {
-          stop();
-          intersectionObserver.disconnect();
-          resizeObserver?.disconnect();
-          document.removeEventListener('visibilitychange', sync);
-          window.removeEventListener('thijnperd:themechange', onThemeChange);
+          teardown();
           return;
         }
         visible = entries[0]?.isIntersecting ?? true;

@@ -324,7 +324,14 @@
             </div>
           </header>
 
-          <div class="work-carousel" data-work-carousel>
+          <div
+            class="work-carousel"
+            data-work-carousel
+            role="region"
+            data-i18n-attr="aria-label:home.carouselAria;aria-roledescription:home.carouselRole"
+            aria-label="Horizontales Karussell mit ausgewählten Projekten"
+            aria-roledescription="Karussell"
+          >
             <div class="work-carousel__scroller" data-carousel-scroller tabindex="0" data-i18n-attr="aria-label:home.carouselAria" aria-label="Horizontales Karussell mit ausgewählten Projekten">
               <div class="work-carousel__track">
                 <div class="work-carousel__snaps" aria-hidden="true">
@@ -352,7 +359,8 @@
                           sizes="(max-width: 960px) 84vw, 680px"
                           width="1440"
                           height="900"
-                          alt="Dither Studio editor showing a dithered artwork on a dark canvas with algorithm, palette, and effect controls in the left panel."
+                          alt="Dither-Studio-Editor mit einem geditherten Kunstwerk auf dunkler Arbeitsfläche und Steuerung für Algorithmus, Palette und Effekte im linken Bereich."
+                          data-i18n-attr="alt:home.slideDitherAlt"
                           loading="lazy"
                           decoding="async"
                           fetchpriority="low"
@@ -383,7 +391,8 @@
                           sizes="(max-width: 960px) 84vw, 680px"
                           width="1440"
                           height="900"
-                          alt="Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox."
+                          alt="Hilt v3 Today-Ansicht unter macOS mit der Vier-Bereiche-Seitenleiste, der 14-Tage-Budgetleiste, dem täglichen FSRS-Wiederholungsblock, Lernaufgaben und dem Posteingang."
+                          data-i18n-attr="alt:home.slideHiltAlt"
                           loading="lazy"
                           decoding="async"
                           fetchpriority="low"
@@ -416,7 +425,8 @@
                           sizes="(max-width: 960px) 84vw, 680px"
                           width="1440"
                           height="900"
-                          alt="Cortex Brain view showing a 328-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts."
+                          alt="Cortex Brain-Ansicht mit einem 332-Notizen-Vault als 3D-Kortexoberfläche mit Ordnerclustern und Wikilink-Bahnen."
+                          data-i18n-attr="alt:home.slideCortexAlt"
                           loading="lazy"
                           decoding="async"
                           fetchpriority="low"
@@ -449,7 +459,8 @@
                           sizes="(max-width: 960px) 84vw, 680px"
                           width="1440"
                           height="900"
-                          alt="W3Plan weekly calendar showing scheduled school exams, domain study blocks, and upcoming test cards in the left sidebar."
+                          alt="W3Plan Wochenkalender mit geplanten Schultests, Lernblöcken nach Fach und anstehenden Testkarten in der linken Seitenleiste."
+                          data-i18n-attr="alt:home.slideW3planAlt"
                           loading="lazy"
                           decoding="async"
                           fetchpriority="low"
@@ -482,7 +493,8 @@
                           sizes="(max-width: 960px) 84vw, 680px"
                           width="1440"
                           height="900"
-                          alt="PapersPlease terminal UI showing six in-scope research papers, relevance scores, open-access and Sci-Hub links, and the abstract detail pane."
+                          alt="PapersPlease Terminal-UI mit sechs relevanten Forschungsarbeiten, Relevanzwerten, Open-Access- und Sci-Hub-Links sowie dem Abstract-Detailbereich."
+                          data-i18n-attr="alt:home.slidePapersAlt"
                           loading="lazy"
                           decoding="async"
                           fetchpriority="low"
@@ -576,7 +588,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <span data-i18n="home.linkWebApp">Web-App</span> <span class="visually-hidden">for Dither Studio</span
+                        <span data-i18n="home.linkWebApp">Web-App</span> <span class="visually-hidden" data-i18n="home.linkForDither">für Dither Studio</span
                         ><span aria-hidden="true">↗</span>
                       </a>
                       <a
@@ -584,7 +596,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <span data-i18n="home.linkLaunchFilm">Launch-Film</span> <span class="visually-hidden">for Dither Studio</span
+                        <span data-i18n="home.linkLaunchFilm">Launch-Film</span> <span class="visually-hidden" data-i18n="home.linkForDither">für Dither Studio</span
                         ><span aria-hidden="true">↗</span>
                       </a>
                       <a
@@ -592,7 +604,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        GitHub <span class="visually-hidden">repository for Dither Studio</span
+                        GitHub <span class="visually-hidden" data-i18n="home.linkRepoDither">Repository für Dither Studio</span
                         ><span aria-hidden="true">↗</span>
                       </a>
                     </div>
@@ -653,7 +665,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <span data-i18n="home.linkLiveDemo">Live-Demo</span> <span class="visually-hidden">for Cortex</span
+                        <span data-i18n="home.linkLiveDemo">Live-Demo</span> <span class="visually-hidden" data-i18n="home.linkForCortex">für Cortex</span
                         ><span aria-hidden="true">↗</span>
                       </a>
                       <a
@@ -661,7 +673,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        GitHub <span class="visually-hidden">repository for Cortex</span
+                        GitHub <span class="visually-hidden" data-i18n="home.linkRepoCortex">Repository für Cortex</span
                         ><span aria-hidden="true">↗</span>
                       </a>
                     </div>
@@ -698,7 +710,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <span data-i18n="home.linkWalkthrough">Walkthrough</span> <span class="visually-hidden">for W3Plan</span
+                        <span data-i18n="home.linkWalkthrough">Walkthrough</span> <span class="visually-hidden" data-i18n="home.linkForW3plan">für W3Plan</span
                         ><span aria-hidden="true">↗</span>
                       </a>
                       <a
@@ -706,7 +718,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <span data-i18n="home.linkInstallersRepo">Installer-Repo</span> <span class="visually-hidden">for W3Plan</span><span aria-hidden="true">↗</span>
+                        <span data-i18n="home.linkInstallersRepo">Installer-Repo</span> <span class="visually-hidden" data-i18n="home.linkForW3plan">für W3Plan</span><span aria-hidden="true">↗</span>
                       </a>
                     </div>
                   </div>
@@ -742,7 +754,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        GitHub <span class="visually-hidden">repository for PapersPlease</span
+                        GitHub <span class="visually-hidden" data-i18n="home.linkRepoPapers">Repository für PapersPlease</span
                         ><span aria-hidden="true">↗</span>
                       </a>
                     </div>

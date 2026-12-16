@@ -98,7 +98,7 @@ Language: nl
 
 ### Section 3 — "Wat er daadwerkelijk in zit"
 [h2] Wat er daadwerkelijk in zit
-[li] 46 ditheralgoritmes, van geordende patronen tot foutdiffusie.
+[li] 52 ditheralgoritmes, van geordende patronen tot foutdiffusie.
 [li] 30 ingebouwde inktsets, plus vijf installeerbare paletpakketten die 25 extra paletten toevoegen.
 [li] Lagen per object in de desktopversie, zodat onderwerp en achtergrond elk anders geditherd kunnen worden.
 [li] Een stapel van maximaal 25 effecten, elk met eigen sterkte en modus.
@@ -149,8 +149,8 @@ Language: nl
 [spec · Stack] Rust, axum, WebGL2
 [spec · Status] Windows-desktop-app, statische webdemo
 [outcome] Een kluis van 500 notities met 5,000 links.
-[alt] De Brain-weergave van Cortex met een kluis van 328 notities weergegeven als een 3D-hersenschors met mapclusters en wikilink-banen.
-[caption] De Brain-weergave: een kluis van 328 notities gevouwen tot een hersenschors, met mappen als clusters en wikilinks als banen ertussen.
+[alt] De Brain-weergave van Cortex met een kluis van 332 notities weergegeven als een 3D-hersenschors met mapclusters en wikilink-banen.
+[caption] De Brain-weergave: een kluis van 332 notities gevouwen tot een hersenschors, met mappen als clusters en wikilinks als banen ertussen.
 
 ### Section 1 — "Notities ontgroeien mappen"
 [h2] Notities ontgroeien mappen
