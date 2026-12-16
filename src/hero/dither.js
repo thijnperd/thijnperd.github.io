@@ -7,10 +7,11 @@ export const DitherShader = {
   uniforms: {
     tDiffuse: { value: null },
     uResolution: { value: new THREE.Vector2(1, 1) },
-    uPixelSize: { value: 2.0 },
-    uLevels: { value: 12.0 },
-    uStrength: { value: 1.0 },
-    uVignette: { value: 0.17 },
+    uPixelSize: { value: 1.6 },
+    uLevels: { value: 14.0 },
+    uStrength: { value: 0.82 },
+    uEdgePreserve: { value: 0.72 },
+    uVignette: { value: 0.11 },
     uTime: { value: 0 },
   },
 
@@ -28,6 +29,7 @@ export const DitherShader = {
     uniform float uPixelSize;
     uniform float uLevels;
     uniform float uStrength;
+    uniform float uEdgePreserve;
     uniform float uVignette;
     uniform float uTime;
     varying vec2 vUv;
@@ -40,28 +42,42 @@ export const DitherShader = {
     #define bayer4(a) (bayer2(0.5 * (a)) * 0.25 + bayer2(a))
     #define bayer8(a) (bayer4(0.5 * (a)) * 0.25 + bayer2(a))
 
-    float paperGrain(vec2 p) {
-      return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    float luma(vec3 c) {
+      return dot(c, vec3(0.2126, 0.7152, 0.0722));
     }
 
     void main() {
-      // Snap to a device-pixel block so the dither grid is stable and crisp.
-      vec2 block = floor(gl_FragCoord.xy / uPixelSize);
-      vec2 blockUv = (block * uPixelSize + uPixelSize * 0.5) / uResolution;
+      // Sample at full native resolution so geometry edges and screen text stay crisp
+      // instead of blocky/unrendered, while ordered Bayer cells quantise tonal gradients.
+      vec3 color = texture2D(tDiffuse, vUv).rgb;
 
-      vec3 color = texture2D(tDiffuse, blockUv).rgb;
+      // Local contrast detection: keep high-contrast micro-detail (terminal glyphs,
+      // notebook ink, sharp silhouettes) crisp and unclouded while dithering smooth tones.
+      vec2 texel = 1.0 / max(uResolution, vec2(1.0));
+      float lC = luma(color);
+      float lR = luma(texture2D(tDiffuse, vUv + vec2(texel.x, 0.0)).rgb);
+      float lL = luma(texture2D(tDiffuse, vUv - vec2(texel.x, 0.0)).rgb);
+      float lU = luma(texture2D(tDiffuse, vUv + vec2(0.0, texel.y)).rgb);
+      float lD = luma(texture2D(tDiffuse, vUv - vec2(0.0, texel.y)).rgb);
+      float edge = max(max(abs(lC - lR), abs(lC - lL)), max(abs(lC - lU), abs(lC - lD)));
+      float detailMask = smoothstep(0.045, 0.22, edge) * uEdgePreserve;
 
-      // Perceptual vignette before quantisation (so it dithers too).
+      // Subtle perceptual vignette before quantisation so corners stay clean, not muddy.
       vec2 centred = vUv - 0.5;
-      color *= 1.0 - uVignette * dot(centred, centred) * 1.55;
+      color *= 1.0 - uVignette * dot(centred, centred) * 1.35;
 
-      float threshold = bayer8(block) - 0.5;
-      vec3 quantized = floor(color * uLevels + threshold * uStrength + 0.5) / uLevels;
+      // Zero-centred 8×8 Bayer threshold matrix on a stable device-pixel cell grid.
+      vec2 block = floor(gl_FragCoord.xy / max(uPixelSize, 1.0));
+      float threshold = (bayer8(block) + (0.5 / 64.0)) - 0.5;
 
-      // Fixed per-block grain, not per-frame: paper tooth without flicker.
-      quantized += (paperGrain(block) - 0.5) * 0.009;
+      float effStrength = uStrength * (1.0 - detailMask * 0.85);
+      float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
+      vec3 quantized = floor(color * effLevels + threshold * effStrength + 0.5) / effLevels;
 
-      gl_FragColor = vec4(clamp(quantized, 0.0, 1.0), 1.0);
+      // Preserve razor-sharp edge pixels directly so fine text never clouds up.
+      vec3 finalColor = mix(quantized, color, detailMask * 0.65);
+
+      gl_FragColor = vec4(clamp(finalColor, 0.0, 1.0), 1.0);
     }
   `,
 };
@@ -71,14 +87,11 @@ export function createDitherPass() {
 }
 
 /**
- * Keeps the dot size visually consistent across 1080p, 4K retina and phones:
- * uResolution is in device pixels and uPixelSize is scaled by DPR, so a block is
- * always ~2.2 CSS pixels. Without the DPR scale, retina screens would show a
- * nearly invisible dither grid.
+ * Keeps the ordered Bayer dot grid visually consistent across 1080p, 4K retina and phones.
  */
 export function updateDitherUniforms(pass, width, height, dpr) {
   pass.uniforms.uResolution.value.set(width * dpr, height * dpr);
-  pass.uniforms.uPixelSize.value = 2.0 * dpr;
+  pass.uniforms.uPixelSize.value = 1.6 * dpr;
 }
 
 export function setDitherPixelSize(pass, cssPixels, dpr) {

@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 
-// MSAA stays off so the dither pass gets crisp pixel clusters.
+// Crisp antialiasing feeds clean geometry edges into the ordered Bayer dither pass.
 export function initRenderer(container) {
   const renderer = new THREE.WebGLRenderer({
-    antialias: false,
+    antialias: true,
     alpha: false,
     stencil: false,
     powerPreference: 'high-performance',
   });
 
-  // Cap DPR at 1.5 to keep dither blocks crisp and save fill rate.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  // Allow up to 2x DPR so edges, terminal glyphs, and Bayer cells stay razor-sharp.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

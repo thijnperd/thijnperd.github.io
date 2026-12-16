@@ -573,8 +573,11 @@ export async function navigateWithDither(
     await mountHomePage({ isSwap: true });
   } else {
     mountSubPage();
-    if (document.querySelector('[data-notfound-canvas]')) {
-      import('../notfound.js').catch(() => {});
+    const nfCanvas = document.querySelector('[data-notfound-canvas]');
+    if (nfCanvas) {
+      import('../notfound.js')
+        .then((mod) => mod.initNotFoundSignal?.(nfCanvas))
+        .catch(() => {});
     }
   }
 

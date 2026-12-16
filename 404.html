@@ -9,32 +9,56 @@
     <meta name="color-scheme" content="light dark" />
     <script>
       (function () {
-        var h = new Date().getHours() + new Date().getMinutes() / 60;
-        var night = h < 6 || h >= 19.5;
-        document.documentElement.dataset.scheme = night ? 'night' : 'day';
-        document.documentElement.dataset.phase = night ? 'night' : 'day';
-        document.querySelector('meta[name="color-scheme"]').content = night ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = night ? '#0a0d10' : '#e4e6e1';
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
-  <body data-i18n-page="notFound">
+  <body class="notfound-page" data-i18n-page="notFound">
     <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
 
     <header class="page-bar">
-      <a class="page-bar__brand" href="/" data-i18n-attr="aria-label:ui.homeAria" aria-label="Thijn Köhne, home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" focusable="false">
-            <rect class="brand-mark__bg" width="32" height="32" />
-            <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
-            <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
-            <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
-          </svg>
-        </span>
-        <span class="page-bar__name">thijnperd</span>
-      </a>
+      <div class="page-bar__left">
+        <a class="page-bar__brand" href="/" data-i18n-attr="aria-label:ui.homeAria" aria-label="Thijn Köhne, home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false">
+              <rect class="brand-mark__bg" width="32" height="32" />
+              <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+              <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+              <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+            </svg>
+          </span>
+          <span class="page-bar__name">thijnperd</span>
+        </a>
+        <button
+          class="phase-btn"
+          type="button"
+          data-phase-cycle
+          aria-label="Cycle time of day, currently Daylight"
+        >
+          <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <circle cx="8" cy="8" r="2.8" />
+              <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+            </svg>
+          </span>
+          <span class="phase-btn__clock" data-sky-clock>12:00</span>
+          <span class="phase-btn__sep" aria-hidden="true">·</span>
+          <span class="phase-btn__label" data-status-text>Daylight</span>
+        </button>
+      </div>
       <div class="page-bar__right">
         <nav class="page-nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Primary">
           <a href="/#work" data-i18n="ui.navWork">Work</a>
@@ -50,32 +74,58 @@
       </div>
     </header>
 
-    <main class="page-main" id="main" tabindex="-1">
+    <main class="page-main notfound-main" id="main" tabindex="-1">
+      <div class="notfound-backdrop" aria-hidden="true"></div>
       <div class="page-shell page-shell--wide">
         <article class="notfound">
+          <figure class="notfound__stage">
+            <div class="notfound__frame">
+              <canvas
+                class="notfound__canvas"
+                data-notfound-canvas
+                role="img"
+                aria-label="Dithered blue mascot standing in front of a Bayer-dithered 404 backdrop"
+              ></canvas>
+            </div>
+            <figcaption class="notfound__caption">
+              <span data-i18n="notFound.mascotHint">Click mascot to hop · Bayer 8×8 live</span>
+              <span class="notfound__badge-mono">HTTP 404</span>
+            </figcaption>
+          </figure>
+
           <header class="notfound__head">
-            <p class="notfound__code" data-i18n="notFound.code">404 · Signal lost</p>
-            <h1 class="notfound__title" data-i18n="notFound.title">Off the map.</h1>
+            <p class="notfound__code" data-i18n="notFound.code">404 · Off the grid</p>
+            <h1 class="notfound__title" data-i18n="notFound.title">Lost in the dither.</h1>
             <p class="notfound__note" data-i18n="notFound.note">
-              This page does not exist, or it moved. The work, the writing and the colophon are
-              one click away.
+              This route drifted out of bounds or never existed. Our little dithered guide checked
+              the map—pick a real destination below.
             </p>
+
+            <div class="notfound__path-box">
+              <span class="notfound__path-label" data-i18n="notFound.pathLabel">Requested path</span>
+              <code class="notfound__path-value" data-notfound-path>/404</code>
+            </div>
+
+            <div class="notfound__actions">
+              <a class="btn btn--primary" href="/">
+                <span data-i18n="notFound.ctaHome">Return home</span>
+                <svg class="btn__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+                  <path d="M3.5 10h12M11 5.5l4.5 4.5-4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a class="btn btn--ghost" href="/#work">
+                <span data-i18n="notFound.ctaWork">Browse selected work</span>
+              </a>
+            </div>
+
             <nav class="notfound__links" aria-label="Where to go instead">
-              <a href="/" data-i18n="ui.home">Home</a>
-              <a href="/#work" data-i18n="notFound.navSelectedWork">Selected work</a>
+              <a href="/work/dither-studio/">Dither Studio</a>
+              <a href="/work/hilt/">Hilt</a>
               <a href="/writing/" data-i18n="ui.writing">Writing</a>
               <a href="/cv/" data-i18n="ui.cv">CV</a>
               <a href="/colophon/" data-i18n="ui.colophon">Colophon</a>
             </nav>
           </header>
-
-          <figure class="notfound__signal">
-            <canvas class="notfound__canvas" data-notfound-canvas aria-hidden="true"></canvas>
-            <figcaption class="notfound__caption">
-              <span>Request · /404</span>
-              <span>Bayer 8×8 · live</span>
-            </figcaption>
-          </figure>
         </article>
       </div>
     </main>

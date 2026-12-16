@@ -325,7 +325,7 @@
           </header>
 
           <div class="projects">
-            <article class="project project--lead">
+            <article class="project">
               <figure class="project__visual">
                 <a
                   class="project__media-link"
@@ -339,7 +339,7 @@
                     <img
                       src="/work/dither.jpg"
                       srcset="/work/dither-720.jpg 720w, /work/dither.jpg 1440w"
-                      sizes="(max-width: 900px) 92vw, 820px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                       width="1440"
                       height="900"
                       alt="Dither Studio editor showing a dithered artwork on a dark canvas with algorithm, palette, and effect controls in the left panel."
@@ -351,6 +351,10 @@
                 </a>
               </figure>
               <div class="project__body">
+                <div class="project__eyebrow">
+                  <span class="project__index" aria-hidden="true">01</span>
+                  <span class="project__kind" data-i18n="home.kindWebDesktop">Web &amp; Desktop</span>
+                </div>
                 <div class="project__head">
                   <h3>
                     <a
@@ -360,14 +364,12 @@
                       >Dither Studio</a
                     >
                   </h3>
-                  <span class="project__kind" data-i18n="home.kindWebDesktop">Web &amp; Desktop</span>
                 </div>
                 <p class="project__desc" data-i18n="home.ditherDesc">Een offline dithering-pers voor afbeeldingen, video en tekstrasters met ingebouwde en eigen paletten, objectlagen in de desktopversie en instelbare effecten rechtstreeks vanuit een map.</p>
-                <ul class="project__stats">
-                  <li><strong>46</strong><span data-i18n="home.ditherStat0">algoritmen</span></li>
-                  <li><strong>25</strong><span data-i18n="home.ditherStat1">effecten</span></li>
-                  <li><strong>0</strong><span data-i18n="home.ditherStat2">runtime deps</span></li>
-                </ul>
+                <div class="project__why">
+                  <span class="project__why-label" data-i18n="home.whyLabel">Waarom</span>
+                  <p data-i18n="home.ditherWhy">Gebouwd omdat de meeste dithering-tools via de cloud werken of rasters als gimmick behandelen—dit maakt van dithering een directe offline drukpers op lokale bestanden.</p>
+                </div>
                 <div class="project__links">
                   <a href="/nl/work/dither-studio/" data-track="case-dither-studio"
                     ><span data-i18n="home.linkCaseStudy">Casestudy</span> <span aria-hidden="true">→</span></a
@@ -412,12 +414,12 @@
                     <source
                       type="image/webp"
                       srcset="/work/hilt-720.webp 720w, /work/hilt.webp 1440w"
-                      sizes="(max-width: 900px) 92vw, 640px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                     />
                     <img
                       src="/work/hilt.jpg"
                       srcset="/work/hilt-720.jpg 720w, /work/hilt.jpg 1440w"
-                      sizes="(max-width: 900px) 92vw, 640px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                       width="1440"
                       height="900"
                       alt="Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox."
@@ -429,18 +431,20 @@
                 </a>
               </figure>
               <div class="project__body">
+                <div class="project__eyebrow">
+                  <span class="project__index" aria-hidden="true">02</span>
+                  <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Local-first</span>
+                </div>
                 <div class="project__head">
                   <h3>
                     <a href="/nl/work/hilt/">Hilt</a>
                   </h3>
-                  <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Local-first</span>
                 </div>
                 <p class="project__desc" data-i18n="home.hiltDesc">Een local-first studiewerkruimte die notities, bronnen, adaptieve FSRS-flashcards en agendaplanning samenbrengt—gebouwd met Yannis Raijmakers op één pure Rust-kern gedeeld door SwiftUI en Dioxus.</p>
-                <ul class="project__stats">
-                  <li><strong>11</strong><span data-i18n="home.hiltStat0">Rust-crates</span></li>
-                  <li><strong>97</strong><span data-i18n="home.hiltStat1">pariteitsfixtures</span></li>
-                  <li><strong>17</strong><span data-i18n="home.hiltStat2">MCP-tools</span></li>
-                </ul>
+                <div class="project__why">
+                  <span class="project__why-label" data-i18n="home.whyLabel">Waarom</span>
+                  <p data-i18n="home.hiltWhy">Gebouwd om niet langer vijf losse studie-apps aan elkaar te plakken—notities, bronnen, adaptieve FSRS-herhaling en dagplanning blijven synchroon op één lokale Rust-kern.</p>
+                </div>
                 <div class="project__links">
                   <a href="/nl/work/hilt/" data-track="case-hilt"
                     ><span data-i18n="home.linkCaseStudy">Casestudy</span> <span aria-hidden="true">→</span></a
@@ -471,12 +475,12 @@
                     <source
                       type="image/webp"
                       srcset="/work/cortex-720.webp 720w, /work/cortex.webp 1440w"
-                      sizes="(max-width: 900px) 92vw, 640px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                     />
                     <img
                       src="/work/cortex.jpg"
                       srcset="/work/cortex-720.jpg 720w, /work/cortex.jpg 1440w"
-                      sizes="(max-width: 900px) 92vw, 640px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                       width="1440"
                       height="900"
                       alt="Cortex Brain view showing a 328-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts."
@@ -488,6 +492,10 @@
                 </a>
               </figure>
               <div class="project__body">
+                <div class="project__eyebrow">
+                  <span class="project__index" aria-hidden="true">03</span>
+                  <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
+                </div>
                 <div class="project__head">
                   <h3>
                     <a
@@ -497,14 +505,12 @@
                       >Cortex</a
                     >
                   </h3>
-                  <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
                 </div>
                 <p class="project__desc" data-i18n="home.cortexDesc">Verandert een map met Markdown in zes weergaven — grafiek, brein, tijdlijn, atlas, bento en beslissingen — en bewaart het denkspoor achter elke keuze.</p>
-                <ul class="project__stats">
-                  <li><strong>6</strong><span data-i18n="home.cortexStat0">weergaven</span></li>
-                  <li><strong>5,523</strong><span data-i18n="home.cortexStat1">notities getest</span></li>
-                  <li><strong>100%</strong><span data-i18n="home.cortexStat2">local-first</span></li>
-                </ul>
+                <div class="project__why">
+                  <span class="project__why-label" data-i18n="home.whyLabel">Waarom</span>
+                  <p data-i18n="home.cortexWhy">Gebouwd omdat grote notitiemappen hun mappenstructuur ontgroeien—zo worden honderden gelinkte Markdown-bestanden visueel leesbaar zonder database of cloudaccount.</p>
+                </div>
                 <div class="project__links">
                   <a href="/nl/work/cortex/" data-track="case-cortex"
                     ><span data-i18n="home.linkCaseStudy">Casestudy</span> <span aria-hidden="true">→</span></a
@@ -543,12 +549,12 @@
                     <source
                       type="image/webp"
                       srcset="/work/w3plan-720.webp 720w, /work/w3plan.webp 1440w"
-                      sizes="(max-width: 900px) 92vw, 640px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                     />
                     <img
                       src="/work/w3plan.jpg"
                       srcset="/work/w3plan-720.jpg 720w, /work/w3plan.jpg 1440w"
-                      sizes="(max-width: 900px) 92vw, 640px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                       width="1440"
                       height="900"
                       alt="W3Plan weekly calendar showing scheduled school exams, domain study blocks, and upcoming test cards in the left sidebar."
@@ -560,6 +566,10 @@
                 </a>
               </figure>
               <div class="project__body">
+                <div class="project__eyebrow">
+                  <span class="project__index" aria-hidden="true">04</span>
+                  <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
+                </div>
                 <div class="project__head">
                   <h3>
                     <a
@@ -569,14 +579,12 @@
                       >W3Plan</a
                     >
                   </h3>
-                  <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
                 </div>
                 <p class="project__desc" data-i18n="home.w3planDesc">Een studie- en toetsplanner voor bovenbouwleerlingen op Were Di Drie—begonnen als basisapp die we met z’n drieën met Yannis Raijmakers en Billie bouwden, waarna Yannis en ik hem verder hebben uitgebouwd. Combineert PTA-toetsen, wekelijkse domeinuren, checklists per toets en cijferberekeningen.</p>
-                <ul class="project__stats">
-                  <li><strong>643</strong><span data-i18n="home.w3planStat0">PTA-onderdelen</span></li>
-                  <li><strong>29</strong><span data-i18n="home.w3planStat1">vakken</span></li>
-                  <li><strong>8+</strong><span data-i18n="home.w3planStat2">examenleerlingen</span></li>
-                </ul>
+                <div class="project__why">
+                  <span class="project__why-label" data-i18n="home.whyLabel">Waarom</span>
+                  <p data-i18n="home.w3planWhy">Gebouwd omdat standaardplanners met een lege week beginnen—door het echte PTA-toetsrooster van Were Di Drie vooraf in te laden kunnen klasgenoten direct studieblokken plannen.</p>
+                </div>
                 <div class="project__links">
                   <a href="/nl/work/w3plan/" data-track="case-w3plan"
                     ><span data-i18n="home.linkCaseStudy">Casestudy</span> <span aria-hidden="true">→</span></a
@@ -614,12 +622,12 @@
                     <source
                       type="image/webp"
                       srcset="/work/papers-720.webp 720w, /work/papers.webp 1440w"
-                      sizes="(max-width: 900px) 92vw, 760px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                     />
                     <img
                       src="/work/papers.jpg"
                       srcset="/work/papers-720.jpg 720w, /work/papers.jpg 1440w"
-                      sizes="(max-width: 900px) 92vw, 760px"
+                      sizes="(max-width: 960px) 92vw, 680px"
                       width="1440"
                       height="900"
                       alt="PapersPlease terminal UI showing six in-scope research papers, relevance scores, open-access and Sci-Hub links, and the abstract detail pane."
@@ -631,6 +639,10 @@
                 </a>
               </figure>
               <div class="project__body">
+                <div class="project__eyebrow">
+                  <span class="project__index" aria-hidden="true">05</span>
+                  <span class="project__kind" data-i18n="home.kindCliTuiMcp">CLI, TUI &amp; MCP</span>
+                </div>
                 <div class="project__head">
                   <h3>
                     <a
@@ -640,14 +652,12 @@
                       >PapersPlease</a
                     >
                   </h3>
-                  <span class="project__kind" data-i18n="home.kindCliTuiMcp">CLI, TUI &amp; MCP</span>
                 </div>
                 <p class="project__desc" data-i18n="home.papersDesc">Een literatuurcrawler voor zoekvragen en coding agents. Doorzoekt wetenschappelijke API’s, leest titels en samenvattingen om geschikte artikelen te scheiden van ruis en controleert open-access links.</p>
-                <ul class="project__stats">
-                  <li><strong>5</strong><span data-i18n="home.papersStat0">academische API’s</span></li>
-                  <li><strong>4</strong><span data-i18n="home.papersStat1">interfaces</span></li>
-                  <li><strong>0</strong><span data-i18n="home.papersStat2">runtime deps</span></li>
-                </ul>
+                <div class="project__why">
+                  <span class="project__why-label" data-i18n="home.whyLabel">Waarom</span>
+                  <p data-i18n="home.papersWhy">Gebouwd omdat trefwoordzoeken vooral ruis oplevert—titels en samenvattingen worden automatisch gescreend zodat alleen relevante studies overblijven voordat je een tab opent.</p>
+                </div>
                 <div class="project__links">
                   <a href="/nl/work/papersplease/" data-track="case-papersplease"
                     ><span data-i18n="home.linkCaseStudy">Casestudy</span> <span aria-hidden="true">→</span></a
@@ -880,44 +890,107 @@
     </main>
 
     <footer class="site-footer">
-      <div class="footer">
-        <p>© <span data-year>2026</span> Thijn Köhne</p>
-        <p>
-          <a href="/nl/writing/" data-i18n="ui.writing">Artikelen</a> · <a href="/nl/cv/" data-i18n="ui.cv">CV</a> ·
-          <a href="/colophon/" data-i18n="ui.colophon">Colofon</a> · <a href="/writing/feed.xml">RSS</a>
-        </p>
-        <div class="footer__right">
-          <div class="footer__social">
-            <a
-              class="footer__icon-link"
-              href="https://github.com/thijnperd"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              title="github.com/thijnperd"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
-              </svg>
+      <div class="footer-card">
+        <div class="footer-card__top">
+          <div class="footer-card__brand">
+            <a class="footer-card__logo" href="#top" data-i18n-attr="aria-label:ui.homeAria" aria-label="Thijn Köhne, startpagina">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" focusable="false">
+                  <rect class="brand-mark__bg" width="32" height="32" />
+                  <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+                  <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+                  <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+                </svg>
+              </span>
+              <span class="footer-card__wordmark">thijnperd</span>
             </a>
-            <a
-              class="footer__icon-link"
-              href="https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              title="linkedin.com/in/thijn-köhne-85893625a"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M8 11v5" />
-                <path d="M8 8v.01" />
-                <path d="M12 16v-5" />
-                <path d="M16 16v-3a2 2 0 1 0 -4 0" />
-                <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" />
-              </svg>
-            </a>
+            <p class="footer-card__tagline" data-i18n="footer.tagline">Local-first software, grafische tools &amp; notities.</p>
+            <div class="footer__social">
+              <a
+                class="footer__icon-link"
+                href="https://github.com/thijnperd"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                title="github.com/thijnperd"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+                </svg>
+              </a>
+              <a
+                class="footer__icon-link"
+                href="https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                title="linkedin.com/in/thijn-köhne-85893625a"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M8 11v5" />
+                  <path d="M8 8v.01" />
+                  <path d="M12 16v-5" />
+                  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+                  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" />
+                </svg>
+              </a>
+              <a
+                class="footer__icon-link"
+                href="/writing/feed.xml"
+                aria-label="RSS"
+                title="RSS feed"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <circle cx="5" cy="19" r="1" />
+                  <path d="M4 4a16 16 0 0 1 16 16" />
+                  <path d="M4 11a9 9 0 0 1 9 9" />
+                </svg>
+              </a>
+            </div>
+            <p class="footer-card__copy">© <span data-year>2026</span> Thijn Köhne</p>
           </div>
-          <p><a href="#top" data-i18n="ui.backToTop">Naar boven ↑</a></p>
+
+          <div class="footer-card__cols">
+            <div class="footer-card__col">
+              <h3 data-i18n="footer.colWork">Geselecteerd werk</h3>
+              <ul>
+                <li><a href="/nl/work/dither-studio/">Dither Studio</a></li>
+                <li><a href="/nl/work/hilt/">Hilt</a></li>
+                <li><a href="/nl/work/cortex/">Cortex</a></li>
+                <li><a href="/nl/work/w3plan/">W3Plan</a></li>
+                <li><a href="/nl/work/papersplease/">PapersPlease</a></li>
+              </ul>
+            </div>
+            <div class="footer-card__col">
+              <h3 data-i18n="footer.colSite">Navigatie</h3>
+              <ul>
+                <li><a href="/nl/writing/" data-i18n="ui.writing">Artikelen</a></li>
+                <li><a href="/nl/cv/" data-i18n="ui.cv">CV</a></li>
+                <li><a href="/colophon/" data-i18n="ui.colophon">Colofon</a></li>
+                <li><a href="#about" data-i18n="ui.navAbout">Over</a></li>
+                <li><a href="#contact" data-i18n="ui.navContact">Contact</a></li>
+              </ul>
+            </div>
+            <div class="footer-card__col">
+              <h3 data-i18n="footer.colElsewhere">Elders</h3>
+              <ul>
+                <li>
+                  <a href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">GitHub</a>
+                </li>
+                <li>
+                  <a href="https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                </li>
+                <li><a href="/writing/feed.xml" data-i18n="footer.rssFeed">RSS-feed</a></li>
+                <li><a href="#top" data-i18n="ui.backToTop">Naar boven ↑</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-horizon" aria-hidden="true">
+          <div class="footer-horizon__glow"></div>
+          <p class="footer-horizon__wordmark">thijnperd</p>
+          <canvas class="footer-horizon__canvas" data-footer-mountains></canvas>
         </div>
       </div>
     </footer>

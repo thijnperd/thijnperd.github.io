@@ -21,6 +21,7 @@ import {
   updateWorkstation,
   createContactShadow,
   updateContactShadow,
+  hitTestTerminal,
 } from './workstation.js';
 import { createPromptParticles, createSteamParticles } from './particles.js';
 import { createHeroSound } from './sound.js';
@@ -225,7 +226,14 @@ export class HeroScene {
     });
     this.workstation.group.add(this.steamParticles.points);
 
-    this.composer = new EffectComposer(this.renderer);
+    const msaaTarget = this.renderer.capabilities.isWebGL2
+      ? new THREE.WebGLRenderTarget(
+        Math.max(1, Math.round(width * dpr)),
+        Math.max(1, Math.round(height * dpr)),
+        { samples: 4, type: THREE.HalfFloatType },
+      )
+      : undefined;
+    this.composer = new EffectComposer(this.renderer, msaaTarget);
     this.composer.setPixelRatio(dpr);
     this.composer.setSize(width, height);
 
@@ -290,10 +298,9 @@ export class HeroScene {
     const ease = 1 - Math.pow(1 - this.entrance, 3);
     const introOffset = 1 - ease;
 
-    this._updateZoom(deltaTime);
     const zoom = this.zoom.amount;
-    // The pointer sway belongs to the wide shot; up close it would smear the prop.
-    const sway = 1 - Math.min(zoom, 1) * 0.85;
+    // The pointer sway belongs strictly to the wide shot; up close it settles to zero.
+    const sway = Math.max(0, 1 - zoom * 1.25);
 
     this._camPos.set(
       this.cameraBase.x + this.pointerCurrent.x * this.parallaxStrength * sway,
@@ -307,6 +314,10 @@ export class HeroScene {
       const z = zoom * zoom * (3 - 2 * zoom);
       const target = ZOOM_TARGETS[this.zoom.part];
       const focus = this._zoomFocus;
+      if (this.zoom.part === 'laptop') this.workstation.screenAnchor.getWorldPosition(focus);
+      else if (this.zoom.part === 'notebook') this.workstation.notebookPage.getWorldPosition(focus);
+      else if (this.zoom.part === 'moon') this.celestial.moonMesh.getWorldPosition(focus);
+
       if (this.zoom.part === 'notebook') {
         // Elevated reading angle above the open two-page sketchbook spread,
         // with a gentle vertical arc so the dolly clears the desk edge cleanly.
@@ -362,12 +373,8 @@ export class HeroScene {
 
     this._syncZoomUi(zoom.amount > 0.02);
 
-    const focus = this._zoomFocus;
-    if (zoom.part === 'laptop') this.workstation.screenAnchor.getWorldPosition(focus);
-    else if (zoom.part === 'notebook') this.workstation.notebookPage.getWorldPosition(focus);
-    else if (zoom.part === 'moon') {
-      if (this.celestial.moonVisibility < 0.05) zoom.desired = 0;
-      this.celestial.moonMesh.getWorldPosition(focus);
+    if (zoom.part === 'moon' && this.celestial.moonVisibility < 0.05) {
+      zoom.desired = 0;
     }
   }
 
@@ -403,13 +410,17 @@ export class HeroScene {
   _onZoomStart(part) {
     if (part === 'laptop') {
       // Show the live interactive terminal prompt right away so visitors can
-      // type commands (`ls`, `cd hilt`, `help`) or click keys immediately.
+      // type commands (`ls`, `cd hilt`, `help`) or use the Windows controls immediately.
       this.signatureUntil = 0;
       const interact = this.workstation.interact;
+      const term = this.workstation.terminal;
       interact.signature = false;
-      this.workstation.terminal.signature = false;
-      this.workstation.terminal.shellActive = true;
-      this.workstation.terminal.dirty = true;
+      term.signature = false;
+      if (term.windowState === 'closed' || term.windowState === 'minimized') {
+        term.windowState = term.lastOpenState || 'maximized';
+      }
+      term.shellActive = true;
+      term.dirty = true;
     } else if (part === 'notebook') {
       this.notebookUntil = 0;
       this.workstation.interact.notebookOpen = true;
@@ -427,8 +438,14 @@ export class HeroScene {
       this.workstation.notebookApi.setHoverSide(null);
       this.workstation.notebookApi.setPenCursor(null, false);
     }
-    if (part === 'laptop' && this.workstation.interact.signature) {
-      this.signatureUntil = this.elapsed + MOMENT_HOLD;
+    if (part === 'laptop') {
+      if (this.workstation.terminal.hoverControl) {
+        this.workstation.terminal.hoverControl = null;
+        this.workstation.terminal.dirty = true;
+      }
+      if (this.workstation.interact.signature) {
+        this.signatureUntil = this.elapsed + MOMENT_HOLD;
+      }
     }
     if (part === 'notebook' && this.workstation.interact.notebookOpen) {
       this.notebookUntil = this.elapsed + NOTEBOOK_HOLD;
@@ -667,10 +684,31 @@ export class HeroScene {
     this._applyAtmosphere(atm);
 
     this._updateSmoothPointer(deltaTime);
-    this._updateCamera(deltaTime);
+    this._updateZoom(deltaTime);
 
     const motionTime = this.reducedMotion ? 0 : this.elapsed;
     const motionDt = this.reducedMotion ? 0 : deltaTime;
+
+    const closeRead =
+      this.zoom.part === 'notebook' || this.zoom.part === 'laptop' ? this.zoom.amount : 0;
+    const deskMotion = Math.max(0, 1 - closeRead * 1.25);
+
+    // Update workstation transforms FIRST so the camera locks to the exact current-frame
+    // screen/notebook anchor with zero 1-frame lag or sway jitter when zoomed in.
+    updateWorkstation(
+      this.workstation,
+      motionTime,
+      motionDt,
+      atm.night,
+      atm,
+      this.reducedMotion ? null : this.pointerCurrent,
+      this.celestial.celestialDir.x,
+      deskMotion,
+    );
+    this._closeMomentaryReveals();
+    this.workstation.group.updateMatrixWorld(true);
+
+    this._updateCamera(deltaTime);
 
     updateCelestialSystem(
       this.celestial,
@@ -685,17 +723,6 @@ export class HeroScene {
     updateSkyDome(this.skyDome, atm, this.celestial, motionTime);
     updateStarfield(this.starfield, atm, motionTime, atm.night, this.reducedMotion);
 
-    updateWorkstation(
-      this.workstation,
-      motionTime,
-      motionDt,
-      atm.night,
-      atm,
-      this.reducedMotion ? null : this.pointerCurrent,
-      this.celestial.celestialDir.x,
-    );
-    this._closeMomentaryReveals();
-    this.workstation.group.updateMatrixWorld(true);
     this.workstation.screenAnchor.getWorldPosition(this.screenWorld);
     this.workstation.core.coreAnchor.getWorldPosition(this.coreWorld);
 
@@ -725,10 +752,12 @@ export class HeroScene {
 
     updateContactShadow(this.contactShadow, atm, this.celestial, this.workstation);
 
-    const closeRead =
-      this.zoom.part === 'notebook' || this.zoom.part === 'laptop' ? this.zoom.amount : 0;
-    this.ditherPass.uniforms.uLevels.value = 12.0 + closeRead * 6.0;
-    this.ditherPass.uniforms.uStrength.value = 1.0 - closeRead * 0.22;
+    const basePx = (this.narrow ? 1.75 : 1.55) * (this._lastDpr || 1);
+    const closePx = 1.0 * (this._lastDpr || 1);
+    this.ditherPass.uniforms.uPixelSize.value = THREE.MathUtils.lerp(basePx, closePx, closeRead);
+    this.ditherPass.uniforms.uLevels.value = 14.0 + closeRead * 14.0;
+    this.ditherPass.uniforms.uStrength.value = 0.8 - closeRead * 0.54;
+    this.ditherPass.uniforms.uEdgePreserve.value = 0.72 + closeRead * 0.24;
     this.ditherPass.uniforms.uTime.value = motionTime;
     this.composer.render(deltaTime);
 
@@ -825,11 +854,101 @@ export class HeroScene {
       if (hit.object === this.workstation.keys && hit.instanceId !== undefined) {
         return { kind: 'key', index: hit.instanceId };
       }
+      if (hit.object.userData?.laptopPart === 'display' && hit.uv) {
+        const control = hitTestTerminal(this.workstation.terminal, hit.uv.x, hit.uv.y);
+        return { kind: 'display', control, uv: hit.uv };
+      }
       if (hit.object.userData?.laptopPart === 'screen') {
         return { kind: 'screen' };
       }
     }
     return hits.length > 0 ? { kind: 'body' } : null;
+  }
+
+  _handleTerminalControl(control) {
+    const term = this.workstation.terminal;
+    const interact = this.workstation.interact;
+
+    if (control === 'min') {
+      if (term.windowState === 'maximized' || term.windowState === 'windowed') {
+        term.lastOpenState = term.windowState;
+      }
+      term.windowState = 'minimized';
+      term.hoverControl = null;
+      term.dirty = true;
+      this.sound.playKeyClick(0, false);
+      return true;
+    }
+
+    if (control === 'max') {
+      const next = term.windowState === 'windowed' ? 'maximized' : 'windowed';
+      term.windowState = next;
+      term.lastOpenState = next;
+      term.dirty = true;
+      this.sound.playKeyClick(0, false);
+      return true;
+    }
+
+    if (control === 'close') {
+      term.windowState = 'closed';
+      term.hoverControl = null;
+      interact.signature = false;
+      term.signature = false;
+      term.inputBuffer = '';
+      term.outputLine = '';
+      term.dirty = true;
+      this.signatureUntil = 0;
+      this.sound.playKeyClick(2, false);
+      return true;
+    }
+
+    if (control === 'taskbar-term') {
+      if (term.windowState === 'maximized' || term.windowState === 'windowed') {
+        term.lastOpenState = term.windowState;
+        term.windowState = 'minimized';
+      } else {
+        term.windowState = term.lastOpenState || 'maximized';
+        term.shellActive = true;
+      }
+      term.dirty = true;
+      this.sound.playKeyClick(1, false);
+      return true;
+    }
+
+    if (control === 'taskbar-start' || control === 'desktop-term') {
+      term.windowState = term.lastOpenState || 'maximized';
+      interact.signature = false;
+      term.signature = false;
+      term.shellActive = true;
+      if (!term.outputLine) term.outputLine = 'session ready · try ls or help';
+      term.dirty = true;
+      this.sound.playKeyClick(1, false);
+      return true;
+    }
+
+    if (control === 'desktop-rain') {
+      term.windowState = term.lastOpenState || 'maximized';
+      interact.signature = true;
+      interact.signaturePulse = 1;
+      term.signature = true;
+      term.lastDraw = -10;
+      term.dirty = true;
+      this.signatureUntil = 0;
+      this.sound.playKeyClick(1, false);
+      return true;
+    }
+
+    if (control === 'body') {
+      interact.signature = !interact.signature;
+      interact.signaturePulse = 1;
+      term.signature = interact.signature;
+      term.lastDraw = -10;
+      term.dirty = true;
+      this.signatureUntil = 0;
+      return true;
+    }
+
+    return false;
   }
 
   _onPointerMove = (event) => {
@@ -930,7 +1049,21 @@ export class HeroScene {
         this.workstation.notebookApi.setPenCursor(null, false);
         this.workstation.notebookApi.setHoverSide(null);
         const laptopHit = this._pickLaptopTarget();
-        canvas.style.cursor = laptopHit?.kind === 'key' || laptopHit?.kind === 'screen' ? 'pointer' : 'zoom-out';
+        const nextControl =
+          laptopHit?.kind === 'display' &&
+          ['min', 'max', 'close', 'desktop-term', 'desktop-rain', 'taskbar-term', 'taskbar-start'].includes(laptopHit.control)
+            ? laptopHit.control
+            : null;
+        if (this.workstation.terminal.hoverControl !== nextControl) {
+          this.workstation.terminal.hoverControl = nextControl;
+          this.workstation.terminal.dirty = true;
+        }
+        canvas.style.cursor =
+          laptopHit?.kind === 'key' ||
+          laptopHit?.kind === 'display' ||
+          laptopHit?.kind === 'screen'
+            ? 'pointer'
+            : 'zoom-out';
       } else if (this.zoom.part) {
         this.workstation.notebookApi.setPenCursor(null, false);
         this.workstation.notebookApi.setHoverSide(null);
@@ -1019,21 +1152,19 @@ export class HeroScene {
       return;
     }
 
-    // 2. Zoomed into the laptop: click keys to type, click the screen to toggle the
-    // THIJN code-rain signature, or click outside to step back.
+    // 2. Zoomed into the laptop: click keys to type, use Windows caption controls
+    // (minimize, maximize/window, close), desktop shortcuts, taskbar, or click outside to step back.
     if (this.zoom.part === 'laptop' && this.zoom.amount > 0.02) {
       const target = this._pickLaptopTarget();
       if (target?.kind === 'key') {
         this.workstation.keyboard.pressByIndex(target.index);
         return;
       }
+      if (target?.kind === 'display') {
+        this._handleTerminalControl(target.control);
+        return;
+      }
       if (target?.kind === 'screen') {
-        const interact = this.workstation.interact;
-        interact.signature = !interact.signature;
-        interact.signaturePulse = 1;
-        this.workstation.terminal.signature = interact.signature;
-        this.workstation.terminal.lastDraw = -10;
-        this.signatureUntil = 0;
         return;
       }
       this.exitZoom();
@@ -1199,7 +1330,7 @@ export class HeroScene {
     if (this.disposed) return;
 
     const { width, height } = this._measure();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (width === this.width && Math.abs(height - this.height) <= 2 && dpr === this._lastDpr) {
       return;
     }
@@ -1235,7 +1366,7 @@ export class HeroScene {
     }
 
     updateDitherUniforms(this.ditherPass, width, height, dpr);
-    this.ditherPass.uniforms.uPixelSize.value = (narrow ? 2.2 : 2.0) * dpr;
+    this.ditherPass.uniforms.uPixelSize.value = (narrow ? 1.75 : 1.55) * dpr;
 
     this.promptParticles.setPixelRatio(dpr);
     this.steamParticles.setPixelRatio(dpr);
