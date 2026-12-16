@@ -57,6 +57,7 @@
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/mascot-icon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <link
@@ -325,26 +326,207 @@
           </header>
 
           <div class="work-carousel" data-work-carousel>
+            <div class="work-carousel__scroller" data-carousel-scroller tabindex="0" aria-label="Selected work horizontal carousel">
+              <div class="work-carousel__track">
+                <div class="work-carousel__snaps" aria-hidden="true">
+                  <div class="work-carousel__snap"></div>
+                  <div class="work-carousel__snap"></div>
+                  <div class="work-carousel__snap"></div>
+                  <div class="work-carousel__snap"></div>
+                  <div class="work-carousel__snap work-carousel__snap--end"></div>
+                </div>
+
+                <div class="work-carousel__stage" data-carousel-stage>
+                  <figure class="work-slide is-active" data-carousel-slide data-side="center" data-abs-depth="0">
+                    <a
+                      class="work-slide__link"
+                      href="https://thijnperd.github.io/dither-studio/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-i18n-attr="aria-label:home.ditherOpenAria"
+                      aria-label="Dither Studio Web-App öffnen"
+                    >
+                      <picture>
+                        <img
+                          src="/work/dither.jpg"
+                          srcset="/work/dither-720.jpg 720w, /work/dither.jpg 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                          width="1440"
+                          height="900"
+                          alt="Dither Studio editor showing a dithered artwork on a dark canvas with algorithm, palette, and effect controls in the left panel."
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                        />
+                      </picture>
+                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
+                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
+                      <span class="work-slide__label" aria-hidden="true">01 · Dither Studio</span>
+                    </a>
+                  </figure>
+
+                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="1">
+                    <a
+                      class="work-slide__link"
+                      href="/de/work/hilt/"
+                      data-i18n-attr="aria-label:home.hiltOpenAria"
+                      aria-label="Hilt-Fallstudie öffnen"
+                    >
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcset="/work/hilt-720.webp 720w, /work/hilt.webp 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                        />
+                        <img
+                          src="/work/hilt.jpg"
+                          srcset="/work/hilt-720.jpg 720w, /work/hilt.jpg 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                          width="1440"
+                          height="900"
+                          alt="Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox."
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                        />
+                      </picture>
+                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
+                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
+                      <span class="work-slide__label" aria-hidden="true">02 · Hilt</span>
+                    </a>
+                  </figure>
+
+                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="2">
+                    <a
+                      class="work-slide__link"
+                      href="https://thijnperd.github.io/obsidian-cortex/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-i18n-attr="aria-label:home.cortexOpenAria"
+                      aria-label="Cortex Live-Demo öffnen"
+                    >
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcset="/work/cortex-720.webp 720w, /work/cortex.webp 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                        />
+                        <img
+                          src="/work/cortex.jpg"
+                          srcset="/work/cortex-720.jpg 720w, /work/cortex.jpg 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                          width="1440"
+                          height="900"
+                          alt="Cortex Brain view showing a 328-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts."
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                        />
+                      </picture>
+                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
+                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
+                      <span class="work-slide__label" aria-hidden="true">03 · Cortex</span>
+                    </a>
+                  </figure>
+
+                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="2">
+                    <a
+                      class="work-slide__link"
+                      href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-i18n-attr="aria-label:home.w3planOpenAria"
+                      aria-label="W3Plan-Rundgang öffnen"
+                    >
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcset="/work/w3plan-720.webp 720w, /work/w3plan.webp 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                        />
+                        <img
+                          src="/work/w3plan.jpg"
+                          srcset="/work/w3plan-720.jpg 720w, /work/w3plan.jpg 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                          width="1440"
+                          height="900"
+                          alt="W3Plan weekly calendar showing scheduled school exams, domain study blocks, and upcoming test cards in the left sidebar."
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                        />
+                      </picture>
+                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
+                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
+                      <span class="work-slide__label" aria-hidden="true">04 · W3Plan</span>
+                    </a>
+                  </figure>
+
+                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="2">
+                    <a
+                      class="work-slide__link"
+                      href="https://github.com/thijnperd/PapersPlease"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-i18n-attr="aria-label:home.papersOpenAria"
+                      aria-label="PapersPlease auf GitHub öffnen"
+                    >
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcset="/work/papers-720.webp 720w, /work/papers.webp 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                        />
+                        <img
+                          src="/work/papers.jpg"
+                          srcset="/work/papers-720.jpg 720w, /work/papers.jpg 1440w"
+                          sizes="(max-width: 960px) 84vw, 680px"
+                          width="1440"
+                          height="900"
+                          alt="PapersPlease terminal UI showing six in-scope research papers, relevance scores, open-access and Sci-Hub links, and the abstract detail pane."
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                        />
+                      </picture>
+                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
+                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
+                      <span class="work-slide__label" aria-hidden="true">05 · PapersPlease</span>
+                    </a>
+                  </figure>
+                </div>
+              </div>
+            </div>
+
             <div class="work-carousel__info">
               <div class="work-carousel__controls">
-                <div class="work-carousel__nav" role="group" aria-label="Project controls">
-                  <button
-                    class="work-carousel__arrow"
-                    type="button"
-                    data-carousel-prev
-                    aria-label="Previous project"
-                  >
-                    <span aria-hidden="true">↑</span>
-                  </button>
-                  <span class="work-carousel__count" data-carousel-count aria-live="polite">01 / 05</span>
-                  <button
-                    class="work-carousel__arrow"
-                    type="button"
-                    data-carousel-next
-                    aria-label="Next project"
-                  >
-                    <span aria-hidden="true">↓</span>
-                  </button>
+                <div class="work-carousel__nav-wrap">
+                  <div class="work-carousel__nav" role="group" aria-label="Project controls">
+                    <button
+                      class="work-carousel__arrow"
+                      type="button"
+                      data-carousel-prev
+                      aria-label="Previous project"
+                    >
+                      <span aria-hidden="true">←</span>
+                    </button>
+                    <span class="work-carousel__count" data-carousel-count aria-live="polite">01 / 05</span>
+                    <button
+                      class="work-carousel__arrow"
+                      type="button"
+                      data-carousel-next
+                      aria-label="Next project"
+                    >
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                  <canvas
+                    class="mascot-cameo mascot-cameo--lean"
+                    data-dither-mascot="lean"
+                    data-width="72"
+                    data-height="90"
+                    aria-hidden="true"
+                  ></canvas>
                 </div>
 
                 <div class="work-carousel__tabs" role="group" aria-label="Select project">
@@ -368,366 +550,216 @@
 
               <div class="work-carousel__panels">
                 <article class="project-panel is-active" data-carousel-panel>
-                  <div class="project__eyebrow">
-                    <span class="project__index" aria-hidden="true">01</span>
-                    <span class="project__kind" data-i18n="home.kindWebDesktop">Web &amp; Desktop</span>
-                  </div>
-                  <div class="project__head">
-                    <h3>
+                  <div class="project-panel__main">
+                    <div class="project__eyebrow">
+                      <span class="project__index" aria-hidden="true">01</span>
+                      <span class="project__kind" data-i18n="home.kindWebDesktop">Web &amp; Desktop</span>
+                    </div>
+                    <div class="project__head">
+                      <h3>
+                        <a
+                          href="https://thijnperd.github.io/dither-studio/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >Dither Studio</a
+                        >
+                      </h3>
+                    </div>
+                    <p class="project__desc" data-i18n="home.ditherDesc">Eine Offline-Dithering-Presse für Bilder, Video und Textraster mit eigenen Paletten, Objektebenen im Desktop-Build und fein abstimmbaren Pipelines direkt aus dem Ordner.</p>
+                    <div class="project__links">
+                      <a href="/de/work/dither-studio/" data-track="case-dither-studio"
+                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                      >
                       <a
                         href="https://thijnperd.github.io/dither-studio/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >Dither Studio</a
                       >
-                    </h3>
+                        <span data-i18n="home.linkWebApp">Web-App</span> <span class="visually-hidden">for Dither Studio</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                      <a
+                        href="https://thijnperd.github.io/Dither-studio_publicity/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span data-i18n="home.linkLaunchFilm">Launch-Film</span> <span class="visually-hidden">for Dither Studio</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                      <a
+                        href="https://github.com/thijnperd/dither-studio"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GitHub <span class="visually-hidden">repository for Dither Studio</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
                   </div>
-                  <p class="project__desc" data-i18n="home.ditherDesc">Eine Offline-Dithering-Presse für Bilder, Video und Textraster mit eigenen Paletten, Objektebenen im Desktop-Build und fein abstimmbaren Pipelines direkt aus dem Ordner.</p>
                   <div class="project__why">
                     <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
                     <p data-i18n="home.ditherWhy">Gebaut, weil die meisten Dithering-Tools Cloud-Uploads verlangen oder Raster nur als Filter behandeln—hier wird Dithering zur sofortigen Offline-Druckpresse für lokale Dateien.</p>
                   </div>
-                  <div class="project__links">
-                    <a href="/de/work/dither-studio/" data-track="case-dither-studio"
-                      ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                    >
-                    <a
-                      href="https://thijnperd.github.io/dither-studio/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span data-i18n="home.linkWebApp">Web-App</span> <span class="visually-hidden">for Dither Studio</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                    <a
-                      href="https://thijnperd.github.io/Dither-studio_publicity/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span data-i18n="home.linkLaunchFilm">Launch-Film</span> <span class="visually-hidden">for Dither Studio</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                    <a
-                      href="https://github.com/thijnperd/dither-studio"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      GitHub <span class="visually-hidden">repository for Dither Studio</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
                 </article>
 
                 <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project__eyebrow">
-                    <span class="project__index" aria-hidden="true">02</span>
-                    <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Lokal-first</span>
+                  <div class="project-panel__main">
+                    <div class="project__eyebrow">
+                      <span class="project__index" aria-hidden="true">02</span>
+                      <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Lokal-first</span>
+                    </div>
+                    <div class="project__head">
+                      <h3>
+                        <a href="/de/work/hilt/">Hilt</a>
+                      </h3>
+                    </div>
+                    <p class="project__desc" data-i18n="home.hiltDesc">Ein lokaler Lern-Workspace für Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung—gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.</p>
+                    <div class="project__links">
+                      <a href="/de/work/hilt/" data-track="case-hilt"
+                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                      >
+                      <a
+                        href="https://github.com/Hilt-get-a-grip-on-studying/Hiltapp"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GitHub <span class="visually-hidden">repository for Hilt</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
                   </div>
-                  <div class="project__head">
-                    <h3>
-                      <a href="/de/work/hilt/">Hilt</a>
-                    </h3>
-                  </div>
-                  <p class="project__desc" data-i18n="home.hiltDesc">Ein lokaler Lern-Workspace für Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung—gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.</p>
                   <div class="project__why">
                     <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
                     <p data-i18n="home.hiltWhy">Gebaut, um nicht mehr fünf getrennte Lern-Apps zusammenzukleben—Notizen, Quellen, adaptives FSRS-Lernen und Tagesplanung laufen synchron auf einem lokalen Rust-Kern.</p>
                   </div>
-                  <div class="project__links">
-                    <a href="/de/work/hilt/" data-track="case-hilt"
-                      ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                    >
-                    <a
-                      href="https://github.com/Hilt-get-a-grip-on-studying/Hiltapp"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      GitHub <span class="visually-hidden">repository for Hilt</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
                 </article>
 
                 <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project__eyebrow">
-                    <span class="project__index" aria-hidden="true">03</span>
-                    <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
-                  </div>
-                  <div class="project__head">
-                    <h3>
+                  <div class="project-panel__main">
+                    <div class="project__eyebrow">
+                      <span class="project__index" aria-hidden="true">03</span>
+                      <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
+                    </div>
+                    <div class="project__head">
+                      <h3>
+                        <a
+                          href="https://thijnperd.github.io/obsidian-cortex/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >Cortex</a
+                        >
+                      </h3>
+                    </div>
+                    <p class="project__desc" data-i18n="home.cortexDesc">Verwandelt einen Markdown-Ordner in sechs Ansichten — Graph, Gehirn, Zeitstrahl, Atlas, Bento und Entscheidungen — samt Begründungspfad.</p>
+                    <div class="project__links">
+                      <a href="/de/work/cortex/" data-track="case-cortex"
+                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                      >
                       <a
                         href="https://thijnperd.github.io/obsidian-cortex/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >Cortex</a
                       >
-                    </h3>
+                        <span data-i18n="home.linkLiveDemo">Live-Demo</span> <span class="visually-hidden">for Cortex</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                      <a
+                        href="https://github.com/thijnperd/obsidian-cortex"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GitHub <span class="visually-hidden">repository for Cortex</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
                   </div>
-                  <p class="project__desc" data-i18n="home.cortexDesc">Verwandelt einen Markdown-Ordner in sechs Ansichten — Graph, Gehirn, Zeitstrahl, Atlas, Bento und Entscheidungen — samt Begründungspfad.</p>
                   <div class="project__why">
                     <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
                     <p data-i18n="home.cortexWhy">Gebaut, weil große Notizsammlungen Ordnerstrukturen sprengen—so werden hunderte verknüpfte Markdown-Dateien visuell greifbar, ganz ohne Datenbank oder Cloud-Konto.</p>
                   </div>
-                  <div class="project__links">
-                    <a href="/de/work/cortex/" data-track="case-cortex"
-                      ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                    >
-                    <a
-                      href="https://thijnperd.github.io/obsidian-cortex/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span data-i18n="home.linkLiveDemo">Live-Demo</span> <span class="visually-hidden">for Cortex</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                    <a
-                      href="https://github.com/thijnperd/obsidian-cortex"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      GitHub <span class="visually-hidden">repository for Cortex</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
                 </article>
 
                 <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project__eyebrow">
-                    <span class="project__index" aria-hidden="true">04</span>
-                    <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
-                  </div>
-                  <div class="project__head">
-                    <h3>
+                  <div class="project-panel__main">
+                    <div class="project__eyebrow">
+                      <span class="project__index" aria-hidden="true">04</span>
+                      <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
+                    </div>
+                    <div class="project__head">
+                      <h3>
+                        <a
+                          href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >W3Plan</a
+                        >
+                      </h3>
+                    </div>
+                    <p class="project__desc" data-i18n="home.w3planDesc">Ein Lern- und Klausurenplaner für Oberstufenschüler am Were Di Drie—begonnen als Basis-App, die wir zu dritt mit Yannis Raijmakers und Billie entwickelten, und danach von Yannis und mir weiter ausgebaut. Verbindet Schul-PTA-Termine, Wochenstunden, Checklisten und Notenrechner.</p>
+                    <div class="project__links">
+                      <a href="/de/work/w3plan/" data-track="case-w3plan"
+                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                      >
                       <a
                         href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >W3Plan</a
                       >
-                    </h3>
+                        <span data-i18n="home.linkWalkthrough">Walkthrough</span> <span class="visually-hidden">for W3Plan</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                      <a
+                        href="https://github.com/Yannis-Raijmakers/W3Plan-desktop"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span data-i18n="home.linkInstallersRepo">Installer-Repo</span> <span class="visually-hidden">for W3Plan</span><span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
                   </div>
-                  <p class="project__desc" data-i18n="home.w3planDesc">Ein Lern- und Klausurenplaner für Oberstufenschüler am Were Di Drie—begonnen als Basis-App, die wir zu dritt mit Yannis Raijmakers und Billie entwickelten, und danach von Yannis und mir weiter ausgebaut. Verbindet Schul-PTA-Termine, Wochenstunden, Checklisten und Notenrechner.</p>
                   <div class="project__why">
                     <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
                     <p data-i18n="home.w3planWhy">Gebaut, weil allgemeine Planer mit einer leeren Woche starten—durch den vorab geladenen echten PTA-Prüfungskalender von Were Di Drie konnten Mitschüler sofort Lernblöcke planen.</p>
                   </div>
-                  <div class="project__links">
-                    <a href="/de/work/w3plan/" data-track="case-w3plan"
-                      ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                    >
-                    <a
-                      href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span data-i18n="home.linkWalkthrough">Walkthrough</span> <span class="visually-hidden">for W3Plan</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                    <a
-                      href="https://github.com/Yannis-Raijmakers/W3Plan-desktop"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span data-i18n="home.linkInstallersRepo">Installer-Repo</span> <span class="visually-hidden">for W3Plan</span><span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
                 </article>
 
                 <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project__eyebrow">
-                    <span class="project__index" aria-hidden="true">05</span>
-                    <span class="project__kind" data-i18n="home.kindCliTuiMcp">CLI, TUI &amp; MCP</span>
-                  </div>
-                  <div class="project__head">
-                    <h3>
+                  <div class="project-panel__main">
+                    <div class="project__eyebrow">
+                      <span class="project__index" aria-hidden="true">05</span>
+                      <span class="project__kind" data-i18n="home.kindCliTuiMcp">CLI, TUI &amp; MCP</span>
+                    </div>
+                    <div class="project__head">
+                      <h3>
+                        <a
+                          href="https://github.com/thijnperd/PapersPlease"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >PapersPlease</a
+                        >
+                      </h3>
+                    </div>
+                    <p class="project__desc" data-i18n="home.papersDesc">Ein Literatur-Crawler für Suchanfragen und Coding-Agents. Durchsucht akademische APIs, trennt anhand von Titel und Abstract relevante Studien von Randtreffern und prüft Open-Access-Links.</p>
+                    <div class="project__links">
+                      <a href="/de/work/papersplease/" data-track="case-papersplease"
+                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
+                      >
                       <a
                         href="https://github.com/thijnperd/PapersPlease"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >PapersPlease</a
                       >
-                    </h3>
+                        GitHub <span class="visually-hidden">repository for PapersPlease</span
+                        ><span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
                   </div>
-                  <p class="project__desc" data-i18n="home.papersDesc">Ein Literatur-Crawler für Suchanfragen und Coding-Agents. Durchsucht akademische APIs, trennt anhand von Titel und Abstract relevante Studien von Randtreffern und prüft Open-Access-Links.</p>
                   <div class="project__why">
                     <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
                     <p data-i18n="home.papersWhy">Gebaut, weil Stichwortsuche Rauschen statt Antworten liefert—Titel und Abstracts werden automatisch vorgeprüft, damit nur wirklich passende Studien übrig bleiben.</p>
                   </div>
-                  <div class="project__links">
-                    <a href="/de/work/papersplease/" data-track="case-papersplease"
-                      ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                    >
-                    <a
-                      href="https://github.com/thijnperd/PapersPlease"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      GitHub <span class="visually-hidden">repository for PapersPlease</span
-                      ><span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
                 </article>
               </div>
-            </div>
-
-            <div class="work-carousel__stage" data-carousel-stage>
-              <figure class="work-slide is-active" data-carousel-slide data-depth="0" data-abs-depth="0">
-                <a
-                  class="work-slide__link"
-                  href="https://thijnperd.github.io/dither-studio/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-attr="aria-label:home.ditherOpenAria"
-                  aria-label="Dither Studio Web-App öffnen"
-                >
-                  <picture>
-                    <img
-                      src="/work/dither.jpg"
-                      srcset="/work/dither-720.jpg 720w, /work/dither.jpg 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                      width="1440"
-                      height="900"
-                      alt="Dither Studio editor showing a dithered artwork on a dark canvas with algorithm, palette, and effect controls in the left panel."
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                  </picture>
-                  <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                  <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                  <span class="work-slide__label" aria-hidden="true">01 · Dither Studio</span>
-                </a>
-              </figure>
-
-              <figure class="work-slide" data-carousel-slide data-depth="1" data-abs-depth="1">
-                <a
-                  class="work-slide__link"
-                  href="/de/work/hilt/"
-                  data-i18n-attr="aria-label:home.hiltOpenAria"
-                  aria-label="Hilt-Fallstudie öffnen"
-                >
-                  <picture>
-                    <source
-                      type="image/webp"
-                      srcset="/work/hilt-720.webp 720w, /work/hilt.webp 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                    />
-                    <img
-                      src="/work/hilt.jpg"
-                      srcset="/work/hilt-720.jpg 720w, /work/hilt.jpg 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                      width="1440"
-                      height="900"
-                      alt="Hilt v3 Today view on macOS showing the 4-place sidebar, 14-day study budget strip, daily FSRS review block, study tasks and inbox."
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                  </picture>
-                  <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                  <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                  <span class="work-slide__label" aria-hidden="true">02 · Hilt</span>
-                </a>
-              </figure>
-
-              <figure class="work-slide" data-carousel-slide data-depth="2" data-abs-depth="2">
-                <a
-                  class="work-slide__link"
-                  href="https://thijnperd.github.io/obsidian-cortex/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-attr="aria-label:home.cortexOpenAria"
-                  aria-label="Cortex Live-Demo öffnen"
-                >
-                  <picture>
-                    <source
-                      type="image/webp"
-                      srcset="/work/cortex-720.webp 720w, /work/cortex.webp 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                    />
-                    <img
-                      src="/work/cortex.jpg"
-                      srcset="/work/cortex-720.jpg 720w, /work/cortex.jpg 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                      width="1440"
-                      height="900"
-                      alt="Cortex Brain view showing a 328-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts."
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                  </picture>
-                  <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                  <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                  <span class="work-slide__label" aria-hidden="true">03 · Cortex</span>
-                </a>
-              </figure>
-
-              <figure class="work-slide" data-carousel-slide data-depth="-2" data-abs-depth="2">
-                <a
-                  class="work-slide__link"
-                  href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-attr="aria-label:home.w3planOpenAria"
-                  aria-label="W3Plan-Rundgang öffnen"
-                >
-                  <picture>
-                    <source
-                      type="image/webp"
-                      srcset="/work/w3plan-720.webp 720w, /work/w3plan.webp 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                    />
-                    <img
-                      src="/work/w3plan.jpg"
-                      srcset="/work/w3plan-720.jpg 720w, /work/w3plan.jpg 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                      width="1440"
-                      height="900"
-                      alt="W3Plan weekly calendar showing scheduled school exams, domain study blocks, and upcoming test cards in the left sidebar."
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                  </picture>
-                  <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                  <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                  <span class="work-slide__label" aria-hidden="true">04 · W3Plan</span>
-                </a>
-              </figure>
-
-              <figure class="work-slide" data-carousel-slide data-depth="-1" data-abs-depth="1">
-                <a
-                  class="work-slide__link"
-                  href="https://github.com/thijnperd/PapersPlease"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-attr="aria-label:home.papersOpenAria"
-                  aria-label="PapersPlease auf GitHub öffnen"
-                >
-                  <picture>
-                    <source
-                      type="image/webp"
-                      srcset="/work/papers-720.webp 720w, /work/papers.webp 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                    />
-                    <img
-                      src="/work/papers.jpg"
-                      srcset="/work/papers-720.jpg 720w, /work/papers.jpg 1440w"
-                      sizes="(max-width: 960px) 92vw, 760px"
-                      width="1440"
-                      height="900"
-                      alt="PapersPlease terminal UI showing six in-scope research papers, relevance scores, open-access and Sci-Hub links, and the abstract detail pane."
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                  </picture>
-                  <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                  <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                  <span class="work-slide__label" aria-hidden="true">05 · PapersPlease</span>
-                </a>
-              </figure>
             </div>
           </div>
 
@@ -811,7 +843,18 @@
 
       <section class="section" id="about" tabindex="-1">
         <div class="section__grid">
-          <h2 class="section__title" id="about-title" data-i18n="home.aboutTitle">Über mich</h2>
+          <div class="section__title-row">
+            <h2 class="section__title" id="about-title" data-i18n="home.aboutTitle">Über mich</h2>
+            <canvas
+              class="mascot-cameo mascot-cameo--mug"
+              data-dither-mascot="mug"
+              data-dither-mascot-day="cool"
+              data-dither-mascot-night="sleeping"
+              data-width="116"
+              data-height="152"
+              aria-hidden="true"
+            ></canvas>
+          </div>
 
           <div class="about">
             <figure class="about__portrait">
@@ -869,9 +912,18 @@
 
       <section class="section" id="skills">
         <div class="section__grid">
-          <header class="section__head">
+          <header class="section__head section__head--mascot">
             <h2 class="section__title" id="skills-title" data-i18n="home.skillsTitle">Stack</h2>
-            <p class="section__note" data-i18n="home.skillsNote">Sprachen und Technologien aus den fünf oben gezeigten Projekten.</p>
+            <div class="section__aside-row">
+              <p class="section__note" data-i18n="home.skillsNote">Sprachen und Technologien aus den fünf oben gezeigten Projekten.</p>
+              <canvas
+                class="mascot-cameo mascot-cameo--laptop"
+                data-dither-mascot="laptop"
+                data-width="130"
+                data-height="150"
+                aria-hidden="true"
+              ></canvas>
+            </div>
           </header>
 
           <div class="skills">
@@ -915,8 +967,9 @@
             <canvas
               class="mascot-cameo mascot-cameo--sitting"
               data-dither-mascot="sitting"
-              data-width="112"
-              data-height="128"
+              data-dither-mascot-night="sleeping"
+              data-width="220"
+              data-height="240"
               aria-hidden="true"
             ></canvas>
           </div>
@@ -964,6 +1017,14 @@
     </main>
 
     <footer class="site-footer">
+      <canvas
+        class="mascot-cameo mascot-cameo--peeking"
+        data-dither-mascot="peeking"
+        data-flush-bottom
+        data-width="148"
+        data-height="96"
+        aria-hidden="true"
+      ></canvas>
       <div class="footer-top">
         <div class="footer-top__brand">
           <a class="footer-top__logo" href="#top" data-i18n-attr="aria-label:ui.homeAria" aria-label="Thijn Köhne, Startseite">

@@ -1,6 +1,9 @@
 // Fullscreen 8×8 Bayer dithered 404 stage:
 // The confused squinting mascot stands on the left gazing directly into a
-// Bayer-dithered "404" positioned squarely inside its eye-level field of view.
+// Bayer-dithered "404" positioned squarely inside its eye-level field of view,
+// adapting its color live to the current Time of Day.
+
+import { readMascotTodPalette } from './ui/mascotPalette.js';
 
 const BAYER8 = (() => {
   const m2 = [0, 2, 3, 1];
@@ -50,17 +53,6 @@ function mixRgb(a, b, t) {
   ];
 }
 
-// 5-tone glossy electric cobalt/sky ramp + crisp white eye ramp for the mascot.
-const MASCOT_BLUE_RAMP = [
-  packRgba(12, 42, 128, 255),
-  packRgba(24, 78, 202, 255),
-  packRgba(40, 118, 246, 255),
-  packRgba(92, 164, 255, 255),
-  packRgba(172, 212, 255, 255),
-];
-const MASCOT_EYE_SHADOW = packRgba(198, 216, 242, 255);
-const MASCOT_EYE_WHITE = packRgba(248, 252, 255, 255);
-
 function readThemePalette() {
   const styles = getComputedStyle(document.documentElement);
   const isNight = document.documentElement.dataset.scheme === 'night';
@@ -73,6 +65,7 @@ function readThemePalette() {
   const glyphMid = mixRgb(paper, accent, isNight ? 0.65 : 0.62);
   const shadowTone = mixRgb(paper, ink, isNight ? 0.34 : 0.28);
   const waveTone = mixRgb(paper, accent, isNight ? 0.26 : 0.19);
+  const mascot = readMascotTodPalette();
 
   return {
     paper32: packRgba(paper[0], paper[1], paper[2], 255),
@@ -83,6 +76,9 @@ function readThemePalette() {
     glyphMid32: packRgba(glyphMid[0], glyphMid[1], glyphMid[2], 255),
     shadow32: packRgba(shadowTone[0], shadowTone[1], shadowTone[2], 255),
     wave32: packRgba(waveTone[0], waveTone[1], waveTone[2], 255),
+    mascotRamp: mascot.ramp,
+    mascotEyeShadow: mascot.eyeShadow,
+    mascotEyeWhite: mascot.eyeWhite,
   };
 }
 
@@ -423,7 +419,8 @@ export function initNotFoundSignal(canvas) {
       const sh = sprite.maxY - sprite.minY + 1;
       const originX = Math.round(mascotX - sw / 2);
       const originY = Math.round(footY - sh + 2);
-      const rampMax = MASCOT_BLUE_RAMP.length - 1;
+      const { mascotRamp, mascotEyeShadow, mascotEyeWhite } = palette;
+      const rampMax = mascotRamp.length - 1;
 
       for (let sy = sprite.minY; sy <= sprite.maxY; sy += 1) {
         const py = originY + (sy - sprite.minY);
@@ -442,12 +439,12 @@ export function initNotFoundSignal(canvas) {
           const tVal = sprite.tone[sIdx];
 
           if (sprite.isEye[sIdx]) {
-            buf32[dstRow + px] = tVal > threshold * 0.65 ? MASCOT_EYE_WHITE : MASCOT_EYE_SHADOW;
+            buf32[dstRow + px] = tVal > threshold * 0.65 ? mascotEyeWhite : mascotEyeShadow;
           } else {
             const scaled = tVal * rampMax;
             const base = Math.min(rampMax - 1, Math.floor(scaled));
             const frac = scaled - base;
-            buf32[dstRow + px] = MASCOT_BLUE_RAMP[frac > threshold ? base + 1 : base];
+            buf32[dstRow + px] = mascotRamp[frac > threshold ? base + 1 : base];
           }
         }
       }

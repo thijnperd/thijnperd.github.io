@@ -1,5 +1,12 @@
-// Lightweight on-demand 8×8 Bayer dithered mascot cameos scattered around the site.
-// Renders once per canvas when scrolled near view (0% CPU at rest).
+// Little Pierre — TOD-adapting 8×8 Bayer dithered mascot cameos scattered across the site.
+// Little Pierre's body smoothly shifts color with the hour (dawn berry, morning cobalt,
+// midday emerald, dusk tangerine, midnight moonlit blue), while his props (paintbrush,
+// checkerboard, flashcards, magnifying glass, silver laptop, golden stars, sunglasses,
+// mug, book, and app-icon squircle) render in crisp true-color 8×8 Bayer halftone.
+// Supports live TOD pose swaps (`data-dither-mascot-day` / `data-dither-mascot-night`)
+// and zero-loop IntersectionObserver gating.
+
+import { packRgba, readMascotTodPalette } from './mascotPalette.js';
 
 const BAYER8 = (() => {
   const m2 = [0, 2, 3, 1];
@@ -17,30 +24,36 @@ const BAYER8 = (() => {
   return table;
 })();
 
-const IS_LITTLE_ENDIAN = new Uint8Array(new Uint32Array([0x11223344]).buffer)[0] === 0x44;
-
-function packRgba(r, g, b, a = 255) {
-  if (IS_LITTLE_ENDIAN) {
-    return ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
-  }
-  return ((r & 255) << 24) | ((g & 255) << 16) | ((b & 255) << 8) | (a & 255);
-}
-
-const BLUE_RAMP = [
-  packRgba(12, 42, 128, 255),
-  packRgba(24, 78, 202, 255),
-  packRgba(40, 118, 246, 255),
-  packRgba(92, 164, 255, 255),
-  packRgba(172, 212, 255, 255),
-];
-const EYE_SHADOW = packRgba(198, 216, 242, 255);
-const EYE_WHITE = packRgba(248, 252, 255, 255);
-
 const POSE_SRC = {
   sitting: '/mascot-sitting.png',
   happy: '/mascot-happy.png',
   confused: '/mascot-confused.png',
+  sleeping: '/mascot-sleeping.png',
+  peeking: '/mascot-peeking.png',
+  hello: '/mascot-hello.png',
+  mug: '/mascot-mug.png',
+  lean: '/mascot-lean.png',
+  reading: '/mascot-reading.png',
+  icon: '/mascot-icon.png',
+  study: '/mascot-study.png',
+  artist: '/mascot-artist.png',
+  detective: '/mascot-detective.png',
+  laptop: '/mascot-laptop.png',
+  stars: '/mascot-stars.png',
+  cool: '/mascot-cool.png',
 };
+
+const STRICT_WHITE_POSES = new Set([
+  'sleeping',
+  'reading',
+  'study',
+  'artist',
+  'detective',
+  'laptop',
+  'stars',
+  'cool',
+  'icon',
+]);
 
 const imageCache = new Map();
 
@@ -67,26 +80,40 @@ function loadPose(pose, cb) {
   entry.cbs.add(cb);
 }
 
-function renderDitheredMascot(canvas, img) {
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+function getActivePose(canvas) {
+  const phase = document.documentElement.dataset.phase || 'day';
+  const scheme = document.documentElement.dataset.scheme || 'day';
 
+  const nightPose = canvas.dataset.ditherMascotNight;
+  if (nightPose && POSE_SRC[nightPose] && (phase === 'night' || scheme === 'night')) {
+    return nightPose;
+  }
+
+  const dayPose = canvas.dataset.ditherMascotDay;
+  if (dayPose && POSE_SRC[dayPose] && phase === 'day') {
+    return dayPose;
+  }
+
+  return canvas.dataset.ditherMascot;
+}
+
+function extractCameoSprite(canvas, img, pose) {
   const rect = canvas.getBoundingClientRect();
   const cssW = Math.max(rect.width || Number(canvas.dataset.width) || 92, 48);
   const cssH = Math.max(rect.height || Number(canvas.dataset.height) || 108, 48);
-  const cell = 2;
+  const cell = cssW >= 150 ? 2.5 : 2;
   const cols = Math.max(24, Math.round(cssW / cell));
   const rows = Math.max(24, Math.round(cssH / cell));
+  const flushBottom = pose === 'peeking' || canvas.hasAttribute('data-flush-bottom');
 
-  canvas.width = cols;
-  canvas.height = rows;
-
-  // Fit aspect ratio cleanly inside (cols × rows) with a 2px safety margin for border flood-fill.
-  const scale = Math.min((cols - 4) / img.naturalWidth, (rows - 4) / img.naturalHeight);
+  const padX = 4;
+  const padTop = 2;
+  const padBottom = flushBottom ? 0 : 2;
+  const scale = Math.min((cols - padX) / img.naturalWidth, (rows - padTop - padBottom) / img.naturalHeight);
   const dw = Math.max(1, Math.round(img.naturalWidth * scale));
   const dh = Math.max(1, Math.round(img.naturalHeight * scale));
   const dx = Math.round((cols - dw) / 2);
-  const dy = Math.round(rows - dh - 2);
+  const dy = flushBottom ? rows - dh : Math.round(rows - dh - padBottom);
 
   const off = document.createElement('canvas');
   off.width = cols;
@@ -102,15 +129,39 @@ function renderDitheredMascot(canvas, img) {
   let head = 0;
   let tail = 0;
 
+  const strictWhite = STRICT_WHITE_POSES.has(pose);
   const looksLikeBg = (idx) => {
     const o = idx * 4;
     if (data[o + 3] < 24) return true;
     const r = data[o];
     const g = data[o + 1];
     const b = data[o + 2];
-    const blueLead = b - Math.max(r, g);
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    const chroma = maxC - minC;
     const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-    return blueLead < 24 && luma > 0.68;
+
+    if (pose === 'stars') {
+      // Preserve faint warm golden constellation aura above Little Pierre.
+      const y = (idx / cols) | 0;
+      if (y < rows * 0.38) return luma > 0.965 && chroma < 8;
+      return (luma > 0.925 && chroma < 14) || (y > rows * 0.8 && luma > 0.86 && chroma < 12);
+    }
+
+    if (strictWhite) {
+      const y = (idx / cols) | 0;
+      if (luma > 0.925 && chroma < 14) return true;
+      // Soft ambient studio floor shadow beneath feet (skip where low props sit).
+      if (pose !== 'reading' && pose !== 'study' && pose !== 'icon' && y > rows * 0.82 && luma > 0.85 && chroma < 10) {
+        return true;
+      }
+      return false;
+    }
+
+    const blueLead = b - Math.max(r, g);
+    const warmLead = r - b;
+    if (pose === 'mug' && warmLead > 16) return false;
+    return blueLead < 20 && luma > 0.78 && chroma < 24;
   };
 
   const enqueue = (idx) => {
@@ -121,7 +172,7 @@ function renderDitheredMascot(canvas, img) {
 
   for (let x = 0; x < cols; x += 1) {
     enqueue(x);
-    enqueue((rows - 1) * cols + x);
+    if (!flushBottom) enqueue((rows - 1) * cols + x);
   }
   for (let y = 0; y < rows; y += 1) {
     enqueue(y * cols);
@@ -138,16 +189,25 @@ function renderDitheredMascot(canvas, img) {
     if (y + 1 < rows) enqueue(idx + cols);
   }
 
-  // Peel 1px bright anti-aliased fringe.
+  // Peel 1px bright anti-aliased fringe against white studio edges.
   const fringe = new Uint8Array(total);
-  for (let y = 1; y < rows - 1; y += 1) {
+  for (let y = 1; y < rows - (flushBottom ? 0 : 1); y += 1) {
     for (let x = 1; x < cols - 1; x += 1) {
       const idx = y * cols + x;
       if (isBg[idx]) continue;
-      if (isBg[idx - 1] || isBg[idx + 1] || isBg[idx - cols] || isBg[idx + cols]) {
+      const touchesBg = isBg[idx - 1]
+        || isBg[idx + 1]
+        || isBg[idx - cols]
+        || (y + 1 < rows && isBg[idx + cols]);
+      if (touchesBg) {
         const o = idx * 4;
-        const luma = (data[o] * 0.299 + data[o + 1] * 0.587 + data[o + 2] * 0.114) / 255;
-        if (data[o + 2] - data[o] < 44 && luma > 0.66) fringe[idx] = 1;
+        const r = data[o];
+        const g = data[o + 1];
+        const b = data[o + 2];
+        const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+        const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+        const cutoff = strictWhite ? 0.89 : 0.72;
+        if (b - r < 34 && r - b < 24 && chroma < 22 && luma > cutoff) fringe[idx] = 1;
       }
     }
   }
@@ -155,17 +215,19 @@ function renderDitheredMascot(canvas, img) {
     if (fringe[i]) isBg[i] = 1;
   }
 
-  const out = ctx.createImageData(cols, rows);
-  const buf32 = new Uint32Array(out.data.buffer);
-  const rampMax = BLUE_RAMP.length - 1;
+  // Pixel classes:
+  // 1 = Little Pierre's body (TOD-adapting ramp)
+  // 2 = white pill eyes / floating Zs
+  // 3 = true-color RGB Bayer prop (paintbrush, checkerboard, flashcards, magnifying glass, laptop, stars, sunglasses, icon squircle, mug, book)
+  const mask = new Uint8Array(total);
+  const tone = new Float32Array(total);
+  const rgb = new Uint8Array(total * 3);
 
   for (let y = 0; y < rows; y += 1) {
-    const by = (y & 7) * 8;
     const rowOff = y * cols;
     for (let x = 0; x < cols; x += 1) {
       const idx = rowOff + x;
       if (isBg[idx]) continue;
-
       const o = idx * 4;
       const r = data[o];
       const g = data[o + 1];
@@ -174,17 +236,85 @@ function renderDitheredMascot(canvas, img) {
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
       const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
-      const threshold = BAYER8[by + (x & 7)];
 
-      if (sat < 0.3 && luma > 0.6) {
-        const t = Math.min(1, Math.max(0, (luma - 0.6) / 0.36));
-        buf32[idx] = t > threshold * 0.65 ? EYE_WHITE : EYE_SHADOW;
+      // Little Pierre's signature royal/sky cobalt blue (cleanly distinct from teal, purple, charcoal, silver, gold, amber, terracotta).
+      const isPierreBlue = (b > g + 8 && b > r + 24)
+        || (pose !== 'icon' && pose !== 'cool' && pose !== 'laptop' && b > r + 14 && b > g + 4 && luma < 0.45);
+
+      if (isPierreBlue) {
+        mask[idx] = 1;
+        tone[idx] = Math.min(1, Math.max(0, (luma - 0.12) / 0.56));
+      } else if (
+        sat < 0.26
+        && luma > 0.62
+        && !(pose === 'laptop' && y > rows * 0.5)
+        && !(pose === 'reading' && y > rows * 0.72)
+        && !(pose === 'study' && y > rows * 0.68)
+        && !(pose === 'artist' && x > cols * 0.72)
+        && !(pose === 'stars' && y < rows * 0.32)
+      ) {
+        mask[idx] = 2;
+        tone[idx] = Math.min(1, Math.max(0, (luma - 0.6) / 0.36));
       } else {
-        const t = Math.min(1, Math.max(0, (luma - 0.12) / 0.56));
-        const scaled = t * rampMax;
-        const base = Math.min(rampMax - 1, Math.floor(scaled));
-        const frac = scaled - base;
-        buf32[idx] = BLUE_RAMP[frac > threshold ? base + 1 : base];
+        mask[idx] = 3;
+        rgb[idx * 3] = r;
+        rgb[idx * 3 + 1] = g;
+        rgb[idx * 3 + 2] = b;
+      }
+    }
+  }
+
+  return { cols, rows, mask, tone, rgb };
+}
+
+function quantizeRamp(ramp, tVal, threshold) {
+  const rampMax = ramp.length - 1;
+  const scaled = tVal * rampMax;
+  const base = Math.min(rampMax - 1, Math.floor(scaled));
+  const frac = scaled - base;
+  return ramp[frac > threshold ? base + 1 : base];
+}
+
+function quantizeChannel(val, levels, threshold) {
+  const scaled = (val / 255) * levels;
+  const base = Math.min(levels, Math.floor(scaled) + ((scaled - Math.floor(scaled)) > threshold ? 1 : 0));
+  return Math.round((base / levels) * 255);
+}
+
+function paintCameo(canvas, sprite, palette) {
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  const { cols, rows, mask, tone, rgb } = sprite;
+  if (canvas.width !== cols || canvas.height !== rows) {
+    canvas.width = cols;
+    canvas.height = rows;
+  }
+
+  const out = ctx.createImageData(cols, rows);
+  const buf32 = new Uint32Array(out.data.buffer);
+  const { ramp, eyeShadow, eyeWhite } = palette;
+  const isNight = document.documentElement.dataset.scheme === 'night';
+  const propDim = isNight ? 0.88 : 1.0;
+
+  for (let y = 0; y < rows; y += 1) {
+    const by = (y & 7) * 8;
+    const rowOff = y * cols;
+    for (let x = 0; x < cols; x += 1) {
+      const idx = rowOff + x;
+      const m = mask[idx];
+      if (m === 0) continue;
+      const threshold = BAYER8[by + (x & 7)];
+      if (m === 2) {
+        buf32[idx] = tone[idx] > threshold * 0.62 ? eyeWhite : eyeShadow;
+      } else if (m === 3) {
+        const ro = idx * 3;
+        const r = quantizeChannel(rgb[ro] * propDim, 4, threshold);
+        const g = quantizeChannel(rgb[ro + 1] * propDim, 4, threshold);
+        const b = quantizeChannel(rgb[ro + 2] * propDim, 4, threshold);
+        buf32[idx] = packRgba(r, g, b, 255);
+      } else {
+        buf32[idx] = quantizeRamp(ramp, tone[idx], threshold);
       }
     }
   }
@@ -196,34 +326,106 @@ export function initDitherMascots() {
   const nodes = [...document.querySelectorAll('[data-dither-mascot]')];
   if (nodes.length === 0) return () => {};
 
-  const rendered = new WeakSet();
-  const renderOne = (canvas) => {
-    if (rendered.has(canvas) || !canvas.isConnected) return;
-    const pose = canvas.dataset.ditherMascot;
+  const entries = nodes.map((canvas) => ({
+    canvas,
+    sprites: new Map(),
+    loadingPoses: new Set(),
+    visible: false,
+    dirty: true,
+  }));
+
+  let themeTimer = 0;
+  let resizeRaf = 0;
+
+  const paintEntry = (entry, palette = readMascotTodPalette()) => {
+    if (!entry.canvas.isConnected) return;
+    const pose = getActivePose(entry.canvas);
+    if (!POSE_SRC[pose]) return;
+
+    const cachedSprite = entry.sprites.get(pose);
+    if (cachedSprite) {
+      paintCameo(entry.canvas, cachedSprite, palette);
+      entry.dirty = false;
+      return;
+    }
+
+    if (entry.loadingPoses.has(pose)) return;
+    entry.loadingPoses.add(pose);
     loadPose(pose, (img) => {
-      if (!canvas.isConnected || rendered.has(canvas)) return;
-      rendered.add(canvas);
-      renderDitheredMascot(canvas, img);
+      entry.loadingPoses.delete(pose);
+      if (!entry.canvas.isConnected) return;
+      const sprite = extractCameoSprite(entry.canvas, img, pose);
+      entry.sprites.set(pose, sprite);
+      if (entry.visible && getActivePose(entry.canvas) === pose) {
+        paintCameo(entry.canvas, sprite, readMascotTodPalette());
+        entry.dirty = false;
+      }
     });
   };
 
-  const io = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries) => {
+  const paintVisible = () => {
+    const palette = readMascotTodPalette();
+    for (const entry of entries) {
+      if (entry.visible && entry.dirty) paintEntry(entry, palette);
+    }
+  };
+
+  const onTheme = () => {
+    for (const entry of entries) entry.dirty = true;
+    if (themeTimer) return;
+    themeTimer = window.setTimeout(() => {
+      themeTimer = 0;
+      paintVisible();
+    }, 95);
+  };
+
+  const onResize = () => {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
       for (const entry of entries) {
-        if (entry.isIntersecting) {
-          renderOne(entry.target);
-          io.unobserve(entry.target);
-        }
+        entry.sprites.clear();
+        entry.dirty = true;
       }
-    }, { rootMargin: '200px 0px' })
+      paintVisible();
+    });
+  };
+
+  window.addEventListener('thijnperd:themechange', onTheme);
+
+  const io = 'IntersectionObserver' in window
+    ? new IntersectionObserver((records) => {
+      for (const rec of records) {
+        const entry = entries.find((e) => e.canvas === rec.target);
+        if (!entry) continue;
+        entry.visible = rec.isIntersecting;
+        if (entry.visible && entry.dirty) paintEntry(entry);
+      }
+    }, { rootMargin: '220px 0px' })
     : null;
 
-  for (const node of nodes) {
-    if (io) io.observe(node);
-    else renderOne(node);
+  if (io) {
+    for (const entry of entries) io.observe(entry.canvas);
+  } else {
+    for (const entry of entries) {
+      entry.visible = true;
+      paintEntry(entry);
+    }
+  }
+
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(onResize) : null;
+  if (ro) {
+    for (const entry of entries) ro.observe(entry.canvas);
+  } else {
+    window.addEventListener('resize', onResize, { passive: true });
   }
 
   return () => {
+    if (themeTimer) clearTimeout(themeTimer);
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    window.removeEventListener('thijnperd:themechange', onTheme);
     if (io) io.disconnect();
+    if (ro) ro.disconnect();
+    else window.removeEventListener('resize', onResize);
   };
 }

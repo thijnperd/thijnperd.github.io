@@ -521,7 +521,7 @@ export class HeroScene {
     const interact = this.workstation.interact;
 
     if (head === 'help') {
-      return 'ls  cd <project>  pwd  whoami  book  clear\ndawn  day  dusk  night  thijn  (tab: cd)';
+      return 'ls  cd <project>  pwd  whoami  book  pierre  clear\ndawn  day  dusk  night  thijn  (tab: cd)';
     }
     if (head === 'ls') {
       return 'dither-studio  hilt  cortex  w3plan  papersplease  writing';
@@ -578,6 +578,11 @@ export class HeroScene {
       this.workstation.terminal.lastDraw = -10;
       this.signatureUntil = this.zoom.part === 'laptop' ? 0 : this.elapsed + MOMENT_HOLD;
       return '';
+    }
+    if (head === 'pierre' || (head === 'little' && argRaw.toLowerCase() === 'pierre')) {
+      interact.mascotPulse = 1;
+      this.sound.playOrbChime(2);
+      return 'Little Pierre · desk plushie & dither companion';
     }
     if (head === 'book' || head === 'flip') {
       interact.notebookOpen = true;

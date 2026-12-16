@@ -31,6 +31,38 @@ const COLORS = {
   teaTagInk: '#7d3a22',
 };
 
+// Smooth Time-of-Day color ramp for the 3D sitting mascot plushie on the desk,
+// synchronized with adaptiveUI.js so it shifts across dawn, day, dusk, and midnight.
+const MASCOT_TOD_STOPS = [
+  { t: 0.0, body: new THREE.Color('#3b84f7'), spec: new THREE.Color('#9ec6ff'), mouth: new THREE.Color('#102b6e') },
+  { t: 0.16, body: new THREE.Color('#7484f5'), spec: new THREE.Color('#bfc7ff'), mouth: new THREE.Color('#20276e') },
+  { t: 0.275, body: new THREE.Color('#d44d74'), spec: new THREE.Color('#f7acc2'), mouth: new THREE.Color('#5a142c') },
+  { t: 0.36, body: new THREE.Color('#2b7ef0'), spec: new THREE.Color('#93c2ff'), mouth: new THREE.Color('#0e2d6e') },
+  { t: 0.5, body: new THREE.Color('#199c7c'), spec: new THREE.Color('#8ee8cf'), mouth: new THREE.Color('#073d30') },
+  { t: 0.66, body: new THREE.Color('#d48528'), spec: new THREE.Color('#f7cf92'), mouth: new THREE.Color('#59330a') },
+  { t: 0.76, body: new THREE.Color('#e05b2b'), spec: new THREE.Color('#ffb594'), mouth: new THREE.Color('#63200a') },
+  { t: 0.88, body: new THREE.Color('#568cf5'), spec: new THREE.Color('#aac8ff'), mouth: new THREE.Color('#152d6e') },
+  { t: 1.0, body: new THREE.Color('#3b84f7'), spec: new THREE.Color('#9ec6ff'), mouth: new THREE.Color('#102b6e') },
+];
+const _mascotBody = new THREE.Color();
+const _mascotSpec = new THREE.Color();
+const _mascotMouth = new THREE.Color();
+
+function sampleMascotTod(t) {
+  const clamped = THREE.MathUtils.clamp(Number.isFinite(t) ? t : 0.5, 0, 1);
+  let idx = 0;
+  for (let i = 0; i < MASCOT_TOD_STOPS.length - 1; i += 1) {
+    if (clamped >= MASCOT_TOD_STOPS[i].t) idx = i;
+  }
+  const a = MASCOT_TOD_STOPS[idx];
+  const b = MASCOT_TOD_STOPS[Math.min(idx + 1, MASCOT_TOD_STOPS.length - 1)];
+  const span = Math.max(b.t - a.t, 0.0001);
+  const u = smoothUnit((clamped - a.t) / span);
+  _mascotBody.lerpColors(a.body, b.body, u);
+  _mascotSpec.lerpColors(a.spec, b.spec, u);
+  _mascotMouth.lerpColors(a.mouth, b.mouth, u);
+}
+
 // The cup holds espresso in the morning/day, then switches to a tall rooibos
 // tea mug from dusk through the night.
 const ESPRESSO_SPECULAR = new THREE.Color('#c88b58');
@@ -61,7 +93,7 @@ const LAYOUT = {
   laptop: { x: -0.2, z: -0.1, ry: 0.05 },
   notebook: { x: -1.1, z: 0.26, ry: 0.14 },
   mug: { x: 1.08, z: 0.3, ry: -0.58 },
-  mascot: { x: 0.6, z: 0.36, ry: -0.34 },
+  mascot: { x: 0.64, z: 0.37, ry: -0.34 },
   orb: { x: 0.56, y: 0.94, z: -0.34 },
 };
 
@@ -1411,14 +1443,17 @@ function createMascotPlush(hitMat) {
   const mascot = new THREE.Group();
   mascot.position.set(LAYOUT.mascot.x, TOP, LAYOUT.mascot.z);
   mascot.rotation.y = LAYOUT.mascot.ry;
+  mascot.scale.setScalar(1.18);
 
   const plushRig = new THREE.Group();
   mascot.add(plushRig);
 
-  // Soft matte-velvet cobalt plush material so it reads unmistakably like a desk plushie.
+  // Soft matte-velvet plush material whose hue adapts live to the time of day.
   const plushMat = new THREE.MeshPhongMaterial({
-    color: '#2b77f4',
-    specular: '#7bbaff',
+    color: '#199c7c',
+    emissive: '#199c7c',
+    emissiveIntensity: 0.04,
+    specular: '#8ee8cf',
     shininess: 18,
   });
   const eyeMat = new THREE.MeshPhongMaterial({
@@ -1478,7 +1513,7 @@ function createMascotPlush(hitMat) {
   hit.position.set(0, 0.135, 0.02);
   mascot.add(hit);
 
-  return { mascot, plushRig };
+  return { mascot, plushRig, plushMat, smileMat };
 }
 
 /* Orb: faceted core, fresnel glass shell, comet rings, satellites, halos */
@@ -1860,6 +1895,8 @@ export function createWorkstationGroup({
     teaBody: mugParts.teaBody,
     teaTag: mugParts.teaTag,
     mascotRig: mascotParts.plushRig,
+    mascotPlushMat: mascotParts.plushMat,
+    mascotSmileMat: mascotParts.smileMat,
     cupEspresso: 1,
     interact,
     screenAnchor: laptopParts.screenAnchor,
@@ -1948,7 +1985,17 @@ export function updateWorkstation(
   anim.mascotSquish = Math.max(0, anim.mascotSquish - dt * 1.8);
   anim.signatureFlash = Math.max(0, anim.signatureFlash - dt * 2.2);
 
-  // Cute squishy plush bounce when clicking the sitting mascot on the desk.
+  // Cute squishy plush bounce & live TOD color adaptation on the sitting mascot.
+  if (workstation.mascotPlushMat && atm) {
+    sampleMascotTod(atm.t);
+    workstation.mascotPlushMat.color.copy(_mascotBody);
+    workstation.mascotPlushMat.specular.copy(_mascotSpec);
+    workstation.mascotPlushMat.emissive.copy(_mascotBody);
+    workstation.mascotPlushMat.emissiveIntensity = 0.04 + night * 0.24;
+    if (workstation.mascotSmileMat) {
+      workstation.mascotSmileMat.color.copy(_mascotMouth);
+    }
+  }
   if (workstation.mascotRig) {
     const s = anim.mascotSquish;
     if (s > 0.005) {

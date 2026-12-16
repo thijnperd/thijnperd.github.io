@@ -82,7 +82,17 @@
     <main class="page-main" id="main" tabindex="-1">
       <div class="page-shell">
         <article>
-          <h1 class="article__title" data-i18n="colophon.title">How this site is built</h1>
+          <div class="page-head-mascot">
+            <h1 class="article__title" data-i18n="colophon.title">How this site is built</h1>
+            <canvas
+              class="mascot-cameo mascot-cameo--mug"
+              data-dither-mascot="mug"
+              data-dither-mascot-night="sleeping"
+              data-width="116"
+              data-height="152"
+              aria-hidden="true"
+            ></canvas>
+          </div>
           <p class="article__lang-note" data-en-only-note data-i18n="article.enOnlyEssay" hidden></p>
           <p class="article__lede">
             A static portfolio with one procedural scene, a small hand-written design system and no
@@ -131,6 +141,26 @@
               avoids a cache dependency that had already broken once, and means the site works the
               same behind a strict network.
             </p>
+
+            <div class="colophon-pierre">
+              <canvas
+                class="mascot-cameo mascot-cameo--icon"
+                data-dither-mascot="icon"
+                data-width="104"
+                data-height="104"
+                aria-hidden="true"
+              ></canvas>
+              <div>
+                <h2>Little Pierre</h2>
+                <p>
+                  The small plush companion sitting on the hero desk and peeking across these pages is
+                  <strong>Little Pierre</strong>. Every appearance is rendered client-side through an
+                  8×8 Bayer halftone ramp that shifts with the hour — berry at dawn, emerald with
+                  sunglasses at noon, tangerine at dusk, and moonlit cobalt after dark, when he curls
+                  up to sleep.
+                </p>
+              </div>
+            </div>
 
             <h2>Images</h2>
             <p>
