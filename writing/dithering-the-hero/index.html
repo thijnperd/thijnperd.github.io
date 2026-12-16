@@ -6,7 +6,7 @@
     <title>The hero is dithered, not blurred · Thijn Köhne</title>
     <meta
       name="description"
-      content="How a full-screen 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, two-CSS-pixel blocks, twelve levels and a palette that follows the time of day."
+      content="How a full-screen 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, blocks of 1.55–1.75 CSS pixels, fourteen levels and a palette that follows the time of day."
     />
     <link rel="canonical" href="https://thijnperd.github.io/writing/dithering-the-hero/" />
     <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/writing/dithering-the-hero/" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="The hero is dithered, not blurred" />
     <meta
       property="og:description"
-      content="A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay two CSS pixels wide."
+      content="A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay between 1.55 and 1.75 CSS pixels wide."
     />
     <meta property="og:url" content="https://thijnperd.github.io/writing/dithering-the-hero/" />
     <meta property="og:locale" content="en_GB" />
@@ -32,7 +32,7 @@
     <meta name="twitter:title" content="The hero is dithered, not blurred" />
     <meta
       name="twitter:description"
-      content="A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay two CSS pixels wide."
+      content="A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay between 1.55 and 1.75 CSS pixels wide."
     />
     <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-dithering.jpg" />
     <meta name="theme-color" content="#e4e6e1" />
@@ -60,11 +60,11 @@
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": "The hero is dithered, not blurred",
-        "description": "A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay two CSS pixels wide.",
+        "description": "A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay between 1.55 and 1.75 CSS pixels wide.",
         "url": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "mainEntityOfPage": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "datePublished": "2026-11-27",
-        "dateModified": "2026-11-27",
+        "dateModified": "2026-12-16",
         "inLanguage": "en",
         "image": "https://thijnperd.github.io/og/writing-dithering.jpg",
         "author": {
@@ -289,7 +289,7 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">The grid is 1.6 CSS pixels wide</h2>
+                <h2 class="case-section__title">The grid is 1.55 to 1.75 CSS pixels wide</h2>
               </div>
               <div class="case-section__content">
                 <p>
@@ -299,7 +299,8 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                   and the dither would almost disappear.
                 </p>
                 <p>
-                  The cell is set to <code>1.6 × dpr</code>, while the renderer caps pixel ratio by
+                  The cell is set to <code>1.55 × dpr</code> on wide screens and
+                  <code>1.75 × dpr</code> on narrow ones, while the renderer caps pixel ratio by
                   hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs, and
                   1.5 on desktop GPUs. So the halftone stays fine and consistent from a phone to a
                   4K monitor.

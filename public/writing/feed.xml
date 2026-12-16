@@ -19,7 +19,7 @@
       <link>https://thijnperd.github.io/writing/dithering-the-hero/</link>
       <guid isPermaLink="true">https://thijnperd.github.io/writing/dithering-the-hero/</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
-      <description>How a full-screen 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, two-CSS-pixel blocks, twelve levels and a palette that follows the time of day.</description>
+      <description>How a full-screen 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, blocks of 1.55–1.75 CSS pixels, fourteen levels and a palette that follows the time of day.</description>
     </item>
     <item>
       <title>Plain files, no accounts</title>

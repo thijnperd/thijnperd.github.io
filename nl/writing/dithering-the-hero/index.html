@@ -65,7 +65,7 @@
         "url": "https://thijnperd.github.io/nl/writing/dithering-the-hero/",
         "mainEntityOfPage": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "datePublished": "2026-11-27",
-        "dateModified": "2026-11-27",
+        "dateModified": "2026-12-16",
         "inLanguage": "nl",
         "image": "https://thijnperd.github.io/og/writing-dithering.jpg",
         "author": {
@@ -239,11 +239,11 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">Het raster is 1,6 CSS-pixels breed</h2>
+                <h2 class="case-section__title">Het raster is 1,55 tot 1,75 CSS-pixels breed</h2>
               </div>
               <div class="case-section__content">
                 <p>De Bayer-celgrootte wordt ingesteld in apparaatpixels en geschaald met de pixelratio van de renderer, omdat <code>gl_FragCoord</code> ook in apparaatpixels wordt gemeten. Zonder die schaling zou dezelfde shader op een retinascherm een half zo breed raster opleveren en zou de dither bijna verdwijnen.</p>
-                <p>De cel staat op <code>1.6 × dpr</code>, terwijl de renderer de pixelratio per hardwareklasse begrenst — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's. Zo blijft het halftoonraster fijn en consistent van telefoon tot 4K-monitor.</p>
+                <p>De cel staat op <code>1.55 × dpr</code> op brede schermen en <code>1.75 × dpr</code> op smalle, terwijl de renderer de pixelratio per hardwareklasse begrenst — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's. Zo blijft het halftoonraster fijn en consistent van telefoon tot 4K-monitor.</p>
               </div>
             </section>
 

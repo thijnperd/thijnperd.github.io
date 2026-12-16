@@ -92,7 +92,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Section 8 — "Follow along"
 [h2] Follow along
-[p] The app is still pre-MVP, so there is no public build yet. The Rust core, ADRs and native clients are in the Hiltapp repository.
+[p] The app is still pre-MVP, so there is no public build yet. The Rust core, ADRs and native clients live in the private Hiltapp repository.
 
 ### Pager titles
 [pager] Dither Studio
@@ -158,7 +158,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 ### Section 6 — "Try it"
 [h2] Try it
 [p] The web app opens with a sample image and no sign-in. The source is public, and the launch film shows the video path end to end.
-[p] For how the ordered-dither pass on this site works — 8×8 Bayer, twelve levels, two-CSS-pixel blocks — read The hero is dithered, not blurred.
+[p] For how the ordered-dither pass on this site works — 8×8 Bayer, fourteen levels, 1.55–1.75 CSS-pixel blocks — read The hero is dithered, not blurred.
 
 ### Pager titles
 [pager] Selected work
@@ -439,10 +439,10 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [code] left as is
 [p] That single-tap split is the trick. Open gradients in the sky, sea and soft shadows have near-zero derivatives, so they receive the full 8×8 Bayer texture. High-contrast silhouettes and terminal glyphs trigger `detailMask`, relaxing dither strength and widening colour levels so text stays razor sharp without paying for a five-tap filter.
 
-### Section 4 — "The grid is 1.6 CSS pixels wide"
-[h2] The grid is 1.6 CSS pixels wide
+### Section 4 — "The grid is 1.55 to 1.75 CSS pixels wide"
+[h2] The grid is 1.55 to 1.75 CSS pixels wide
 [p] The Bayer cell size is set in device pixels and scaled by the renderer's pixel ratio, because `gl_FragCoord` is measured in device pixels too. Without that scale, the same shader would produce a grid half as wide on a retina screen and the dither would almost disappear.
-[p] The cell is set to `1.6 × dpr`, while the renderer caps pixel ratio by hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs, and 1.5 on desktop GPUs. So the halftone stays fine and consistent from a phone to a 4K monitor.
+[p] The cell is set to `1.55 × dpr` on wide screens and `1.75 × dpr` on narrow ones, while the renderer caps pixel ratio by hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs, and 1.5 on desktop GPUs. So the halftone stays fine and consistent from a phone to a 4K monitor.
 
 ### Section 5 — "The palette moves with the scene"
 [h2] The palette moves with the scene

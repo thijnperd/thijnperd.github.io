@@ -260,7 +260,6 @@ function blockSlots(region, regionOffset) {
 // every one of them points somewhere different.
 const LINK_TEXT = {
   nl: {
-    'https://github.com/Hilt-get-a-grip-on-studying/Hiltapp': 'Hiltapp-repository',
     'https://thijnperd.github.io/dither-studio/': 'De webapp',
     'https://github.com/thijnperd/dither-studio': 'De broncode',
     'https://thijnperd.github.io/Dither-studio_publicity/': 'de lanceringsfilm',
@@ -276,7 +275,6 @@ const LINK_TEXT = {
     '/#work': 'sectie werk',
   },
   de: {
-    'https://github.com/Hilt-get-a-grip-on-studying/Hiltapp': 'Hiltapp-Repository',
     'https://thijnperd.github.io/dither-studio/': 'Die Web-App',
     'https://github.com/thijnperd/dither-studio': 'Der Quellcode',
     'https://thijnperd.github.io/Dither-studio_publicity/': 'der Launch-Film',

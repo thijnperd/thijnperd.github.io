@@ -200,7 +200,7 @@ function localizeLinks(html, lang) {
 
   // A card links to the translated article, so it must carry that article's title.
   for (const [path, info] of Object.entries(TRANSLATED_PAGES[lang] ?? {})) {
-    const pattern = new RegExp(`(<a\\b[^>]*\\sdata-doc-title="${path}"[^>]*>)[\\s\\S]*?(</a>)`);
+    const pattern = new RegExp(`(<a\\b[^>]*\\sdata-doc-title="${path}"[^>]*>)[\\s\\S]*?(</a\\s*>)`);
     html = html.replace(pattern, (block, open, close) => `${open}${escapeHtml(info.title)}${close}`);
   }
 

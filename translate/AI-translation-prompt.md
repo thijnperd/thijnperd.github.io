@@ -119,7 +119,7 @@ and his negatives ("no account", "nothing leaves the machine") — they carry th
   Yannis Raijmakers, Billie, Thijn Köhne.
 - Anything inside backticks (`index.html`, `process()`, `cargo run -p cortex -- serve ./vault`,
   `gl_FragCoord`, `2.0 × dpr`, …), file paths, URLs and e-mail addresses.
-- Numbers, units and identifiers: 8×8, 12 levels, 1080p, 24 fps, 5,523 notes, 24,151 links, 643 PTA
+- Numbers, units and identifiers: 8×8, 14 levels, 1080p, 24 fps, 5,523 notes, 24,151 links, 643 PTA
   components, 29 subjects, 291 dates, 133 test moments, 8+, 46 algorithms, 25 effects. Use the locale
   convention for thousands separators where the source uses one (Dutch and German: `5.523`), but do
   not change the value.

@@ -17,7 +17,7 @@ function writingIndexMeta() {
         if (!filename.endsWith('/writing/index.html')) return html;
         const count = (html.match(/<article class="writing-item">/g) || []).length;
         const minutes = [...html.matchAll(/class="writing-item__meta"[^>]*>([^<]*)</g)]
-          .map((match) => Number((match[1].match(/(\d+)\s*min/) || [])[1] || 0))
+          .map((match) => Number((match[1].match(/(\d+)\s*min/i) || [])[1] || 0))
           .reduce((total, value) => total + value, 0);
         return html
           .replace(/(<dd data-writing-count>)[^<]*(<\/dd>)/, `$1${String(count).padStart(2, '0')}$2`)

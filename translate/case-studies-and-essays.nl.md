@@ -65,7 +65,7 @@ Language: nl
 
 ### Section 8 — "Volg het project"
 [h2] Volg het project
-[p] De app is nog vóór de MVP-fase, dus er is nog geen publieke versie. De Rust-kern, ADR's en native clients staan in de Hiltapp-repository.
+[p] De app is nog vóór de MVP-fase, dus er is nog geen publieke versie. De Rust-kern, ADR's en native clients staan in de privé-Hiltapp-repository.
 
 ### Pager titles
 [pager] Dither Studio
@@ -131,7 +131,7 @@ Language: nl
 ### Section 6 — "Probeer het"
 [h2] Probeer het
 [p] De webapp opent met een voorbeeldafbeelding en zonder inloggen. De broncode is openbaar en de lanceringsfilm laat het hele videopad van begin tot eind zien.
-[p] Lees De hero is geditherd, niet vervaagd voor hoe de geordende dither-pass op deze site werkt — 8×8 Bayer, twaalf niveaus, blokken van twee CSS-pixels.
+[p] Lees De hero is geditherd, niet vervaagd voor hoe de geordende dither-pass op deze site werkt — 8×8 Bayer, veertien niveaus, blokken van 1,55–1,75 CSS-pixels.
 
 ### Pager titles
 [pager] Geselecteerd werk
@@ -412,10 +412,10 @@ Language: nl
 [code] left as is
 [p] Die enkele sample maakt het verschil. Open kleurverlopen in de lucht, de zee en zachte schaduwen hebben bijna nul afgeleide en krijgen dus het volledige 8×8 Bayer-raster. Contrasterende silhouetten en terminaltekens activeren `detailMask`, waardoor de dithersterkte afneemt en het aantal kleurniveaus verbreedt zodat tekst vlijmscherp blijft zonder een vijf-taps filter te betalen.
 
-### Section 4 — "Het raster is 1,6 CSS-pixels breed"
-[h2] Het raster is 1,6 CSS-pixels breed
+### Section 4 — "Het raster is 1,55 tot 1,75 CSS-pixels breed"
+[h2] Het raster is 1,55 tot 1,75 CSS-pixels breed
 [p] De Bayer-celgrootte wordt ingesteld in apparaatpixels en geschaald met de pixelratio van de renderer, omdat `gl_FragCoord` ook in apparaatpixels wordt gemeten. Zonder die schaling zou dezelfde shader op een retinascherm een half zo breed raster opleveren en zou de dither bijna verdwijnen.
-[p] De cel staat op `1.6 × dpr`, terwijl de renderer de pixelratio per hardwareklasse begrenst — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's. Zo blijft het halftoonraster fijn en consistent van telefoon tot 4K-monitor.
+[p] De cel staat op `1.55 × dpr` op brede schermen en `1.75 × dpr` op smalle, terwijl de renderer de pixelratio per hardwareklasse begrenst — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's. Zo blijft het halftoonraster fijn en consistent van telefoon tot 4K-monitor.
 
 ### Section 5 — "Het palet beweegt mee met de scène"
 [h2] Het palet beweegt mee met de scène

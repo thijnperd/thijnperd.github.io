@@ -65,7 +65,7 @@ Language: de
 
 ### Section 8 — "Mitverfolgen"
 [h2] Mitverfolgen
-[p] Die App ist noch vor dem MVP, daher gibt es noch keine öffentliche Version. Der Rust-Kern, ADRs und native Clients liegen im Hiltapp-Repository.
+[p] Die App ist noch vor dem MVP, daher gibt es noch keine öffentliche Version. Der Rust-Kern, ADRs und native Clients liegen im privaten Hiltapp-Repository.
 
 ### Pager titles
 [pager] Dither Studio
@@ -131,7 +131,7 @@ Language: de
 ### Section 6 — "Ausprobieren"
 [h2] Ausprobieren
 [p] Die Web-App öffnet mit einem Beispielbild und ohne Anmeldung. Der Quellcode ist öffentlich, und der Launch-Film zeigt den gesamten Videopfad von Anfang bis Ende.
-[p] Wie der geordnete Dither-Pass auf dieser Website funktioniert – 8×8 Bayer, zwölf Stufen, Blöcke von zwei CSS-Pixeln –, steht in Der Hero ist gedithert, nicht weichgezeichnet.
+[p] Wie der geordnete Dither-Pass auf dieser Website funktioniert – 8×8 Bayer, vierzehn Stufen, Blöcke von 1,55–1,75 CSS-Pixeln –, steht in Der Hero ist gedithert, nicht weichgezeichnet.
 
 ### Pager titles
 [pager] Ausgewählte Arbeiten
@@ -412,10 +412,10 @@ Language: de
 [code] left as is
 [p] Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen `detailMask` aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen.
 
-### Section 4 — "Das Raster ist 1,6 CSS-Pixel breit"
-[h2] Das Raster ist 1,6 CSS-Pixel breit
+### Section 4 — "Das Raster ist 1,55 bis 1,75 CSS-Pixel breit"
+[h2] Das Raster ist 1,55 bis 1,75 CSS-Pixel breit
 [p] Die Bayer-Zellgröße wird in Gerätepixeln gesetzt und mit dem Pixelverhältnis des Renderers skaliert, weil auch `gl_FragCoord` in Gerätepixeln misst. Ohne diese Skalierung würde derselbe Shader auf einem Retina-Display ein halb so breites Raster erzeugen und das Dithering fast verschwinden.
-[p] Die Zelle liegt bei `1.6 × dpr`, während der Renderer das Pixelverhältnis nach Hardware-Stufe begrenzt — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs. So bleibt das Halbtonraster vom Smartphone bis zum 4K-Monitor fein und konsistent.
+[p] Die Zelle liegt auf breiten Bildschirmen bei `1.55 × dpr` und auf schmalen bei `1.75 × dpr`, während der Renderer das Pixelverhältnis nach Hardware-Stufe begrenzt — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs. So bleibt das Halbtonraster vom Smartphone bis zum 4K-Monitor fein und konsistent.
 
 ### Section 5 — "Die Palette bewegt sich mit der Szene"
 [h2] Die Palette bewegt sich mit der Szene

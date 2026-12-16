@@ -65,7 +65,7 @@
         "url": "https://thijnperd.github.io/de/writing/dithering-the-hero/",
         "mainEntityOfPage": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "datePublished": "2026-11-27",
-        "dateModified": "2026-11-27",
+        "dateModified": "2026-12-16",
         "inLanguage": "de",
         "image": "https://thijnperd.github.io/og/writing-dithering.jpg",
         "author": {
@@ -239,11 +239,11 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">Das Raster ist 1,6 CSS-Pixel breit</h2>
+                <h2 class="case-section__title">Das Raster ist 1,55 bis 1,75 CSS-Pixel breit</h2>
               </div>
               <div class="case-section__content">
                 <p>Die Bayer-Zellgröße wird in Gerätepixeln gesetzt und mit dem Pixelverhältnis des Renderers skaliert, weil auch <code>gl_FragCoord</code> in Gerätepixeln misst. Ohne diese Skalierung würde derselbe Shader auf einem Retina-Display ein halb so breites Raster erzeugen und das Dithering fast verschwinden.</p>
-                <p>Die Zelle liegt bei <code>1.6 × dpr</code>, während der Renderer das Pixelverhältnis nach Hardware-Stufe begrenzt — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs. So bleibt das Halbtonraster vom Smartphone bis zum 4K-Monitor fein und konsistent.</p>
+                <p>Die Zelle liegt auf breiten Bildschirmen bei <code>1.55 × dpr</code> und auf schmalen bei <code>1.75 × dpr</code>, während der Renderer das Pixelverhältnis nach Hardware-Stufe begrenzt — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs. So bleibt das Halbtonraster vom Smartphone bis zum 4K-Monitor fein und konsistent.</p>
               </div>
             </section>
 
