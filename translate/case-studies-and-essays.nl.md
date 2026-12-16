@@ -384,7 +384,7 @@ Language: nl
 [crumb topic] Rendering
 [kind] Essay
 [h1] De hero is geditherd, niet vervaagd
-[lede] De scène op de homepagina is een gewone Three.js-render die daarna per kanaal wordt gekwantiseerd naar twaalf niveaus met een 8×8 Bayer-patroon. Die ene pass bepaalt het grootste deel van de uitstraling.
+[lede] De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8 Bayer-pass. Die ene pass bepaalt het grootste deel van de uitstraling.
 [spec · Published] 27 nov 2026
 [spec · Reading] 8 minuten
 [spec · Topics] GLSL, rendering, Three.js
@@ -396,7 +396,7 @@ Language: nl
 [h2] Waarom überhaupt ditheren
 [p] Een vloeiend kleurverloop is een van de moeilijkste dingen om op een 8-bit scherm weer te geven. Loop langzaam genoeg door een lucht en de afrondingsfouten vormen zichtbare banden. De gebruikelijke oplossing is ruis toevoegen, waarmee je banding inruilt voor korrel.
 [p] Dithering maakt die ruil met opzet. Breng het palet terug tot een bewust klein aantal niveaus en kies vervolgens welk niveau elke pixel krijgt op basis van zijn helderheid en een drempelpatroon. Van een afstand middelt het oog het patroon weer tot een tint; van dichtbij is het een textuur. Die textuur is het doel, geen bijwerking.
-[p] De hero gebruikt twaalf niveaus. Weinig genoeg om het patroon zichtbaar te houden, genoeg om huid, hout en water nog als zichzelf te laten lezen.
+[p] De hero gebruikt veertien basisniveaus — oplopend tot ongeveer eenendertig langs contrastrijke randen. Grof genoeg om lucht en water een bewuste rastertextuur te geven, scherp genoeg om hout, terminaltekst en Little Pierre helder leesbaar te houden.
 
 ### Section 2 — "Bayer, zonder opzoektabel"
 [h2] Bayer, zonder opzoektabel
@@ -408,29 +408,29 @@ Language: nl
 ### Section 3 — "Eén pass, na de tone map"
 [h2] Eén pass, na de tone map
 [p] De scène wordt normaal gerenderd, getone-mapped en door een `OutputPass` naar weergaveruimte omgezet, en pas daarna aan de dither-pass doorgegeven. Zo worden de niveaus gekwantificeerd in weergaveruimte in plaats van in de lineaire ruimte waarin de scène is belicht.
-[p] De pass bemonstert niet elke pixel afzonderlijk. Hij klikt eerst vast op een blok en bemonstert daarna het midden van dat blok:
+[p] Eerdere versies klikten de textuurfetch eerst vast op een grof blok, waardoor fijne laptoptekst en dunne randen wazig werden. De huidige pass doet één sample op volledige resolutie en gebruikt hardwarematige schermruimte-afgeleiden (`dFdx`/`dFdy`) om scherpe randen te beschermen zonder extra geheugenbandbreedte:
 [code] left as is
-[p] Dat detail telt. Als elke pixel zijn eigen kleur zou bemonsteren en daarna kwantiseren, zou het patroon bovenop het volledige resolutiebeeld liggen en zouden randen veranderen in brij. Door eerst het blokmidden te bemonsteren deelt het hele blok één invoerkleur, zodat het ditherraster zelf de resolutie van het beeld wordt. Het is een bewuste inlevering van ruimtelijk detail om een stabiele, scherpe textuur te winnen.
+[p] Die enkele sample maakt het verschil. Open kleurverlopen in de lucht, de zee en zachte schaduwen hebben bijna nul afgeleide en krijgen dus het volledige 8×8 Bayer-raster. Contrasterende silhouetten en terminaltekens activeren `detailMask`, waardoor de dithersterkte afneemt en het aantal kleurniveaus verbreedt zodat tekst vlijmscherp blijft zonder een vijf-taps filter te betalen.
 
-### Section 4 — "Het raster is twee CSS-pixels breed"
-[h2] Het raster is twee CSS-pixels breed
-[p] De blokgrootte wordt ingesteld in apparaatpixels en geschaald met de device pixel ratio, omdat `gl_FragCoord` ook in apparaatpixels wordt gemeten. Zonder die schaling zou dezelfde shader op een retinascherm een half zo breed raster opleveren en zou de dither bijna verdwijnen.
-[p] De pixelratio van de renderer is begrensd op 1.5, en het blok staat op `2.0 × dpr` (2.2 op smalle schermen). Zo blijft het raster ruwweg twee CSS-pixels breed op een telefoon, een laptop en een 4K-monitor.
+### Section 4 — "Het raster is 1,6 CSS-pixels breed"
+[h2] Het raster is 1,6 CSS-pixels breed
+[p] De Bayer-celgrootte wordt ingesteld in apparaatpixels en geschaald met de pixelratio van de renderer, omdat `gl_FragCoord` ook in apparaatpixels wordt gemeten. Zonder die schaling zou dezelfde shader op een retinascherm een half zo breed raster opleveren en zou de dither bijna verdwijnen.
+[p] De cel staat op `1.6 × dpr`, terwijl de renderer de pixelratio per hardwareklasse begrenst — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's. Zo blijft het halftoonraster fijn en consistent van telefoon tot 4K-monitor.
 
 ### Section 5 — "Het palet beweegt mee met de scène"
 [h2] Het palet beweegt mee met de scène
-[p] Dithering is maar de helft van de uitstraling. De andere helft is dat de twaalf niveaus geen vaste kleuren zijn: de atmosfeer van de scène wordt gesampled over vier keyframes — daglicht op 0, gouden schemering op 0.46, avondschemering op 0.66, middernacht op 1 — en elke kleur in de scène wordt daartussen geïnterpoleerd met een smoothstep.
-[p] Dezelfde scalar stuurt de pagina aan. Een apart paar lichte en donkere paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt en de accentkleur van de secties onder de hero meebewegen met de lucht. Ook het favicon en de themakleur van de browser veranderen mee. Eén getal, één licht.
+[p] Dithering is maar de helft van de uitstraling. De andere helft is dat het palet niet vaststaat: de atmosfeer van de scène wordt continu gesampled over een volledige 24-uurscyclus van zeven punten — middernacht, voor de dageraad, dageraad, daglicht, gouden schemering, avondschemering en terug naar middernacht — geïnterpoleerd met een smoothstep.
+[p] Dezelfde scalar stuurt de hele pagina aan. Een bijpassend paar lichte en donkere redactionele paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt, de accentkleur, het favicon, de geditherde bergfooter en Little Pierre allemaal meebewegen met de lucht. Eén getal, één licht.
 [p] Dat is ook waarom je aan de knop kunt draaien in plaats van een thema om te schakelen. Er is geen aparte donkere modus om aan te zetten: er is een tijdstip op de dag, en alles bemonstert dat tijdstip.
 
 ### Section 6 — "Wat het kost"
 [h2] Wat het kost
 [p] De nabewerkingspass is goedkoop; de scène niet. Een volledige Three.js-scène met een eigen rimpelvlak, deeltjes en een composer is veel werk voor een achtergrond. Daarom wordt de module pas geladen wanneer de browser rust heeft in plaats van in de eerste payload, pauzeert de renderer zodra de hero uit beeld scrolt of het tabblad verborgen is, en krijgen bezoekers met Save-Data een statische achtergrond. Met `prefers-reduced-motion` stopt de klok: geen drift, geen intrede, geen rimpelingen, maar de dither blijft.
-[p] Eén anti-flikkerdetail dat de moeite waard is om te onthouden: de papierkorrel die na het kwantiseren wordt toegevoegd wordt gehasht op basis van de blokcoördinaat, niet op basis van tijd. Ruis per frame op een statisch patroon gaat vonken; ruis per blok voelt als de vezel van papier.
+[p] Om telefoons en oudere pc's soepel te houden deelt `detectRenderQuality()` hardware vooraf in — met minder watersegmenten, minder deeltjes, lagere pixelratio en 30 fps op bescheiden GPU's — terwijl een runtime-bewaker de resolutie automatisch terugschakelt als frames te traag worden. De 2D Bayer-cameo's en bergfooter tekenen alleen wanneer ze in beeld scrollen en verbruiken in rust geen CPU.
 
 ### Section 7 — "Lees de code"
 [h2] Lees de code
-[p] De pass staat in `src/hero/dither.js`, het palet in `src/hero/atmosphere.js` en de volgorde van de passes in `src/hero/HeroScene.js`. De broncode van de site staat op GitHub.
+[p] De pass staat in `src/hero/dither.js`, de kwaliteitsklassen in `src/hero/renderer.js`, het palet in `src/hero/atmosphere.js` en de volgorde van de passes in `src/hero/HeroScene.js`. De broncode van de site staat op GitHub.
 
 ### Pager titles
 [pager] Een schoolplanner is een distributieprobleem

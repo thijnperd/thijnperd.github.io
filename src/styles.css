@@ -2439,6 +2439,12 @@ html[data-phase="dawn"] .ts__end--bottom {
   margin: 0 1.25rem -1.06rem 0;
 }
 
+.mascot-cameo--case-wide {
+  width: clamp(9.5rem, 14.5vw, 12.75rem);
+  height: clamp(7.5rem, 11.5vw, 10rem);
+  margin: 0 0.75rem -1.06rem 0;
+}
+
 .mascot-cameo--sitting {
   width: clamp(9.25rem, 16vw, 13.75rem);
   height: clamp(10.5rem, 18.2vw, 15.6rem);

@@ -27,7 +27,7 @@ export const TRANSLATED_PAGES = {
     },
     "/writing/dithering-the-hero/": {
       "title": "De hero is geditherd, niet vervaagd",
-      "description": "De scène op de homepagina is een gewone Three.js-render die daarna per kanaal wordt gekwantiseerd naar twaalf niveaus met een 8×8 Bayer-patroon. Die ene pass bepaalt het grootste deel van de uitstraling."
+      "description": "De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8 Bayer-pass. Die ene pass bepaalt het grootste deel van de uitstraling."
     },
     "/writing/plain-files/": {
       "title": "Platte bestanden, geen accounts",
@@ -61,7 +61,7 @@ export const TRANSLATED_PAGES = {
     },
     "/writing/dithering-the-hero/": {
       "title": "Der Hero ist gedithert, nicht weichgezeichnet",
-      "description": "Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem 8×8-Bayer-Muster auf zwölf Stufen pro Kanal quantisiert wird. Dieser eine Pass macht den größten Teil des Looks aus."
+      "description": "Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro Kanal quantisiert wird. Dieser eine Pass macht den größten Teil des Looks aus."
     },
     "/writing/plain-files/": {
       "title": "Einfache Dateien, keine Accounts",

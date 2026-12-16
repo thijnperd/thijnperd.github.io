@@ -37,6 +37,7 @@ const POSE_SRC = {
   laptop: '/mascot-laptop.png',
   stars: '/mascot-stars.png',
   cool: '/mascot-cool.png',
+  w3plan: '/mascot-w3plan.png',
 };
 
 const imageCache = new Map();
@@ -109,9 +110,12 @@ function extractCameoSprite(canvas, img, pose) {
   const data = octx.getImageData(0, 0, cols, rows).data;
   const total = cols * rows;
   const isBg = new Uint8Array(total);
-  const queue = new Int32Array(total);
-  let head = 0;
-  let tail = 0;
+
+  // Auto-detect pre-cut transparent PNGs (e.g. if run through a background remover):
+  // if the image's top corners have real transparency, trust alpha directly with zero heuristics.
+  const tlAlpha = data[(Math.min(rows - 1, dy + 1) * cols + Math.min(cols - 1, dx + 1)) * 4 + 3];
+  const trAlpha = data[(Math.min(rows - 1, dy + 1) * cols + Math.max(0, dx + dw - 2)) * 4 + 3];
+  const hasRealAlpha = tlAlpha < 20 && trAlpha < 20;
 
   // Protected zones where light/neutral props intentionally live near the exterior.
   const isProtectedPropZone = (x, y) => {
@@ -119,93 +123,105 @@ function extractCameoSprite(canvas, img, pose) {
     if (pose === 'reading') return y > rows * 0.72 && x > cols * 0.48; // cream book
     if (pose === 'study') return y > rows * 0.7 && x > cols * 0.5; // flashcards + pencil
     if (pose === 'laptop') return y > rows * 0.46 && y < rows * 0.8 && x > cols * 0.42; // silver laptop
+    if (pose === 'w3plan') return y > rows * 0.66 && x > cols * 0.18 && x < cols * 0.54; // trio laptop
     if (pose === 'artist') return y > rows * 0.2 && y < rows * 0.58 && x > cols * 0.7; // checkerboard tile
     if (pose === 'stars') return y < rows * 0.36 && x > cols * 0.45; // golden constellation
     return false;
   };
 
-  const looksLikeBg = (idx) => {
-    const o = idx * 4;
-    if (data[o + 3] < 24) return true;
-    const r = data[o];
-    const g = data[o + 1];
-    const b = data[o + 2];
-    const maxC = Math.max(r, g, b);
-    const minC = Math.min(r, g, b);
-    const chroma = maxC - minC;
-    const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-    const x = idx % cols;
-    const y = (idx - x) / cols;
+  if (hasRealAlpha) {
+    const alphaCutoff = pose === 'stars' ? 48 : 150;
+    for (let i = 0; i < total; i += 1) {
+      if (data[i * 4 + 3] < alphaCutoff) isBg[i] = 1;
+    }
+  } else {
+    const queue = new Int32Array(total);
+    let head = 0;
+    let tail = 0;
 
-    if (pose === 'stars' && isProtectedPropZone(x, y)) {
-      return luma > 0.965 && chroma < 8;
+    const looksLikeBg = (idx) => {
+      const o = idx * 4;
+      if (data[o + 3] < 24) return true;
+      const r = data[o];
+      const g = data[o + 1];
+      const b = data[o + 2];
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const chroma = maxC - minC;
+      const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+      const x = idx % cols;
+      const y = (idx - x) / cols;
+
+      if (pose === 'stars' && isProtectedPropZone(x, y)) {
+        return luma > 0.965 && chroma < 8;
+      }
+
+      if (isProtectedPropZone(x, y)) {
+        return luma > 0.935 && chroma < 12;
+      }
+
+      // Outside protected prop zones: remove pure white studio backdrop AND soft neutral gray
+      // contact shadows under feet/belly so dark mode never gets white puddles around Little Pierre.
+      if (luma > 0.91 && chroma < 16) return true;
+      if (pose !== 'icon' && chroma < 24 && luma > 0.62) return true;
+      if (pose !== 'icon' && y > rows * 0.72 && chroma < 28 && luma > 0.45) return true;
+      return false;
+    };
+
+    const enqueue = (idx) => {
+      if (isBg[idx] || !looksLikeBg(idx)) return;
+      isBg[idx] = 1;
+      queue[tail++] = idx;
+    };
+
+    for (let x = 0; x < cols; x += 1) {
+      enqueue(x);
+      if (!flushBottom) enqueue((rows - 1) * cols + x);
+    }
+    for (let y = 0; y < rows; y += 1) {
+      enqueue(y * cols);
+      enqueue(y * cols + (cols - 1));
     }
 
-    if (isProtectedPropZone(x, y)) {
-      return luma > 0.935 && chroma < 12;
+    while (head < tail) {
+      const idx = queue[head++];
+      const x = idx % cols;
+      const y = (idx - x) / cols;
+      if (x > 0) enqueue(idx - 1);
+      if (x + 1 < cols) enqueue(idx + 1);
+      if (y > 0) enqueue(idx - cols);
+      if (y + 1 < rows) enqueue(idx + cols);
     }
 
-    // Outside protected prop zones: remove pure white studio backdrop AND soft neutral gray
-    // contact shadows under feet/belly so dark mode never gets white puddles around Little Pierre.
-    if (luma > 0.91 && chroma < 16) return true;
-    if (pose !== 'icon' && chroma < 24 && luma > 0.62) return true;
-    if (pose !== 'icon' && y > rows * 0.72 && chroma < 28 && luma > 0.45) return true;
-    return false;
-  };
-
-  const enqueue = (idx) => {
-    if (isBg[idx] || !looksLikeBg(idx)) return;
-    isBg[idx] = 1;
-    queue[tail++] = idx;
-  };
-
-  for (let x = 0; x < cols; x += 1) {
-    enqueue(x);
-    if (!flushBottom) enqueue((rows - 1) * cols + x);
-  }
-  for (let y = 0; y < rows; y += 1) {
-    enqueue(y * cols);
-    enqueue(y * cols + (cols - 1));
-  }
-
-  while (head < tail) {
-    const idx = queue[head++];
-    const x = idx % cols;
-    const y = (idx - x) / cols;
-    if (x > 0) enqueue(idx - 1);
-    if (x + 1 < cols) enqueue(idx + 1);
-    if (y > 0) enqueue(idx - cols);
-    if (y + 1 < rows) enqueue(idx + cols);
-  }
-
-  // Two-pass anti-aliased edge defringe: strips bright blended halo pixels against the
-  // white studio render so Little Pierre has zero white outline in dark mode.
-  for (let pass = 0; pass < 2; pass += 1) {
-    const fringe = new Uint8Array(total);
-    for (let y = 1; y < rows - (flushBottom ? 0 : 1); y += 1) {
-      for (let x = 1; x < cols - 1; x += 1) {
-        const idx = y * cols + x;
-        if (isBg[idx] || isProtectedPropZone(x, y)) continue;
-        const touchesBg = isBg[idx - 1]
-          || isBg[idx + 1]
-          || isBg[idx - cols]
-          || (y + 1 < rows && isBg[idx + cols]);
-        if (!touchesBg) continue;
-        const o = idx * 4;
-        const r = data[o];
-        const g = data[o + 1];
-        const b = data[o + 2];
-        const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-        const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-        if (pose === 'icon') {
-          if (luma > 0.58 && chroma < 24) fringe[idx] = 1;
-        } else if ((chroma < 32 && luma > 0.52) || (b - r < 48 && luma > 0.72)) {
-          fringe[idx] = 1;
+    // Two-pass anti-aliased edge defringe: strips bright blended halo pixels against the
+    // white studio render so Little Pierre has zero white outline in dark mode.
+    for (let pass = 0; pass < 2; pass += 1) {
+      const fringe = new Uint8Array(total);
+      for (let y = 1; y < rows - (flushBottom ? 0 : 1); y += 1) {
+        for (let x = 1; x < cols - 1; x += 1) {
+          const idx = y * cols + x;
+          if (isBg[idx] || isProtectedPropZone(x, y)) continue;
+          const touchesBg = isBg[idx - 1]
+            || isBg[idx + 1]
+            || isBg[idx - cols]
+            || (y + 1 < rows && isBg[idx + cols]);
+          if (!touchesBg) continue;
+          const o = idx * 4;
+          const r = data[o];
+          const g = data[o + 1];
+          const b = data[o + 2];
+          const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+          const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+          if (pose === 'icon') {
+            if (luma > 0.58 && chroma < 24) fringe[idx] = 1;
+          } else if ((chroma < 32 && luma > 0.52) || (b - r < 48 && luma > 0.72)) {
+            fringe[idx] = 1;
+          }
         }
       }
-    }
-    for (let i = 0; i < total; i += 1) {
-      if (fringe[i]) isBg[i] = 1;
+      for (let i = 0; i < total; i += 1) {
+        if (fringe[i]) isBg[i] = 1;
+      }
     }
   }
 

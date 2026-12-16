@@ -581,7 +581,7 @@ export class HeroScene {
     }
     if (head === 'pierre' || (head === 'little' && argRaw.toLowerCase() === 'pierre')) {
       interact.mascotPulse = 1;
-      this.sound.playOrbChime(2);
+      this.sound.playOrbChime(Math.floor(Math.random() * 4));
       return 'Little Pierre · desk plushie & dither companion';
     }
     if (head === 'book' || head === 'flip') {
@@ -1231,7 +1231,7 @@ export class HeroScene {
 
       if (part === 'mascot') {
         interact.mascotPulse = 1;
-        this.sound.playOrbChime(2);
+        this.sound.playOrbChime(Math.floor(Math.random() * 4));
         return;
       }
 

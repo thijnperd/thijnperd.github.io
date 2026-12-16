@@ -6,7 +6,7 @@
     <title>De hero is geditherd, niet vervaagd · Thijn Köhne</title>
     <meta
       name="description"
-      content="De scène op de homepagina is een gewone Three.js-render die daarna per kanaal wordt gekwantiseerd naar twaalf niveaus met een 8×8 Bayer-patroon. Die ene…"
+      content="De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8…"
     />
     <link rel="canonical" href="https://thijnperd.github.io/nl/writing/dithering-the-hero/" />
     <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/writing/dithering-the-hero/" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="De hero is geditherd, niet vervaagd · Thijn Köhne" />
     <meta
       property="og:description"
-      content="De scène op de homepagina is een gewone Three.js-render die daarna per kanaal wordt gekwantiseerd naar twaalf niveaus met een 8×8 Bayer-patroon. Die ene…"
+      content="De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8…"
     />
     <meta property="og:url" content="https://thijnperd.github.io/nl/writing/dithering-the-hero/" />
     <meta property="og:locale" content="nl_NL" />
@@ -33,7 +33,7 @@
     <meta name="twitter:title" content="De hero is geditherd, niet vervaagd · Thijn Köhne" />
     <meta
       name="twitter:description"
-      content="De scène op de homepagina is een gewone Three.js-render die daarna per kanaal wordt gekwantiseerd naar twaalf niveaus met een 8×8 Bayer-patroon. Die ene…"
+      content="De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8…"
     />
     <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-dithering.jpg" />
     <meta name="theme-color" content="#e4e6e1" />
@@ -61,7 +61,7 @@
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": "De hero is geditherd, niet vervaagd · Thijn Köhne",
-        "description": "De scène op de homepagina is een gewone Three.js-render die daarna per kanaal wordt gekwantiseerd naar twaalf niveaus met een 8×8 Bayer-patroon. Die ene…",
+        "description": "De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8…",
         "url": "https://thijnperd.github.io/nl/writing/dithering-the-hero/",
         "mainEntityOfPage": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "datePublished": "2026-11-27",
@@ -146,7 +146,7 @@
             <div class="case-hero__grid">
               <div class="case-hero__intro">
                 <h1 class="case-hero__title">De hero is geditherd, niet vervaagd</h1>
-                <p class="case-hero__lede">De scène op de homepagina is een gewone Three.js-render die daarna per kanaal wordt gekwantiseerd naar twaalf niveaus met een 8×8 Bayer-patroon. Die ene pass bepaalt het grootste deel van de uitstraling.</p>
+                <p class="case-hero__lede">De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8 Bayer-pass. Die ene pass bepaalt het grootste deel van de uitstraling.</p>
               </div>
 
               <div class="case-hero__aside">
@@ -194,7 +194,7 @@
               <div class="case-section__content">
                 <p>Een vloeiend kleurverloop is een van de moeilijkste dingen om op een 8-bit scherm weer te geven. Loop langzaam genoeg door een lucht en de afrondingsfouten vormen zichtbare banden. De gebruikelijke oplossing is ruis toevoegen, waarmee je banding inruilt voor korrel.</p>
                 <p>Dithering maakt die ruil met opzet. Breng het palet terug tot een bewust klein aantal niveaus en kies vervolgens welk niveau elke pixel krijgt op basis van zijn helderheid en een drempelpatroon. Van een afstand middelt het oog het patroon weer tot een tint; van dichtbij is het een textuur. Die textuur is het doel, geen bijwerking.</p>
-                <p>De hero gebruikt twaalf niveaus. Weinig genoeg om het patroon zichtbaar te houden, genoeg om huid, hout en water nog als zichzelf te laten lezen.</p>
+                <p>De hero gebruikt veertien basisniveaus — oplopend tot ongeveer eenendertig langs contrastrijke randen. Grof genoeg om lucht en water een bewuste rastertextuur te geven, scherp genoeg om hout, terminaltekst en Little Pierre helder leesbaar te houden.</p>
               </div>
             </section>
 
@@ -221,22 +221,29 @@
               </div>
               <div class="case-section__content">
                 <p>De scène wordt normaal gerenderd, getone-mapped en door een <code>OutputPass</code> naar weergaveruimte omgezet, en pas daarna aan de dither-pass doorgegeven. Zo worden de niveaus gekwantificeerd in weergaveruimte in plaats van in de lineaire ruimte waarin de scène is belicht.</p>
-                <p>De pass bemonstert niet elke pixel afzonderlijk. Hij klikt eerst vast op een blok en bemonstert daarna het midden van dat blok:</p>
-                <pre><code>vec2 block = floor(gl_FragCoord.xy / uPixelSize);
-vec2 blockUv = (block * uPixelSize + uPixelSize * 0.5) / uResolution;
+                <p>Eerdere versies klikten de textuurfetch eerst vast op een grof blok, waardoor fijne laptoptekst en dunne randen wazig werden. De huidige pass doet één sample op volledige resolutie en gebruikt hardwarematige schermruimte-afgeleiden (<code>dFdx</code>/<code>dFdy</code>) om scherpe randen te beschermen zonder extra geheugenbandbreedte:</p>
+                <pre><code>vec3 color = texture2D(tDiffuse, vUv).rgb;
+float lC = luma(color);
+float edge = abs(dFdx(lC)) + abs(dFdy(lC));
+float detailMask = smoothstep(0.06, 0.28, edge) * uEdgePreserve;
 
-vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
-                <p>Dat detail telt. Als elke pixel zijn eigen kleur zou bemonsteren en daarna kwantiseren, zou het patroon bovenop het volledige resolutiebeeld liggen en zouden randen veranderen in brij. Door eerst het blokmidden te bemonsteren deelt het hele blok één invoerkleur, zodat het ditherraster zelf de resolutie van het beeld wordt. Het is een bewuste inlevering van ruimtelijk detail om een stabiele, scherpe textuur te winnen.</p>
+vec2 block = floor(gl_FragCoord.xy / max(uPixelSize, 1.0));
+float threshold = (bayer8(block) + (0.5 / 64.0)) - 0.5;
+float effStrength = uStrength * (1.0 - detailMask * 0.85);
+float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
+vec3 quantized = floor(color * effLevels + threshold * effStrength + 0.5) / effLevels;
+vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
+                <p>Die enkele sample maakt het verschil. Open kleurverlopen in de lucht, de zee en zachte schaduwen hebben bijna nul afgeleide en krijgen dus het volledige 8×8 Bayer-raster. Contrasterende silhouetten en terminaltekens activeren <code>detailMask</code>, waardoor de dithersterkte afneemt en het aantal kleurniveaus verbreedt zodat tekst vlijmscherp blijft zonder een vijf-taps filter te betalen.</p>
               </div>
             </section>
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">Het raster is twee CSS-pixels breed</h2>
+                <h2 class="case-section__title">Het raster is 1,6 CSS-pixels breed</h2>
               </div>
               <div class="case-section__content">
-                <p>De blokgrootte wordt ingesteld in apparaatpixels en geschaald met de device pixel ratio, omdat <code>gl_FragCoord</code> ook in apparaatpixels wordt gemeten. Zonder die schaling zou dezelfde shader op een retinascherm een half zo breed raster opleveren en zou de dither bijna verdwijnen.</p>
-                <p>De pixelratio van de renderer is begrensd op 1.5, en het blok staat op <code>2.0 × dpr</code> (2.2 op smalle schermen). Zo blijft het raster ruwweg twee CSS-pixels breed op een telefoon, een laptop en een 4K-monitor.</p>
+                <p>De Bayer-celgrootte wordt ingesteld in apparaatpixels en geschaald met de pixelratio van de renderer, omdat <code>gl_FragCoord</code> ook in apparaatpixels wordt gemeten. Zonder die schaling zou dezelfde shader op een retinascherm een half zo breed raster opleveren en zou de dither bijna verdwijnen.</p>
+                <p>De cel staat op <code>1.6 × dpr</code>, terwijl de renderer de pixelratio per hardwareklasse begrenst — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's. Zo blijft het halftoonraster fijn en consistent van telefoon tot 4K-monitor.</p>
               </div>
             </section>
 
@@ -245,8 +252,8 @@ vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
                 <h2 class="case-section__title">Het palet beweegt mee met de scène</h2>
               </div>
               <div class="case-section__content">
-                <p>Dithering is maar de helft van de uitstraling. De andere helft is dat de twaalf niveaus geen vaste kleuren zijn: de atmosfeer van de scène wordt gesampled over vier keyframes — daglicht op 0, gouden schemering op 0.46, avondschemering op 0.66, middernacht op 1 — en elke kleur in de scène wordt daartussen geïnterpoleerd met een smoothstep.</p>
-                <p>Dezelfde scalar stuurt de pagina aan. Een apart paar lichte en donkere paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt en de accentkleur van de secties onder de hero meebewegen met de lucht. Ook het favicon en de themakleur van de browser veranderen mee. Eén getal, één licht.</p>
+                <p>Dithering is maar de helft van de uitstraling. De andere helft is dat het palet niet vaststaat: de atmosfeer van de scène wordt continu gesampled over een volledige 24-uurscyclus van zeven punten — middernacht, voor de dageraad, dageraad, daglicht, gouden schemering, avondschemering en terug naar middernacht — geïnterpoleerd met een smoothstep.</p>
+                <p>Dezelfde scalar stuurt de hele pagina aan. Een bijpassend paar lichte en donkere redactionele paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt, de accentkleur, het favicon, de geditherde bergfooter en Little Pierre allemaal meebewegen met de lucht. Eén getal, één licht.</p>
                 <p>Dat is ook waarom je aan de knop kunt draaien in plaats van een thema om te schakelen. Er is geen aparte donkere modus om aan te zetten: er is een tijdstip op de dag, en alles bemonstert dat tijdstip.</p>
               </div>
             </section>
@@ -257,7 +264,7 @@ vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
               </div>
               <div class="case-section__content">
                 <p>De nabewerkingspass is goedkoop; de scène niet. Een volledige Three.js-scène met een eigen rimpelvlak, deeltjes en een composer is veel werk voor een achtergrond. Daarom wordt de module pas geladen wanneer de browser rust heeft in plaats van in de eerste payload, pauzeert de renderer zodra de hero uit beeld scrolt of het tabblad verborgen is, en krijgen bezoekers met Save-Data een statische achtergrond. Met <code>prefers-reduced-motion</code> stopt de klok: geen drift, geen intrede, geen rimpelingen, maar de dither blijft.</p>
-                <p>Eén anti-flikkerdetail dat de moeite waard is om te onthouden: de papierkorrel die na het kwantiseren wordt toegevoegd wordt gehasht op basis van de blokcoördinaat, niet op basis van tijd. Ruis per frame op een statisch patroon gaat vonken; ruis per blok voelt als de vezel van papier.</p>
+                <p>Om telefoons en oudere pc's soepel te houden deelt <code>detectRenderQuality()</code> hardware vooraf in — met minder watersegmenten, minder deeltjes, lagere pixelratio en 30 fps op bescheiden GPU's — terwijl een runtime-bewaker de resolutie automatisch terugschakelt als frames te traag worden. De 2D Bayer-cameo's en bergfooter tekenen alleen wanneer ze in beeld scrollen en verbruiken in rust geen CPU.</p>
               </div>
             </section>
 
@@ -266,7 +273,7 @@ vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
                 <h2 class="case-section__title">Lees de code</h2>
               </div>
               <div class="case-section__content">
-                <p>De pass staat in <code>src/hero/dither.js</code>, het palet in <code>src/hero/atmosphere.js</code> en de volgorde van de passes in <code>src/hero/HeroScene.js</code>. De broncode van de site staat op <a href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+                <p>De pass staat in <code>src/hero/dither.js</code>, de kwaliteitsklassen in <code>src/hero/renderer.js</code>, het palet in <code>src/hero/atmosphere.js</code> en de volgorde van de passes in <code>src/hero/HeroScene.js</code>. De broncode van de site staat op <a href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
               </div>
             </section>
           </div>

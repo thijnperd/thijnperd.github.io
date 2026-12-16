@@ -1443,17 +1443,17 @@ function createMascotPlush(hitMat) {
   const mascot = new THREE.Group();
   mascot.position.set(LAYOUT.mascot.x, TOP, LAYOUT.mascot.z);
   mascot.rotation.y = LAYOUT.mascot.ry;
-  mascot.scale.setScalar(1.18);
+  mascot.scale.setScalar(1.14);
 
   const plushRig = new THREE.Group();
   mascot.add(plushRig);
 
   // Soft matte-velvet plush material whose hue adapts live to the time of day.
   const plushMat = new THREE.MeshPhongMaterial({
-    color: '#199c7c',
-    emissive: '#199c7c',
+    color: '#1d725f',
+    emissive: '#1d725f',
     emissiveIntensity: 0.04,
-    specular: '#8ee8cf',
+    specular: '#9dcbbd',
     shininess: 18,
   });
   const eyeMat = new THREE.MeshPhongMaterial({
@@ -1461,21 +1461,31 @@ function createMascotPlush(hitMat) {
     specular: '#ffffff',
     shininess: 68,
   });
-  const smileMat = new THREE.MeshLambertMaterial({ color: '#0d2b7a' });
+  const smileMat = new THREE.MeshLambertMaterial({ color: '#0c332b' });
+  const shadesFrameMat = new THREE.MeshPhongMaterial({
+    color: '#1b1f24',
+    specular: '#6c7682',
+    shininess: 48,
+  });
+  const shadesLensMat = new THREE.MeshPhongMaterial({
+    color: '#0b0e12',
+    specular: '#b8c8dc',
+    shininess: 95,
+  });
 
-  // Chubby sitting bean/pill plush body (lathe profile sitting softly on y = 0).
+  // Slightly sleeker oblong sitting bean/pill plush body — still softly plump at the base.
   const bodyProfile = [
     [0.0001, 0.0],
-    [0.068, 0.0],
-    [0.092, 0.016],
-    [0.104, 0.048],
-    [0.102, 0.088],
-    [0.092, 0.132],
-    [0.086, 0.174],
-    [0.081, 0.205],
-    [0.066, 0.230],
-    [0.038, 0.246],
-    [0.0001, 0.252],
+    [0.060, 0.0],
+    [0.080, 0.016],
+    [0.090, 0.048],
+    [0.088, 0.092],
+    [0.080, 0.142],
+    [0.075, 0.194],
+    [0.071, 0.232],
+    [0.058, 0.260],
+    [0.034, 0.278],
+    [0.0001, 0.285],
   ].map(([x, y]) => new THREE.Vector2(x, y));
   const bodyGeo = new THREE.LatheGeometry(bodyProfile, 28);
   const body = new THREE.Mesh(bodyGeo, plushMat);
@@ -1483,37 +1493,135 @@ function createMascotPlush(hitMat) {
   body.rotation.x = -0.06; // subtle cozy seated lean
   plushRig.add(body);
 
-  // Two plump sitting feet sticking forward-outward on the desk.
-  const footGeo = new THREE.CapsuleGeometry(0.028, 0.046, 6, 14);
+  // Two cozy sitting feet sticking forward-outward on the desk.
+  const footGeo = new THREE.CapsuleGeometry(0.025, 0.044, 6, 14);
   for (const side of [-1, 1]) {
     const foot = new THREE.Mesh(footGeo, plushMat);
-    foot.position.set(side * 0.064, 0.034, 0.084);
+    foot.position.set(side * 0.056, 0.030, 0.074);
     foot.rotation.set(Math.PI * 0.34, side * 0.36, side * -0.14);
     plushRig.add(foot);
   }
 
-  // Two vertical white pill eyes on the upper face.
-  const eyeGeo = new THREE.CapsuleGeometry(0.0145, 0.030, 6, 12);
+  // Five swappable 3D expressions (toggled on click with random face + wobble).
+  const faces = [];
+
+  // Shared geometries for mouths and eyes.
+  const pillEyeGeo = new THREE.CapsuleGeometry(0.0132, 0.027, 6, 12);
+  const arcEyeGeo = new THREE.TorusGeometry(0.013, 0.0048, 6, 14, Math.PI * 0.86);
+  const smileGeo = new THREE.TorusGeometry(0.0125, 0.0032, 6, 14, Math.PI * 0.82);
+  const openMouthGeo = new THREE.CircleGeometry(0.0145, 14, Math.PI, Math.PI);
+
+  // Face 0: Classic smile
+  const faceSmile = new THREE.Group();
   for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(eyeGeo, eyeMat);
-    eye.position.set(side * 0.030, 0.168, 0.076);
+    const eye = new THREE.Mesh(pillEyeGeo, eyeMat);
+    eye.position.set(side * 0.027, 0.196, 0.059);
     eye.scale.set(1, 1, 0.56);
     eye.rotation.set(-0.08, side * 0.24, 0);
-    plushRig.add(eye);
+    faceSmile.add(eye);
   }
+  const smile0 = new THREE.Mesh(smileGeo, smileMat);
+  smile0.position.set(0, 0.163, 0.069);
+  smile0.rotation.set(-0.08, 0, Math.PI + 0.28);
+  faceSmile.add(smile0);
+  plushRig.add(faceSmile);
+  faces.push(faceSmile);
 
-  // Tiny curved smile tucked below the eyes.
-  const smileGeo = new THREE.TorusGeometry(0.0135, 0.0034, 6, 14, Math.PI * 0.82);
-  const smile = new THREE.Mesh(smileGeo, smileMat);
-  smile.position.set(0, 0.136, 0.084);
-  smile.rotation.set(-0.08, 0, Math.PI + 0.28);
-  plushRig.add(smile);
+  // Face 1: Happy laughing (^ ^ eyes + open grin)
+  const faceHappy = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(arcEyeGeo, eyeMat);
+    eye.position.set(side * 0.028, 0.195, 0.060);
+    eye.rotation.set(-0.08, side * 0.24, 0.22);
+    faceHappy.add(eye);
+  }
+  const mouthHappy = new THREE.Mesh(openMouthGeo, smileMat);
+  mouthHappy.position.set(0, 0.168, 0.070);
+  mouthHappy.rotation.set(-0.08, 0, 0);
+  faceHappy.add(mouthHappy);
+  faceHappy.visible = false;
+  plushRig.add(faceHappy);
+  faces.push(faceHappy);
 
-  const hit = createHitProxy(new THREE.CylinderGeometry(0.13, 0.14, 0.27, 12), hitMat);
-  hit.position.set(0, 0.135, 0.02);
+  // Face 2: Confused squint (half-closed left eye + tall right eye + puzzled frown)
+  const faceConfused = new THREE.Group();
+  const squintEye = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.010, 6, 10), eyeMat);
+  squintEye.position.set(-0.027, 0.192, 0.060);
+  squintEye.scale.set(1.12, 0.72, 0.56);
+  squintEye.rotation.set(-0.08, -0.24, 0.18);
+  faceConfused.add(squintEye);
+  const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.022, 4, 8), plushMat);
+  brow.position.set(-0.027, 0.205, 0.063);
+  brow.rotation.set(-0.08, -0.24, Math.PI * 0.5 + 0.22);
+  faceConfused.add(brow);
+  const wideEye = new THREE.Mesh(pillEyeGeo, eyeMat);
+  wideEye.position.set(0.027, 0.200, 0.059);
+  wideEye.scale.set(1, 1.08, 0.56);
+  wideEye.rotation.set(-0.08, 0.24, 0);
+  faceConfused.add(wideEye);
+  const frown = new THREE.Mesh(smileGeo, smileMat);
+  frown.position.set(0, 0.155, 0.069);
+  frown.rotation.set(-0.08, 0, 0.28);
+  faceConfused.add(frown);
+  faceConfused.visible = false;
+  plushRig.add(faceConfused);
+  faces.push(faceConfused);
+
+  // Face 3: Cozy sleepy (downward curved closed eyes + soft tiny smile)
+  const faceSleepy = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(arcEyeGeo, eyeMat);
+    eye.position.set(side * 0.027, 0.197, 0.060);
+    eye.rotation.set(-0.08, side * 0.24, Math.PI + 0.22);
+    faceSleepy.add(eye);
+  }
+  const smileSleepy = new THREE.Mesh(smileGeo, smileMat);
+  smileSleepy.position.set(0, 0.163, 0.069);
+  smileSleepy.scale.setScalar(0.84);
+  smileSleepy.rotation.set(-0.08, 0, Math.PI + 0.28);
+  faceSleepy.add(smileSleepy);
+  faceSleepy.visible = false;
+  plushRig.add(faceSleepy);
+  faces.push(faceSleepy);
+
+  // Face 4: Cool sunglasses + cheerful grin
+  const faceCool = new THREE.Group();
+  const frameGeo = new RoundedBoxGeometry(0.036, 0.027, 0.009, 2, 0.004);
+  const lensGeo = new RoundedBoxGeometry(0.029, 0.020, 0.006, 2, 0.003);
+  const armGeo = new THREE.BoxGeometry(0.005, 0.007, 0.058);
+  for (const side of [-1, 1]) {
+    const frame = new THREE.Mesh(frameGeo, shadesFrameMat);
+    frame.position.set(side * 0.026, 0.197, 0.068);
+    frame.rotation.set(-0.08, side * 0.18, 0);
+    faceCool.add(frame);
+
+    const lens = new THREE.Mesh(lensGeo, shadesLensMat);
+    lens.position.set(side * 0.026, 0.197, 0.071);
+    lens.rotation.set(-0.08, side * 0.18, 0);
+    faceCool.add(lens);
+
+    const arm = new THREE.Mesh(armGeo, shadesFrameMat);
+    arm.position.set(side * 0.062, 0.198, 0.039);
+    arm.rotation.set(-0.08, side * -0.18, 0);
+    faceCool.add(arm);
+  }
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.006, 0.008), shadesFrameMat);
+  bridge.position.set(0, 0.201, 0.070);
+  bridge.rotation.x = -0.08;
+  faceCool.add(bridge);
+  const mouthCool = new THREE.Mesh(openMouthGeo, smileMat);
+  mouthCool.position.set(0, 0.165, 0.069);
+  mouthCool.rotation.set(-0.08, 0, 0);
+  faceCool.add(mouthCool);
+  faceCool.visible = false;
+  plushRig.add(faceCool);
+  faces.push(faceCool);
+
+  const hit = createHitProxy(new THREE.CylinderGeometry(0.115, 0.125, 0.30, 12), hitMat);
+  hit.position.set(0, 0.15, 0.015);
   mascot.add(hit);
 
-  return { mascot, plushRig, plushMat, smileMat };
+  return { mascot, plushRig, plushMat, smileMat, faces };
 }
 
 /* Orb: faceted core, fresnel glass shell, comet rings, satellites, halos */
@@ -1897,6 +2005,8 @@ export function createWorkstationGroup({
     mascotRig: mascotParts.plushRig,
     mascotPlushMat: mascotParts.plushMat,
     mascotSmileMat: mascotParts.smileMat,
+    mascotFaces: mascotParts.faces,
+    mascotFaceIndex: 0,
     cupEspresso: 1,
     interact,
     screenAnchor: laptopParts.screenAnchor,
@@ -1925,6 +2035,11 @@ export function createWorkstationGroup({
       orbPulse: 0,
       mugRecoil: 0,
       mascotSquish: 0,
+      mascotRollDir: 1,
+      mascotRollAmp: 0.18,
+      mascotPitchAmp: 0.08,
+      mascotYawAmp: 0.12,
+      mascotFreq: 2.3,
       signatureFlash: 0,
       teaTagAngle: 0,
       teaTagVel: 0,
@@ -1972,7 +2087,20 @@ export function updateWorkstation(
     interact.mugPulse = 0;
   }
   if (interact.mascotPulse > 0) {
-    anim.mascotSquish = Math.min(1, anim.mascotSquish + interact.mascotPulse);
+    anim.mascotSquish = 1;
+    anim.mascotRollDir = Math.random() < 0.5 ? -1 : 1;
+    anim.mascotRollAmp = 0.16 + Math.random() * 0.12;
+    anim.mascotPitchAmp = (Math.random() - 0.45) * 0.22;
+    anim.mascotYawAmp = (Math.random() - 0.5) * 0.34;
+    anim.mascotFreq = 2.0 + Math.random() * 1.1;
+    if (workstation.mascotFaces && workstation.mascotFaces.length > 1) {
+      const n = workstation.mascotFaces.length;
+      const nextFace = (workstation.mascotFaceIndex + 1 + Math.floor(Math.random() * (n - 1))) % n;
+      workstation.mascotFaceIndex = nextFace;
+      for (let i = 0; i < n; i += 1) {
+        workstation.mascotFaces[i].visible = i === nextFace;
+      }
+    }
     interact.mascotPulse = 0;
   }
   if (interact.signaturePulse > 0) {
@@ -2000,11 +2128,18 @@ export function updateWorkstation(
     const s = anim.mascotSquish;
     if (s > 0.005) {
       const w = Math.sin(s * Math.PI * 2.5) * s;
-      workstation.mascotRig.scale.set(1 + w * 0.14, 1 - w * 0.16, 1 + w * 0.14);
-      workstation.mascotRig.rotation.z = Math.sin(s * Math.PI * 2) * s * 0.14;
+      const sway = Math.sin(s * Math.PI * anim.mascotFreq) * s;
+      workstation.mascotRig.scale.set(1 + w * 0.13, 1 - w * 0.15, 1 + w * 0.13);
+      workstation.mascotRig.position.y = Math.sin(s * Math.PI) * s * 0.026;
+      workstation.mascotRig.rotation.set(
+        sway * anim.mascotPitchAmp,
+        Math.sin(s * Math.PI * 1.5) * s * anim.mascotYawAmp,
+        sway * anim.mascotRollDir * anim.mascotRollAmp,
+      );
     } else {
       workstation.mascotRig.scale.set(1, 1, 1);
-      workstation.mascotRig.rotation.z = 0;
+      workstation.mascotRig.position.y = 0;
+      workstation.mascotRig.rotation.set(0, 0, 0);
     }
   }
 

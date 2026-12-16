@@ -146,8 +146,9 @@
               <div class="case-hero__intro">
                 <h1 class="case-hero__title">The hero is dithered, not blurred</h1>
                 <p class="case-hero__lede">
-                  The scene on the home page is a normal Three.js render that is then quantised down to
-                              twelve levels per channel with an 8×8 Bayer pattern. That single pass is most of the look.
+                  The scene on the home page is a normal Three.js render quantised down to fourteen
+                  base levels per channel with an edge-preserving 8×8 Bayer pass. That single pass
+                  is most of the look.
                 </p>
               </div>
 
@@ -211,8 +212,9 @@
                   close it is a texture. That texture is the point, not a side effect.
                 </p>
                 <p>
-                  The hero uses twelve levels. Few enough that the pattern is visible, many enough that
-                  skin, wood and water still read as themselves.
+                  The hero uses fourteen base levels — expanding to roughly thirty-one along
+                  high-contrast edges. Coarse enough that sky and water show a deliberate halftone
+                  texture, crisp enough that wood, terminal text and Little Pierre stay legible.
                 </p>
               </div>
             </section>
@@ -258,38 +260,49 @@
                   quantised in display space rather than the linear space the scene was lit in.
                 </p>
                 <p>
-                  The pass does not sample each pixel independently. It snaps to a block first, then
-                  samples the centre of that block:
+                  Earlier versions snapped the texture fetch to a coarse block first, which made
+                  fine laptop text and thin geometry edges look cloudy. The current pass takes one
+                  native-resolution sample and uses hardware screen-space derivatives
+                  (<code>dFdx</code>/<code>dFdy</code>) to protect sharp edges at zero extra texture
+                  bandwidth:
                 </p>
-                <pre><code>vec2 block = floor(gl_FragCoord.xy / uPixelSize);
-vec2 blockUv = (block * uPixelSize + uPixelSize * 0.5) / uResolution;
+                <pre><code>vec3 color = texture2D(tDiffuse, vUv).rgb;
+float lC = luma(color);
+float edge = abs(dFdx(lC)) + abs(dFdy(lC));
+float detailMask = smoothstep(0.06, 0.28, edge) * uEdgePreserve;
 
-vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
+vec2 block = floor(gl_FragCoord.xy / max(uPixelSize, 1.0));
+float threshold = (bayer8(block) + (0.5 / 64.0)) - 0.5;
+float effStrength = uStrength * (1.0 - detailMask * 0.85);
+float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
+vec3 quantized = floor(color * effLevels + threshold * effStrength + 0.5) / effLevels;
+vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <p>
-                  That detail matters. If every pixel sampled its own colour and then quantised, the
-                  pattern would sit on top of the full-resolution image and the edges would turn to
-                  mush. Sampling the block centre first means the whole block shares one input colour, so
-                  the dither grid itself becomes the resolution of the image. It is a deliberate drop in
-                  spatial detail to gain a stable, crisp texture.
+                  That single-tap split is the trick. Open gradients in the sky, sea and soft
+                  shadows have near-zero derivatives, so they receive the full 8×8 Bayer texture.
+                  High-contrast silhouettes and terminal glyphs trigger <code>detailMask</code>,
+                  relaxing dither strength and widening colour levels so text stays razor sharp
+                  without paying for a five-tap filter.
                 </p>
               </div>
             </section>
 
             <section class="case-section">
               <div class="case-section__head">
-                <h2 class="case-section__title">The grid is two CSS pixels wide</h2>
+                <h2 class="case-section__title">The grid is 1.6 CSS pixels wide</h2>
               </div>
               <div class="case-section__content">
                 <p>
-                  The block size is set in device pixels and scaled by the device pixel ratio, because
-                  <code>gl_FragCoord</code> is measured in device pixels too. Without that scale, the same
-                  shader would produce a grid half as wide on a retina screen and the dither would almost
-                  disappear.
+                  The Bayer cell size is set in device pixels and scaled by the renderer's pixel
+                  ratio, because <code>gl_FragCoord</code> is measured in device pixels too. Without
+                  that scale, the same shader would produce a grid half as wide on a retina screen
+                  and the dither would almost disappear.
                 </p>
                 <p>
-                  The pixel ratio used by the renderer is capped at 1.5, and the block is set to
-                  <code>2.0 × dpr</code> (2.2 on narrow screens). So the grid stays roughly two CSS pixels
-                  on a phone, a laptop and a 4K monitor.
+                  The cell is set to <code>1.6 × dpr</code>, while the renderer caps pixel ratio by
+                  hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs, and
+                  1.5 on desktop GPUs. So the halftone stays fine and consistent from a phone to a
+                  4K monitor.
                 </p>
               </div>
             </section>
@@ -300,16 +313,16 @@ vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
               </div>
               <div class="case-section__content">
                 <p>
-                  Dithering is only half of the look. The other half is that the twelve levels are not
-                  fixed colours: the scene's atmosphere is sampled across four keyframes — daylight at 0,
-                  golden dusk at 0.46, twilight at 0.66, midnight at 1 — and every colour in the scene is
-                  interpolated between them with a smoothstep.
+                  Dithering is only half of the look. The other half is that the palette is not
+                  fixed: the scene's atmosphere is sampled continuously across a full 24-hour cycle
+                  of seven stops — midnight, pre-dawn, dawn, daylight, golden dusk, twilight and
+                  back to midnight — interpolated with a smoothstep.
                 </p>
                 <p>
-                  The same scalar drives the page. A separate pair of light and dark palettes is sampled
-                  on the CPU and written to CSS custom properties, so the paper, ink and accent of the
-                  sections below the hero move with the sky. The favicon and the browser theme colour
-                  change too. One number, one light.
+                  The same scalar drives the entire page. A matching pair of light and dark
+                  editorial palettes is sampled on the CPU and written to CSS custom properties, so
+                  the paper, ink, accent, favicon, dithered mountain footer and Little Pierre all
+                  shift together with the sky. One number, one light.
                 </p>
                 <p>
                   That is also why the dial can be dragged instead of toggling a theme. There is no
@@ -332,9 +345,11 @@ vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
                   no entrance, no ripples, but the dither remains.
                 </p>
                 <p>
-                  One anti-flicker detail worth keeping: the paper grain added after quantisation is
-                  hashed from the block coordinate, not from time. Per-frame noise on a static pattern
-                  sparkles; per-block noise looks like paper tooth.
+                  To keep phones and low-end PCs smooth, <code>detectRenderQuality()</code> classifies
+                  hardware upfront — dropping water tessellation, particle counts, pixel ratio and
+                  frame cadence to 30 fps on modest GPUs — while a runtime frame-time guard steps
+                  resolution down automatically if frames slip. The 2D Bayer cameos and mountain
+                  footer only paint when scrolled into view, using zero CPU at rest.
                 </p>
               </div>
             </section>
@@ -345,7 +360,8 @@ vec3 color = texture2D(tDiffuse, blockUv).rgb;</code></pre>
               </div>
               <div class="case-section__content">
                 <p>
-                  The pass is in <code>src/hero/dither.js</code>, the palette in
+                  The pass is in <code>src/hero/dither.js</code>, the quality tiers in
+                  <code>src/hero/renderer.js</code>, the palette in
                   <code>src/hero/atmosphere.js</code>, and the order of passes in
                   <code>src/hero/HeroScene.js</code>. The
                   <a href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">source for the site</a>

@@ -384,7 +384,7 @@ Language: de
 [crumb topic] Rendering
 [kind] Essay
 [h1] Der Hero ist gedithert, nicht weichgezeichnet
-[lede] Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem 8×8-Bayer-Muster auf zwölf Stufen pro Kanal quantisiert wird. Dieser eine Pass macht den größten Teil des Looks aus.
+[lede] Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro Kanal quantisiert wird. Dieser eine Pass macht den größten Teil des Looks aus.
 [spec · Published] 27. Nov. 2026
 [spec · Reading] 8 Minuten
 [spec · Topics] GLSL, Rendering, Three.js
@@ -396,7 +396,7 @@ Language: de
 [h2] Warum überhaupt dithern
 [p] Ein weicher Farbverlauf gehört zu den schwierigsten Dingen auf einem 8-Bit-Display. Geht man langsam genug durch einen Himmel, reihen sich die Rundungsfehler zu sichtbaren Bändern auf. Die übliche Lösung ist Rauschen, das Banding gegen Körnung eintauscht.
 [p] Dithering geht diesen Tausch absichtlich ein. Man reduziert die Palette auf eine bewusst kleine Zahl von Stufen und entscheidet dann anhand von Helligkeit und Schwellenmuster, welche Stufe jedes Pixel bekommt. Aus der Ferne mittelt das Auge das Muster wieder zu einem Tonwert; aus der Nähe ist es eine Textur. Diese Textur ist der Sinn der Sache, kein Nebeneffekt.
-[p] Der Hero nutzt zwölf Stufen. Wenig genug, damit das Muster sichtbar bleibt, und genug, damit Haut, Holz und Wasser weiterhin als solche erkennbar sind.
+[p] Der Hero nutzt vierzehn Basisstufen — an kontrastreichen Kanten erweitert auf rund einunddreißig. Grob genug, damit Himmel und Wasser eine deutliche Rastertextur zeigen, und scharf genug, damit Holz, Terminaltext und Little Pierre klar lesbar bleiben.
 
 ### Section 2 — "Bayer, ganz ohne Nachschlagetabelle"
 [h2] Bayer, ganz ohne Nachschlagetabelle
@@ -408,29 +408,29 @@ Language: de
 ### Section 3 — "Ein Pass, nach dem Tonemapping"
 [h2] Ein Pass, nach dem Tonemapping
 [p] Die Szene wird normal gerendert, per Tonemapping angepasst und durch einen `OutputPass` in den Darstellungsfarbraum überführt; erst danach übernimmt der Dither-Pass, sodass die Stufen im Darstellungsraum quantisiert werden statt im linearen Raum, in dem die Szene beleuchtet wurde.
-[p] Der Pass tastet nicht jedes Pixel einzeln ab. Er rastet zuerst auf einen Block ein und liest dann die Mitte dieses Blocks:
+[p] Frühere Versionen rasteten den Texturzugriff zuerst auf einen groben Block ein, wodurch feiner Laptop-Text und schmale Geometriekanten wolkig wirkten. Der aktuelle Pass liest genau ein Sample in nativer Auflösung und nutzt Hardware-Bildschirmableitungen (`dFdx`/`dFdy`), um scharfe Kanten ohne zusätzliche Speicherbandbreite zu schützen:
 [code] left as is
-[p] Dieses Detail zählt. Würde jedes Pixel seine eigene Farbe abtasten und dann quantisieren, läge das Muster über dem voll aufgelösten Bild und Kanten würden zu Brei. Indem zuerst die Blockmitte abgetastet wird, teilt sich der gesamte Block eine Eingabefarbe, sodass das Dither-Raster selbst zur Auflösung des Bildes wird. Es ist ein bewusster Verzicht auf räumliches Detail zugunsten einer stabilen, scharfen Textur.
+[p] Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen `detailMask` aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen.
 
-### Section 4 — "Das Raster ist zwei CSS-Pixel breit"
-[h2] Das Raster ist zwei CSS-Pixel breit
-[p] Die Blockgröße wird in Gerätepixeln gesetzt und mit der Device Pixel Ratio skaliert, weil auch `gl_FragCoord` in Gerätepixeln misst. Ohne diese Skalierung würde derselbe Shader auf einem Retina-Display ein halb so breites Raster erzeugen und das Dithering fast verschwinden.
-[p] Das vom Renderer genutzte Pixelverhältnis ist bei 1.5 gedeckelt, und der Block liegt bei `2.0 × dpr` (2.2 auf schmalen Bildschirmen). So bleibt das Raster auf dem Smartphone, dem Laptop und dem 4K-Monitor ungefähr zwei CSS-Pixel breit.
+### Section 4 — "Das Raster ist 1,6 CSS-Pixel breit"
+[h2] Das Raster ist 1,6 CSS-Pixel breit
+[p] Die Bayer-Zellgröße wird in Gerätepixeln gesetzt und mit dem Pixelverhältnis des Renderers skaliert, weil auch `gl_FragCoord` in Gerätepixeln misst. Ohne diese Skalierung würde derselbe Shader auf einem Retina-Display ein halb so breites Raster erzeugen und das Dithering fast verschwinden.
+[p] Die Zelle liegt bei `1.6 × dpr`, während der Renderer das Pixelverhältnis nach Hardware-Stufe begrenzt — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs. So bleibt das Halbtonraster vom Smartphone bis zum 4K-Monitor fein und konsistent.
 
 ### Section 5 — "Die Palette bewegt sich mit der Szene"
 [h2] Die Palette bewegt sich mit der Szene
-[p] Dithering ist nur die halbe Optik. Die andere Hälfte ist, dass die zwölf Stufen keine festen Farben sind: Die Atmosphäre der Szene wird über vier Keyframes abgetastet – Tageslicht bei 0, goldene Abenddämmerung bei 0.46, Zwielicht bei 0.66, Mitternacht bei 1 – und jede Farbe der Szene wird per Smoothstep dazwischen interpoliert.
-[p] Derselbe Skalar steuert die Seite. Ein eigenes Paar aus heller und dunkler Palette wird auf der CPU abgetastet und in CSS Custom Properties geschrieben, sodass Papier, Tinte und Akzentfarbe der Abschnitte unterhalb des Hero mit dem Himmel mitwandern. Auch Favicon und Browser-Themefarbe ändern sich mit. Eine Zahl, ein Licht.
+[p] Dithering ist nur die halbe Optik. Die andere Hälfte ist, dass die Palette nicht fest ist: Die Atmosphäre der Szene wird kontinuierlich über einen vollen 24-Stunden-Zyklus aus sieben Stützstellen abgetastet — Mitternacht, Morgengrauen, Morgenrot, Tageslicht, goldene Dämmerung, Zwielicht und zurück zu Mitternacht — per Smoothstep interpoliert.
+[p] Derselbe Skalar steuert die gesamte Seite. Ein passendes Paar aus heller und dunkler Palette wird auf der CPU abgetastet und in CSS Custom Properties geschrieben, sodass Papier, Tinte, Akzentfarbe, Favicon, der geditherte Berg-Footer und Little Pierre gemeinsam mit dem Himmel wandern. Eine Zahl, ein Licht.
 [p] Deshalb lässt sich auch der Regler ziehen, statt ein Theme umzuschalten. Es gibt keinen diskreten Dark Mode zum Aktivieren: Es gibt eine Tageszeit, und alles tastet sie ab.
 
 ### Section 6 — "Was es kostet"
 [h2] Was es kostet
 [p] Der Post-Pass ist günstig; die Szene nicht. Eine komplette Three.js-Szene mit eigener Wellenfläche, Partikeln und Composer ist viel Arbeit für einen Hintergrund. Deshalb wird das Modul erst im Leerlauf geladen statt im ersten Payload, der Renderer pausiert, sobald der Hero aus dem Sichtfeld scrollt oder der Tab verborgen ist, und Besucher mit Save-Data erhalten stattdessen einen statischen Hintergrund. Bei `prefers-reduced-motion` bleibt die Uhr stehen: kein Driften, kein Einblenden, keine Wellen, aber das Dithering bleibt.
-[p] Ein Anti-Flimmer-Detail, das sich zu merken lohnt: Die Papierkörnung nach der Quantisierung wird aus der Blockkoordinate gehasht, nicht aus der Zeit. Rauschen pro Frame auf einem statischen Muster funkelt; Rauschen pro Block wirkt wie Papierstruktur.
+[p] Damit Smartphones und ältere PCs flüssig bleiben, stuft `detectRenderQuality()` die Hardware vorab ein — mit geringerer Wassertessellation, weniger Partikeln, niedrigerem Pixelverhältnis und 30 fps auf schwächeren GPUs — während ein Laufzeitwächter die Auflösung automatisch senkt, sobald Framezeiten abrutschen. Die 2D-Bayer-Cameos und der Berg-Footer zeichnen nur beim Hereinscrollen und brauchen im Ruhezustand null CPU.
 
 ### Section 7 — "Nachlesen"
 [h2] Nachlesen
-[p] Der Pass liegt in `src/hero/dither.js`, die Palette in `src/hero/atmosphere.js` und die Reihenfolge der Passes in `src/hero/HeroScene.js`. Der Quellcode der Website liegt auf GitHub.
+[p] Der Pass liegt in `src/hero/dither.js`, die Qualitätsstufen in `src/hero/renderer.js`, die Palette in `src/hero/atmosphere.js` und die Reihenfolge der Passes in `src/hero/HeroScene.js`. Der Quellcode der Website liegt auf GitHub.
 
 ### Pager titles
 [pager] Ein Schulplaner ist ein Verteilungsproblem

@@ -411,7 +411,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [crumb topic] Rendering
 [kind] Essay
 [h1] The hero is dithered, not blurred
-[lede] The scene on the home page is a normal Three.js render that is then quantised down to twelve levels per channel with an 8×8 Bayer pattern. That single pass is most of the look.
+[lede] The scene on the home page is a normal Three.js render quantised down to fourteen base levels per channel with an edge-preserving 8×8 Bayer pass. That single pass is most of the look.
 [spec · Published] 27 Nov 2026
 [spec · Reading] 8 minutes
 [spec · Topics] GLSL, rendering, Three.js
@@ -423,7 +423,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [h2] Why dither at all
 [p] A smooth gradient is one of the hardest things to show on an 8-bit display. Step through a sky slowly enough and the rounding errors line up into visible bands. The usual fix is to add noise, which trades banding for grain.
 [p] Dithering makes the trade on purpose. Reduce the palette to a deliberately small number of levels, then choose which level each pixel gets based on its brightness and a threshold pattern. At a distance the eye averages the pattern back into a tone; up close it is a texture. That texture is the point, not a side effect.
-[p] The hero uses twelve levels. Few enough that the pattern is visible, many enough that skin, wood and water still read as themselves.
+[p] The hero uses fourteen base levels — expanding to roughly thirty-one along high-contrast edges. Coarse enough that sky and water show a deliberate halftone texture, crisp enough that wood, terminal text and Little Pierre stay legible.
 
 ### Section 2 — "Bayer, without the lookup table"
 [h2] Bayer, without the lookup table
@@ -435,29 +435,29 @@ Return the file as it is (same markers) and it gets wired into the matching page
 ### Section 3 — "One pass, after the tone map"
 [h2] One pass, after the tone map
 [p] The scene is rendered normally, tone-mapped and converted to display space by an `OutputPass`, and only then handed to the dither pass, so the levels are quantised in display space rather than the linear space the scene was lit in.
-[p] The pass does not sample each pixel independently. It snaps to a block first, then samples the centre of that block:
+[p] Earlier versions snapped the texture fetch to a coarse block first, which made fine laptop text and thin geometry edges look cloudy. The current pass takes one native-resolution sample and uses hardware screen-space derivatives (`dFdx`/`dFdy`) to protect sharp edges at zero extra texture bandwidth:
 [code] left as is
-[p] That detail matters. If every pixel sampled its own colour and then quantised, the pattern would sit on top of the full-resolution image and the edges would turn to mush. Sampling the block centre first means the whole block shares one input colour, so the dither grid itself becomes the resolution of the image. It is a deliberate drop in spatial detail to gain a stable, crisp texture.
+[p] That single-tap split is the trick. Open gradients in the sky, sea and soft shadows have near-zero derivatives, so they receive the full 8×8 Bayer texture. High-contrast silhouettes and terminal glyphs trigger `detailMask`, relaxing dither strength and widening colour levels so text stays razor sharp without paying for a five-tap filter.
 
-### Section 4 — "The grid is two CSS pixels wide"
-[h2] The grid is two CSS pixels wide
-[p] The block size is set in device pixels and scaled by the device pixel ratio, because `gl_FragCoord` is measured in device pixels too. Without that scale, the same shader would produce a grid half as wide on a retina screen and the dither would almost disappear.
-[p] The pixel ratio used by the renderer is capped at 1.5, and the block is set to `2.0 × dpr` (2.2 on narrow screens). So the grid stays roughly two CSS pixels on a phone, a laptop and a 4K monitor.
+### Section 4 — "The grid is 1.6 CSS pixels wide"
+[h2] The grid is 1.6 CSS pixels wide
+[p] The Bayer cell size is set in device pixels and scaled by the renderer's pixel ratio, because `gl_FragCoord` is measured in device pixels too. Without that scale, the same shader would produce a grid half as wide on a retina screen and the dither would almost disappear.
+[p] The cell is set to `1.6 × dpr`, while the renderer caps pixel ratio by hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs, and 1.5 on desktop GPUs. So the halftone stays fine and consistent from a phone to a 4K monitor.
 
 ### Section 5 — "The palette moves with the scene"
 [h2] The palette moves with the scene
-[p] Dithering is only half of the look. The other half is that the twelve levels are not fixed colours: the scene's atmosphere is sampled across four keyframes — daylight at 0, golden dusk at 0.46, twilight at 0.66, midnight at 1 — and every colour in the scene is interpolated between them with a smoothstep.
-[p] The same scalar drives the page. A separate pair of light and dark palettes is sampled on the CPU and written to CSS custom properties, so the paper, ink and accent of the sections below the hero move with the sky. The favicon and the browser theme colour change too. One number, one light.
+[p] Dithering is only half of the look. The other half is that the palette is not fixed: the scene's atmosphere is sampled continuously across a full 24-hour cycle of seven stops — midnight, pre-dawn, dawn, daylight, golden dusk, twilight and back to midnight — interpolated with a smoothstep.
+[p] The same scalar drives the entire page. A matching pair of light and dark editorial palettes is sampled on the CPU and written to CSS custom properties, so the paper, ink, accent, favicon, dithered mountain footer and Little Pierre all shift together with the sky. One number, one light.
 [p] That is also why the dial can be dragged instead of toggling a theme. There is no discrete dark mode to switch: there is a time of day, and everything samples it.
 
 ### Section 6 — "What it costs"
 [h2] What it costs
 [p] The post pass is cheap; the scene is not. A full Three.js scene with a custom ripple plane, particles and a composer is a lot of work for a background, so the module is loaded on idle rather than in the first payload, the renderer pauses when the hero scrolls out of view or the tab is hidden, and visitors with Save-Data get a static background instead. With `prefers-reduced-motion`, the clock stops: no drift, no entrance, no ripples, but the dither remains.
-[p] One anti-flicker detail worth keeping: the paper grain added after quantisation is hashed from the block coordinate, not from time. Per-frame noise on a static pattern sparkles; per-block noise looks like paper tooth.
+[p] To keep phones and low-end PCs smooth, `detectRenderQuality()` classifies hardware upfront — dropping water tessellation, particle counts, pixel ratio and frame cadence to 30 fps on modest GPUs — while a runtime frame-time guard steps resolution down automatically if frames slip. The 2D Bayer cameos and mountain footer only paint when scrolled into view, using zero CPU at rest.
 
 ### Section 7 — "Read it"
 [h2] Read it
-[p] The pass is in `src/hero/dither.js`, the palette in `src/hero/atmosphere.js`, and the order of passes in `src/hero/HeroScene.js`. The source for the site is on GitHub.
+[p] The pass is in `src/hero/dither.js`, the quality tiers in `src/hero/renderer.js`, the palette in `src/hero/atmosphere.js`, and the order of passes in `src/hero/HeroScene.js`. The source for the site is on GitHub.
 
 ### Pager titles
 [pager] A school planner is a distribution problem
