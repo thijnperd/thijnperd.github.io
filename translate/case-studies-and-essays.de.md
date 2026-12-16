@@ -372,7 +372,7 @@ Language: de
 [p] Das ist die Lehre, die sich lohnt zu behalten: Bei einem Werkzeug rund um eine Institution sollte man mit den Daten und der Installation beginnen. Der Kalender ist das Letzte, was man poliert, nicht das Erste. W3Plan ist dann am besten, wenn die Schuldaten schon da sind und man nur noch entscheiden muss, was man mit der Woche macht.
 
 ### Pager titles
-[pager] Einfache Dateien, keine Accounts
+[pager] Little Pierre, ein Maskottchen, das still bleibt
 [pager] Der Hero ist gedithert, nicht weichgezeichnet
 
 ---
@@ -389,8 +389,8 @@ Language: de
 [spec · Reading] 8 Minuten
 [spec · Topics] GLSL, Rendering, Three.js
 [spec · Source] GitHub ↗
-[alt] Die Startseite um Mitternacht: ein geditherter Himmel mit Vollmond, ein Laptop auf einem Schreibtisch am Wasser und der Name Thijn Köhne in großer weißer Schrift.
-[caption] Mitternacht auf der Startseite. Am Himmel ist das Dithering am deutlichsten zu sehen: Ein Verlauf, der normalerweise Stufen bilden würde, bricht stattdessen in ein Muster auf.
+[alt] Die Startseite um Mitternacht: ein geditherter Nachthimmel mit Vollmond und Sternen, ein schwebender Schreibtisch über gekräuseltem Wasser mit Laptop, Notizbuch, Rooibos-Teebecher, kreisendem Kristall und der Figur von Little Pierre neben dem Namen Thijn Köhne in großer weißer Schrift.
+[caption] Mitternacht auf der Startseite. An Himmel und Mondreflexion zeigt sich das Dithering am klarsten: Verläufe, die sonst Stufen bilden würden, brechen in ein stabiles 8×8-Muster auf, während Schreibtisch, Terminalglyphen und Little Pierre scharf bleiben.
 
 ### Section 1 — "Warum überhaupt dithern"
 [h2] Warum überhaupt dithern
@@ -411,6 +411,8 @@ Language: de
 [p] Frühere Versionen rasteten den Texturzugriff zuerst auf einen groben Block ein, wodurch feiner Laptop-Text und schmale Geometriekanten wolkig wirkten. Der aktuelle Pass liest genau ein Sample in nativer Auflösung und nutzt Hardware-Bildschirmableitungen (`dFdx`/`dFdy`), um scharfe Kanten ohne zusätzliche Speicherbandbreite zu schützen:
 [code] left as is
 [p] Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen `detailMask` aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen.
+[alt] Detailausschnitte in 2×-Pixelvergrößerung aus dem Mitternachts-Hero: links das 8×8-Bayer-Muster über Mond und Nachthimmel, rechts Laptop-Terminaltext und Little-Pierre-Figur, geschützt durch die Ableitungskantenmaske.
+[caption] 2×-Nearest-Neighbour-Ausschnitte aus dem Mitternachtsbild. Links: offene Himmels- und Wasserverläufe bekommen die volle 8×8-Bayer-Matrix. Rechts: kontrastreiche Terminalglyphen und Silhouetten lösen `detailMask` aus und bleiben scharf.
 
 ### Section 4 — "Das Raster ist 1,55 bis 1,75 CSS-Pixel breit"
 [h2] Das Raster ist 1,55 bis 1,75 CSS-Pixel breit
@@ -422,6 +424,14 @@ Language: de
 [p] Dithering ist nur die halbe Optik. Die andere Hälfte ist, dass die Palette nicht fest ist: Die Atmosphäre der Szene wird kontinuierlich über einen vollen 24-Stunden-Zyklus aus sieben Stützstellen abgetastet — Mitternacht, Morgengrauen, Morgenrot, Tageslicht, goldene Dämmerung, Zwielicht und zurück zu Mitternacht — per Smoothstep interpoliert.
 [p] Derselbe Skalar steuert die gesamte Seite. Ein passendes Paar aus heller und dunkler Palette wird auf der CPU abgetastet und in CSS Custom Properties geschrieben, sodass Papier, Tinte, Akzentfarbe, Favicon, der geditherte Berg-Footer und Little Pierre gemeinsam mit dem Himmel wandern. Eine Zahl, ein Licht.
 [p] Deshalb lässt sich auch der Regler ziehen, statt ein Theme umzuschalten. Es gibt keinen diskreten Dark Mode zum Aktivieren: Es gibt eine Tageszeit, und alles tastet sie ab.
+[alt] Die Startseite im Morgengrauen: ein schieferblauer bis rosenroter geditherter Himmel, beerenroter UI-Akzent, Porzellan-Espressotasse und morgendlich getönter Little Pierre auf dem schwebenden Schreibtisch.
+[caption] Morgengrauen (06:36): tiefer Rosé-Himmel, beerenroter Typografie-Akzent, Morgenespresso und ein passender Dämmerungsverlauf auf Little Pierre.
+[alt] Die Startseite bei Tageslicht: ein salbeigrüner geditherter Himmel über sonnig gekräuseltem Wasser, tief smaragdgrüner UI-Akzent, Laptop-Terminal im Windows-Stil und smaragdgrüner Little Pierre.
+[caption] Tageslicht (12:00): salbeigrüner Himmel und helles Wasser zusammen mit smaragdgrünen Typografie-Tokens und Tagesespresso.
+[alt] Die Startseite zur goldenen Dämmerung: ein aprikot-bernsteinfarbener geditherter Himmel, warme Papiertöne, Terrakotta-Akzent und der abendliche Rooibos-Teebecher auf dem Schreibtisch.
+[caption] Goldene Dämmerung (18:14): tiefstehende warme Sonne, bernsteinfarbene Papier-Tokens und der Wechsel von Espresso zu Rooibos-Tee.
+[alt] Die Startseite im Zwielicht: ein tief indigoblauer Himmel mit ersten Sternen über warmem Horizontschein, dunkles UI, beleuchtetes Laptop-Terminal und leuchtender Kristall.
+[caption] Zwielicht (20:10): die Seite wechselt in die dunkle Palette, Sterne erscheinen und der Laptop-Bildschirm beginnt den Schreibtisch zu beleuchten.
 
 ### Section 6 — "Was es kostet"
 [h2] Was es kostet
@@ -492,4 +502,81 @@ Language: de
 
 ### Pager titles
 [pager] Der Hero ist gedithert, nicht weichgezeichnet
+[pager] Little Pierre, ein Maskottchen, das still bleibt
+
+---
+
+## `writing/little-pierre/index.html`
+
+**Little Pierre, ein Maskottchen, das still bleibt**
+
+[crumb topic] Design
+[kind] Essay
+[h1] Little Pierre, ein Maskottchen, das still bleibt
+[lede] Eine blaue Kapsel mit zwei weißen Pillen als Augen und zwei kurzen Füßchen. Warum Little Pierre den Regeln klassischer Charakter-Reduktion folgt, wie seine Farbe mit der Stunde wandert und warum er auf diesem Portfolio willkommen, in Hilt aber verboten ist.
+[spec · Published] 16. Dez. 2026
+[spec · Reading] 8 Minuten
+[spec · Topics] Maskottchen-Design, Charakter, Dithering
+[spec · Source] GitHub ↗
+[alt] Vier Bayer-geditherte Ansichten von Little Pierre über die 24-Stunden-Palette: Beere im Morgengrauen, Smaragd mit Sonnenbrille am Tag, Bernstein lesend zur goldenen Dämmerung und mondbeschienenes Kobalt schlafend um Mitternacht.
+[caption] Eine Figur zu vier Stunden desselben Tages. Der kobaltblaue Quell-Render wird clientseitig auf eine fünftönige 8×8-Bayer-Rampe aus den aktiven Seitentokens abgebildet.
+
+### Section 1 — "Warum hier ein Maskottchen, und nicht in Hilt"
+[h2] Warum hier ein Maskottchen, und nicht in Hilt
+[p] Die meisten Software-Maskottchen scheitern aus demselben Grund: Sie wissen nicht, wann sie den Bildschirm verlassen sollten. Clippy setzte sich auf einen unfertigen Brief und bot an, ihn umzuformatieren. Duolingos Duo verwandelt einen verpassten Tag in Schuldgefühle über einen Streak-Zähler. Beide Fehler teilen eine Prämisse — die Figur redet auf die Person ein und unterbricht die Arbeit.
+[p] Little Pierre tut nichts davon. Er hat keine Sprechblasen, keine Modalfenster, keine Benachrichtigungszähler und keine Streak-Logik. Auf der Startseite sitzt er als kleine Plüschfigur am rechten Rand des Schreibtischs; auf Unterseiten steht er am Rand neben Überschriften oder lugt über den Footer. Ein Klick lässt ihn wackeln, und nichts geht kaputt, wenn man ihn komplett ignoriert.
+[p] Diese Grenze erklärt auch, wo er fehlt. Wie in der Hilt-Fallstudie beschrieben, hat Hilt Maskottchen neben XP, Bestenlisten und Streak-Zählern ausdrücklich verboten. Ein Lernwerkzeug ist ein Instrument: Farbe und Bildschirmfläche gehören dort ausschließlich Abrufwerten, Lernplänen und Quellenmaterial. Ein persönliches Portfolio ist eher eine Werkbank als ein Instrumentenbrett, und nur dort verdient ein Schreibtischbegleiter seinen Platz.
+
+### Section 2 — "Zuerst reduzieren: Formensprache, Silhouette und Kindchenschema"
+[h2] Zuerst reduzieren: Formensprache, Silhouette und Kindchenschema
+[p] Charakterdesign beginnt bei primitiver Geometrie noch vor jedem Oberflächendetail. Dreiecke stehen für Tempo, Spannung oder Warnung; Quadrate wirken starr und architektonisch; Kreise und abgerundete Kapseln wirken nahbar und ruhig. Little Pierre ist eine einzige vertikale Kapsel mit zwei kleinen Pillenfüßchen — ohne eine einzige scharfe Ecke in der Außenkontur.
+[p] Dieser Grad an Reduktion folgt Scott McClouds Prinzip der Verstärkung durch Vereinfachung aus Understanding Comics. Anatomische Details zu entfernen macht eine Figur nicht leerer; es rückt sie von einem konkreten Gesicht weg hin zu einem universellen Zeichen, in das man hineinliest, während Schreibtisch und Terminal drumherum konkret bleiben — was McCloud den Maskierungseffekt nennt. Dick Bruna verbrachte über ein Jahrzehnt damit, Nijntje (Miffy) auf zwei Punkte und ein Kreuz zu reduzieren, aus demselben Grund: Bleibt nichts Überflüssiges übrig, trägt jede verbleibende Kurve die ganze Figur.
+[p] Die Proportionen folgen außerdem Konrad Lorenz’ Kindchenschema von 1943: ein kopfdominanter 1:1-Körper ohne separaten Hals, eine hohe runde Kuppel, große Augen leicht unterhalb der Mittellinie, ein winziger Mund eng dazwischen und kurze runde Füßchen. Übertreibt man diese Verhältnisse Richtung Realismus, landet man im Uncanny Valley; hält man sie streng geometrisch, bleibt die Figur warm, ohne Lebendigkeit vorzutäuschen.
+[p] Der praktische Test sind Silhouette und Maßstab. Bei `72` Pixeln Breite im Über-mich-Cameo (`4.5rem`), im `104×104`-Kolophon-Icon oder groß auf der Vollbild-404-Bühne muss der Umriss sofort als eine feste Form mit zwei vertikalen Pillen darin lesbar bleiben.
+
+### Section 3 — "Keine Arme, schwebende Requisiten"
+[h2] Keine Arme, schwebende Requisiten
+[p] Little Pierre hat keine Arme. Auf einem kleinen geordneten Dither-Raster — oft `46` bis `68` Zellen breit — brechen abstehende Gliedmaßen die Silhouette auf, verheddern sich mit Nachbartext und schneiden bei Haltungswechseln in Requisiten. Arme wegzulassen hält den Rumpf aus jedem Blickwinkel sauber.
+[p] Um die `19` Posen in `POSE_SRC` zu unterscheiden, liegen Gegenstände an drei klaren Stellen statt in Händen: auf dem Boden vor den Füßen (`reading`, `study`, `laptop`), oben auf der Kuppel (der Tropenhelm in `cortex`, die Polizeimütze in `papersplease`, die Maler-Kappe in `dither-studio`) oder frei seitlich schwebend (die `Z`-Buchstaben in `sleeping`, das Sternbild in `stars`, die CMYK-Farbrolle in `dither-studio`).
+[p] Selbst die Mehrfiguren-Variante `w3plan` hält die Regel ein. Statt unterschiedliche Kleidung oder Arme für ein dreiköpfiges Team zu zeichnen, besteht das Trio aus drei Kapseln, die sich nur durch leichte Höhenunterschiede, eine Brille, einen stehenden Laptop und einen Kameragurt unterscheiden.
+[caption] Live gerenderte 8×8-Bayer-Cameos aus `src/ui/ditherMascots.js`: die Basissilhouette neben fünf projektbezogenen Varianten mit Kopfbedeckung, Bodenobjekten und schwebenden Seitenrequisiten.
+
+### Section 4 — "Fünf Ausdrücke und der Test für den schlimmsten Fall"
+[h2] Fünf Ausdrücke und der Test für den schlimmsten Fall
+[p] Ein Maskottchen, das auf einer Startseite freundlich wirkt, versagt oft auf einer Fehlerseite. Fröhliches Lächeln neben einer defekten URL wirkt überheblich, weshalb Little Pierre zuerst am ungünstigsten Zustand geprüft wurde: der `404`-Seite.
+[p] Weil das Gesicht nur aus zwei Pillen und einem kleinen Bogen besteht, decken fünf Ausdrücke die gesamte Website ab, ohne den Körper neu zu zeichnen. Durch Variation von Pillenhöhe, Krümmung oder Winkel entstehen `hello` (offene Pillen), `happy` (aufwärts gebogene Augen), `confused` (ein zusammengekniffenes Auge unter gesenkter Braue neben einem größeren offenen Auge), `cool` (dunkle Sonnenbrille) und `sleeping` (abwärts gebogene Lider und schwebende Zs).
+[p] Auf `404.html` setzt `src/notfound.js` das `confused`-Sprite links auf die Bühne (ungefähr bei `27%` auf dem Desktop, `28%` im Hochformat) mit Blick schräg nach rechts oben in eine Bayer-geditherte `404` direkt in seinem Sichtfeld. Die Figur prüft den fehlenden Pfad gemeinsam mit dem Besuch, statt einen Fehler zu feiern.
+[caption] Die fünf Kernausdrücke live gerendert. Zieht man am Tageszeit-Regler, wechselt die gesamte Reihe in Echtzeit die Palette.
+
+### Section 5 — "Ein Kobaltkanal, fünf redaktionelle Töne"
+[h2] Ein Kobaltkanal, fünf redaktionelle Töne
+[p] Ein festes gesättigtes Markenblau beißt sich, sobald das Licht der Website von smaragdgrünem Tageslicht zu rosigem Morgengrauen, bernsteinfarbener Dämmerung oder mondbeschienener Mitternacht wandert. Damit Little Pierre zu Papier und Tinte passt, dient sein kobaltblauer Quellfarbton als Maskenkanal statt als festes Pigment.
+[p] Wenn `extractCameoSprite()` in `src/ui/ditherMascots.js` ein Posen-PNG lädt, entfernt es zuerst den Hintergrund — entweder direkt über echte Alpha-Transparenz bei freigestellten PNGs oder per Rand-Floodfill samt zweistufiger Kantenglättung gegen helle Säume, damit im Dark Mode weder weiße Halos noch graue Bodenschatten entstehen. Jedes verbleibende Pixel fällt in eine von drei Klassen:
+[li] Klasse 1 (Körper). Kobaltblaue Körperpixel werden auf Helligkeit abgebildet und über eine 8×8-Bayer-Matrix in eine fünftönige redaktionelle Rampe quantisiert, die `readMascotTodPalette()` in `src/ui/mascotPalette.js` aus den aktiven CSS-Tokens `--portrait-lo`, `--accent` und `--portrait-hi` berechnet.
+[li] Klasse 2 (Augen und Zs). Innenliegende weiße Pillenaugen und schwebende Schlaf-Zs laufen über `eyeWhite` und `eyeShadow`, damit die Augen unabhängig von der Körperdunkelheit klar bleiben.
+[li] Klasse 3 (Requisiten). Objekte unter dem Schutz von `isProtectedPropZone()` und `isNonBodyProp()` — Lernkarten samt Bleistift, die CMYK-Rolle von `dither-studio`, die Schatzkarte von `cortex`, die Mütze von `papersplease` — werden in vierstufigem Echtfarben-RGB-Bayer-Halbton gerendert, nachts auf `0.88` abgedimmt.
+[code] left as is
+[p] Dieselbe Uhr steuert Posen dort, wo der Kontext es anbietet. Im Über-Bereich der Startseite setzt `data-dither-mascot-day="cool"` tagsüber eine Sonnenbrille auf, während `data-dither-mascot-night="sleeping"` ihn bei Nacht zum Schlafen einrollt.
+
+### Section 6 — "Vom 2D-Cameo zur 3D-Schreibtischfigur"
+[h2] Vom 2D-Cameo zur 3D-Schreibtischfigur
+[p] Auf dem Schreibtisch im Hero wechselt Little Pierre über `createMascotPlush()` in `src/hero/workstation.js` von einem 2D-Sprite in Three.js-Geometrie. Ein elfpunktiges Profil, gedreht durch `LatheGeometry` (`28` radiale Segmente, `0.285` Einheiten hoch, um `-0.06` Radiant zurückgelehnt), ergibt exakt dieselbe Silhouette wie die 2D-Illustrationen, ergänzt um zwei `CapsuleGeometry`-Füßchen auf der Eichenplatte.
+[p] Die Oberfläche nutzt ein mattes `MeshPhongMaterial` (`shininess: 18`), dessen Körper-, Glanzlicht- und Mundfarbe fortlaufend über die neunstufige `MASCOT_TOD_STOPS`-Rampe der Tageszeituhr wandern, sodass die 3D-Figur und die 2D-Bayer-Cameos weiter unten immer dasselbe Licht tragen.
+[p] Fünf tauschbare 3D-Gesichtsgruppen — `faceSmile`, `faceHappy`, `faceConfused`, `faceSleepy` und `faceCool` — liegen bündig vorn auf der Kapsel. Ein Klick auf die Figur oder der Befehl `pierre` im Laptop-Terminal löst ein gedämpftes Squash-and-Stretch-Wackeln aus und wechselt zufällig zu einem anderen Ausdruck.
+[alt] Nahaufnahme der 3D-Figur von Little Pierre auf dem Hero-Schreibtisch neben Laptop und Becher, gerendert durch den 8×8-Bayer-Dither-Pass der Szene.
+[caption] Little Pierre auf der Hero-Arbeitsfläche in `src/hero/workstation.js`: elfpunktige `LatheGeometry`-Kapsel und mattes Plüsch-Shading.
+[alt] Die von src/notfound.js gerenderte 404-Bühne mit dem ratlosen Little Pierre links, der schräg nach rechts oben auf eine Bayer-geditherte 404 blickt.
+[caption] Die `404`-Bühne in `src/notfound.js`: Der Worst-Case-Test stellt das ratlose Sprite neben die fehlende Route, statt sie anzulächeln.
+
+### Section 7 — "Fünf Regeln, die bleiben"
+[h2] Fünf Regeln, die bleiben
+[li] Aus der Arbeit heraushalten. Ein Begleiter gehört an den Rand oder auf den Schreibtisch, niemals über ein Dokument, einen Lernstapel oder eine Schaltfläche.
+[li] Reduzieren, bis nur die Silhouette trägt. Bleibt eine Figur bei 46 Pixeln Breite im monochromen Raster lesbar, waren zusätzliche Linien nur Rauschen.
+[li] Verwickelnde Gliedmaßen weglassen. Schwebende Requisiten und Kopfbedeckungen markieren neunzehn Kontexte sauber, ohne kleine Sprites zu überladen.
+[li] Den Fehlerzustand zuerst entwerfen. Jedes Maskottchen gegen eine 404 oder einen leeren Zustand prüfen, bevor es auf eine Startseite darf.
+[li] Die Palette der Seite teilen. Charakterfarbe als Kanal behandeln, der das Licht der Website abliest statt dagegen anzukämpfen.
+[p] Die 2D-Pipeline liegt in `src/ui/ditherMascots.js` und `src/ui/mascotPalette.js`, die 3D-Figur in `src/hero/workstation.js` und die 404-Bühne in `src/notfound.js`. Der Dither-Shader selbst ist in Der Hero ist gedithert, nicht weichgezeichnet beschrieben, und die Bauhinweise finden sich über das Kolophon.
+
+### Pager titles
+[pager] Einfache Dateien, keine Accounts
 [pager] Ein Schulplaner ist ein Verteilungsproblem

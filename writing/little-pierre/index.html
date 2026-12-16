@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en" data-phase="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Little Pierre, a mascot that stays quiet · Thijn Köhne</title>
+    <meta
+      name="description"
+      content="The design principles behind Little Pierre: silhouette reduction, shape language, Kindchenschema, floating props, worst-case expressions, five-tone Bayer colour shifting and why he stays out of Hilt."
+    />
+    <link rel="canonical" href="https://thijnperd.github.io/writing/little-pierre/" />
+    <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/writing/little-pierre/" />
+    <link rel="alternate" hreflang="nl" href="https://thijnperd.github.io/nl/writing/little-pierre/" />
+    <link rel="alternate" hreflang="de" href="https://thijnperd.github.io/de/writing/little-pierre/" />
+    <link rel="alternate" hreflang="x-default" href="https://thijnperd.github.io/writing/little-pierre/" />
+    <link rel="alternate" type="application/rss+xml" title="Thijn Köhne — writing" href="/writing/feed.xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Thijn Köhne" />
+    <meta property="og:title" content="Little Pierre, a mascot that stays quiet" />
+    <meta
+      property="og:description"
+      content="Why a blue capsule with two pill eyes and no arms works across icons, 8×8 Bayer cameos and a 3D desk plushie."
+    />
+    <meta property="og:url" content="https://thijnperd.github.io/writing/little-pierre/" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:image" content="https://thijnperd.github.io/og/writing-little-pierre.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Little Pierre, a mascot that stays quiet" />
+    <meta
+      name="twitter:description"
+      content="Why a blue capsule with two pill eyes and no arms works across icons, 8×8 Bayer cameos and a 3D desk plushie."
+    />
+    <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-little-pierre.jpg" />
+    <meta name="theme-color" content="#e4e6e1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Little Pierre, a mascot that stays quiet",
+        "description": "Why a blue capsule with two pill eyes and no arms works across icons, 8×8 Bayer cameos and a 3D desk plushie.",
+        "url": "https://thijnperd.github.io/writing/little-pierre/",
+        "mainEntityOfPage": "https://thijnperd.github.io/writing/little-pierre/",
+        "datePublished": "2026-12-16",
+        "dateModified": "2026-12-16",
+        "inLanguage": "en",
+        "image": "https://thijnperd.github.io/og/writing-little-pierre.jpg",
+        "author": {
+          "@type": "Person",
+          "name": "Thijn Köhne",
+          "url": "https://thijnperd.github.io/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="wide-page">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+    <header class="page-bar page-bar--wide">
+      <div class="page-bar__inner">
+        <div class="page-bar__left">
+          <a
+            class="page-bar__brand"
+            href="/"
+            data-i18n-attr="aria-label:ui.homeAria"
+            aria-label="Thijn Köhne, home"
+          >
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <rect class="brand-mark__bg" width="32" height="32" />
+                <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+                <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+                <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+              </svg>
+            </span>
+            <span class="page-bar__name">thijnperd</span>
+          </a>
+          <button
+            class="phase-btn"
+            type="button"
+            data-phase-cycle
+            aria-label="Cycle time of day, currently Daylight"
+          >
+            <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <circle cx="8" cy="8" r="2.8" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            </span>
+            <span class="phase-btn__clock" data-sky-clock>12:00</span>
+            <span class="phase-btn__sep" aria-hidden="true">·</span>
+            <span class="phase-btn__label" data-status-text>Daylight</span>
+          </button>
+        </div>
+        <div class="page-bar__right">
+          <nav class="page-nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Primary">
+            <a href="/#work" data-i18n="ui.navWork">Work</a>
+            <a href="/writing/" aria-current="page" data-i18n="ui.navWriting">Writing</a>
+            <a href="/cv/" data-i18n="ui.navCv">CV</a>
+            <a href="/colophon/" data-hide-mobile data-i18n="ui.navColophon">Colophon</a>
+          </nav>
+          <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
+              <a class="lang-switch__option" href="/writing/little-pierre/" hreflang="en" lang="en" data-lang-pick="en" aria-current="page">EN</a>
+              <a class="lang-switch__option" href="/nl/writing/little-pierre/" hreflang="nl" lang="nl" data-lang-pick="nl">NL</a>
+              <a class="lang-switch__option" href="/de/writing/little-pierre/" hreflang="de" lang="de" data-lang-pick="de">DE</a>
+            </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main" id="main" tabindex="-1">
+      <div class="case-shell">
+        <article>
+          <header class="case-hero">
+            <div class="case-hero__eyebrow">
+              <nav class="crumb" aria-label="Breadcrumb" data-i18n-attr="aria-label:article.breadcrumb">
+                <a href="/writing/" data-i18n="article.crumbWriting">Writing</a><span aria-hidden="true">/</span><span>Design</span>
+              </nav>
+              <span class="project__kind">Essay</span>
+            </div>
+
+            <div class="case-hero__grid">
+              <div class="case-hero__intro">
+                <h1 class="case-hero__title">Little Pierre, a mascot that stays quiet</h1>
+                <p class="case-hero__lede">
+                  A blue capsule with two white pills for eyes and two stubby feet. Why Little
+                  Pierre follows the rules of classic character reduction, how his colour moves with
+                  the hour, and why he is welcome on this portfolio and banned from Hilt.
+                </p>
+              </div>
+
+              <div class="case-hero__aside">
+                <div class="case-spec">
+                  <dl class="case-spec__list">
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.published">Published</dt>
+                      <dd>16 Dec 2026</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.reading">Reading</dt>
+                      <dd>8 minutes</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.topics">Topics</dt>
+                      <dd>Mascot design, character, dithering</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.source">Source</dt>
+                      <dd><a href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a></dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+
+            <p class="article__lang-note" data-en-only-note data-i18n="article.enOnlyEssay" hidden></p>
+
+            <figure class="case-hero__media">
+              <img
+                src="/writing/little-pierre-sheet.webp"
+                width="1440"
+                height="820"
+                fetchpriority="high"
+                decoding="async"
+                alt="Four Bayer-dithered views of Little Pierre across the 24-hour palette: berry at dawn, emerald with sunglasses at daylight, amber reading at golden dusk, and moonlit cobalt sleeping at midnight."
+              />
+              <figcaption>
+                One character across four hours of the same day. The cobalt source render is
+                re-mapped client-side onto a five-tone 8×8 Bayer ramp pulled from the active page
+                tokens.
+              </figcaption>
+            </figure>
+          </header>
+
+          <div class="case-sections">
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Why a mascot here, and not in Hilt</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Most software mascots fail for the same reason: they do not know when to leave the
+                  screen. Clippy sat on top of an unfinished letter and offered to reformat it.
+                  Duolingo's Duo turns a missed day into guilt over a streak counter. Both mistakes
+                  share a premise — the character talks at the user and interrupts the work.
+                </p>
+                <p>
+                  Little Pierre does none of those things. He has no speech bubbles, no modal
+                  overlays, no notification badges and no streak logic. On the home page he sits as
+                  a small plush object on the right edge of the desk; on subpages he stands in the
+                  margin next to headings or peeks over the footer. Clicking him makes him wobble,
+                  and nothing breaks if you ignore him entirely.
+                </p>
+                <p>
+                  That boundary also explains where he is absent. As the
+                  <a href="/work/hilt/">Hilt case study</a> notes, Hilt explicitly banned mascots
+                  alongside XP, leaderboards and streak counters. A study tool is an instrument:
+                  colour and screen space there belong strictly to recall scores, schedules and source
+                  material. A personal portfolio is a workshop desk rather than an instrument panel,
+                  which is the only place a desk companion earns its footprint.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Reduction first: shape language, silhouette and Kindchenschema</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Character design starts with primitive geometry before any surface detail.
+                  Triangles carry speed, tension or warning; squares read as rigid and architectural;
+                  circles and rounded capsules read as approachable and calm. Little Pierre is a
+                  single vertical capsule with two small pill feet — zero sharp corners anywhere on
+                  the outer contour.
+                </p>
+                <p>
+                  That level of stripping down follows Scott McCloud's rule of <em>amplification
+                  through simplification</em> from <em>Understanding Comics</em>. Removing anatomical
+                  detail does not make a figure emptier; it moves it away from one specific face
+                  toward a universal icon the viewer reads into, while leaving the desk and
+                  terminal concrete around it — what McCloud calls the masking effect. Dick Bruna
+                  spent over a decade reducing <em>Nijntje</em> (Miffy) to two dots and a cross for
+                  the same reason: when nothing extra remains, every remaining curve carries the
+                  whole character.
+                </p>
+                <p>
+                  The proportions also follow Konrad Lorenz's 1943 <em>Kindchenschema</em> (baby
+                  schema): a 1:1 head-dominant body without a separate neck, a high rounded dome,
+                  large eyes set slightly below the midline, a tiny mouth tucked close between them
+                  and short rounded feet. Pushing those ratios too far toward realism hits the
+                  uncanny valley; keeping them strictly geometric keeps the figure warm without
+                  pretending to be alive.
+                </p>
+                <p>
+                  The practical test is silhouette and scale. At <code>72</code> pixels wide on the
+                  about cameo (<code>4.5rem</code>), in the <code>104×104</code> colophon icon or
+                  scaled up onto the full-screen 404 stage, the outline has to read immediately as
+                  one solid shape with two vertical pills inside it.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">No arms, floating props</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Little Pierre has no arms. On a small ordered-dither grid — often <code>46</code>
+                  to <code>68</code> cells across — protruding limbs break the silhouette, tangle
+                  with neighbouring text and clip into props whenever a pose changes. Dropping arms
+                  keeps the torso clean from every angle.
+                </p>
+                <p>
+                  To differentiate the <code>19</code> poses registered in <code>POSE_SRC</code>,
+                  objects sit in three predictable places instead of hands: on the ground in front
+                  of his feet (<code>reading</code>, <code>study</code>, <code>laptop</code>), on
+                  top of the dome (the explorer helmet in <code>cortex</code>, the police cap in
+                  <code>papersplease</code>, the painter cap in <code>dither-studio</code>), or
+                  floating clear to one side (the <code>Z</code> letters in <code>sleeping</code>,
+                  the constellation in <code>stars</code>, the CMYK roller in
+                  <code>dither-studio</code>).
+                </p>
+                <p>
+                  Even the multi-character <code>w3plan</code> variant keeps the rule. Rather than
+                  drawing different outfits or limbs for a three-person team, the trio is built from
+                  three capsules distinguished only by subtle height differences, a pair of glasses,
+                  a seated laptop and a camera strap.
+                </p>
+
+                <figure class="article__figure">
+                  <div class="pierre-specimen">
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="hello"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">base</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="dither-studio"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">dither-studio</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="study"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">study</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="cortex"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">cortex</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="papersplease"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">papersplease</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen mascot-cameo--specimen-wide"
+                        data-dither-mascot="w3plan"
+                        data-width="148"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">w3plan</span>
+                    </div>
+                  </div>
+                  <figcaption>
+                    Live 8×8 Bayer cameos rendered by <code>src/ui/ditherMascots.js</code>: the base
+                    silhouette beside five project-specific variants using hats, ground objects and
+                    floating side props.
+                  </figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Five expressions and the worst-case test</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  A mascot that looks pleasant on a landing page often fails on an error screen.
+                  Cheery smiles next to a broken URL read as smug, so Little Pierre was tested on the
+                  worst-case state first: the <code>404</code> page.
+                </p>
+                <p>
+                  Because the face is only two pills and a small arc, five expressions cover the
+                  whole site without redrawing the body. Swapping pill height, curvature or angle
+                  gives <code>hello</code> (open pills), <code>happy</code> (upward arcs),
+                  <code>confused</code> (one squinting eye under a lowered brow beside a taller open
+                  eye), <code>cool</code> (dark sunglasses) and <code>sleeping</code> (downward arcs
+                  and floating Zs).
+                </p>
+                <p>
+                  On <code>404.html</code>, <code>src/notfound.js</code> puts the
+                  <code>confused</code> sprite on the left side of the stage (roughly
+                  <code>27%</code> across on desktop, <code>28%</code> in portrait) looking directly
+                  up and right into a Bayer-dithered <code>404</code> positioned inside his
+                  eye-level cone. He inspects the missing route alongside the visitor instead of
+                  celebrating an error.
+                </p>
+
+                <figure class="article__figure">
+                  <div class="pierre-specimen pierre-specimen--five">
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="hello"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">hello</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="happy"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">happy</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="confused"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">confused</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="cool"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">cool</span>
+                    </div>
+                    <div class="pierre-specimen__item">
+                      <canvas
+                        class="mascot-cameo mascot-cameo--specimen"
+                        data-dither-mascot="sleeping"
+                        data-width="108"
+                        data-height="120"
+                        aria-hidden="true"
+                      ></canvas>
+                      <span class="pierre-specimen__label">sleeping</span>
+                    </div>
+                  </div>
+                  <figcaption>
+                    The five core expressions rendered live. Drag the time-of-day dial to watch the
+                    entire row shift palette in real time.
+                  </figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">One cobalt channel, five editorial tones</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  A fixed saturated brand blue clashes as soon as the site's light changes from
+                  emerald daylight to rose dawn, amber dusk or moonlit midnight. To keep Little
+                  Pierre coherent with the paper and ink around him, his cobalt source colour is
+                  treated as a mask channel rather than a final pigment.
+                </p>
+                <p>
+                  When <code>extractCameoSprite()</code> in <code>src/ui/ditherMascots.js</code>
+                  loads a pose PNG, it first strips the backdrop — either directly from real alpha on
+                  pre-cut PNGs or via edge flood-fill followed by a two-pass anti-aliased edge
+                  defringe so dark mode never gets white halos or gray contact puddles. Every
+                  remaining pixel is sorted into one of three classes:
+                </p>
+                <ul>
+                  <li>
+                    <strong>Class 1 (body).</strong> Cobalt-blue body pixels are mapped to brightness
+                    and quantised through an 8×8 Bayer matrix across a 5-tone editorial ramp built
+                    by <code>readMascotTodPalette()</code> in <code>src/ui/mascotPalette.js</code>
+                    from the active CSS tokens <code>--portrait-lo</code>, <code>--accent</code> and
+                    <code>--portrait-hi</code>.
+                  </li>
+                  <li>
+                    <strong>Class 2 (eyes and Zs).</strong> Interior white pill eyes and floating
+                    sleeping Zs render through <code>eyeWhite</code> and <code>eyeShadow</code> so
+                    the eyes stay crisp regardless of how dark the body turns.
+                  </li>
+                  <li>
+                    <strong>Class 3 (props).</strong> Objects guarded by
+                    <code>isProtectedPropZone()</code> and <code>isNonBodyProp()</code> — flashcard
+                    pencils, the <code>dither-studio</code> CMYK roller, the <code>cortex</code>
+                    treasure map, the <code>papersplease</code> cap — render in 4-level-per-channel
+                    true-color RGB Bayer halftone, dimmed to <code>0.88</code> at night.
+                  </li>
+                </ul>
+                <pre><code>for (let y = 0; y &lt; rows; y += 1) {
+  const by = (y &amp; 7) * 8;
+  const rowOff = y * cols;
+  for (let x = 0; x &lt; cols; x += 1) {
+    const idx = rowOff + x;
+    const m = mask[idx];
+    if (m === 0) continue;
+    const threshold = BAYER8[by + (x &amp; 7)];
+    if (m === 2) {
+      buf32[idx] = tone[idx] &gt; threshold * 0.62 ? eyeWhite : eyeShadow;
+    } else if (m === 3) {
+      const ro = idx * 3;
+      const r = quantizeChannel(rgb[ro] * propDim, 4, threshold);
+      const g = quantizeChannel(rgb[ro + 1] * propDim, 4, threshold);
+      const b = quantizeChannel(rgb[ro + 2] * propDim, 4, threshold);
+      buf32[idx] = packRgba(r, g, b, 255);
+    } else {
+      buf32[idx] = quantizeRamp(ramp, tone[idx], threshold);
+    }
+  }
+}</code></pre>
+                <p>
+                  The same clock drives poses where context calls for it. On the About section of
+                  the home page, <code>data-dither-mascot-day="cool"</code> puts sunglasses on him
+                  during daylight and <code>data-dither-mascot-night="sleeping"</code> curls him
+                  to sleep once the sky hits night.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">From 2D cameo to 3D desk plushie</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  On the hero desk, Little Pierre moves from a 2D sprite into Three.js geometry via
+                  <code>createMascotPlush()</code> in <code>src/hero/workstation.js</code>. An
+                  11-point profile revolved through <code>LatheGeometry</code> (<code>28</code>
+                  radial segments, <code>0.285</code> units tall, tilted back <code>-0.06</code>
+                  radians) gives him the exact same silhouette as the 2D illustrations, paired with
+                  two <code>CapsuleGeometry</code> feet resting on the oak desk.
+                </p>
+                <p>
+                  His surface uses a matte <code>MeshPhongMaterial</code> (<code>shininess: 18</code>)
+                  whose body, specular and mouth colours sample the 9-stop
+                  <code>MASCOT_TOD_STOPS</code> ramp continuously with the atmosphere clock, so the
+                  3D plushie and the 2D Bayer cameos below the fold always wear the same light.
+                </p>
+                <p>
+                  Five swappable 3D face groups — <code>faceSmile</code>, <code>faceHappy</code>,
+                  <code>faceConfused</code>, <code>faceSleepy</code> and <code>faceCool</code> — sit
+                  flush against the front of the capsule. Clicking him on the desk, or typing
+                  <code>pierre</code> inside the laptop terminal, triggers a damped
+                  squash-and-stretch wobble and switches randomly to a new expression.
+                </p>
+
+                <div class="case-gallery">
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/little-pierre-desk.webp"
+                      width="1280"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Close-up of the 3D Little Pierre plushie sitting on the hero desk beside the laptop and mug, rendered through the scene's 8×8 Bayer dither pass."
+                    />
+                    <figcaption>
+                      Little Pierre on the hero workstation in <code>src/hero/workstation.js</code>:
+                      11-point <code>LatheGeometry</code> capsule and matte plush shader.
+                    </figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/little-pierre-404.webp"
+                      width="1440"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                      alt="The 404 stage rendered by src/notfound.js showing confused Little Pierre on the left looking up-right at a Bayer-dithered 404."
+                    />
+                    <figcaption>
+                      The <code>404</code> stage in <code>src/notfound.js</code>: worst-case testing
+                      puts the confused sprite beside the missing route rather than smiling at it.
+                    </figcaption>
+                  </figure>
+                </div>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Five rules that stay behind</h2>
+              </div>
+              <div class="case-section__content">
+                <ul>
+                  <li>
+                    <strong>Stay out of the work.</strong> A companion belongs in the margin or on
+                    the desk, never over a document, a study deck or a button the user came to
+                    click.
+                  </li>
+                  <li>
+                    <strong>Reduce until only the silhouette remains.</strong> If a character still
+                    reads at 46 pixels wide in monochrome dither, extra lines were noise.
+                  </li>
+                  <li>
+                    <strong>Drop limbs that tangle.</strong> Floating props and headwear identify
+                    nineteen contexts cleanly without turning small sprites into clutter.
+                  </li>
+                  <li>
+                    <strong>Design the error state first.</strong> Test every mascot against a 404
+                    or empty state before keeping it on a landing page.
+                  </li>
+                  <li>
+                    <strong>Share the page's palette.</strong> Treat character colour as a channel
+                    that reads the site's light rather than fighting it.
+                  </li>
+                </ul>
+                <p>
+                  The 2D pipeline lives in <code>src/ui/ditherMascots.js</code> and
+                  <code>src/ui/mascotPalette.js</code>, the 3D plushie in
+                  <code>src/hero/workstation.js</code>, and the 404 stage in
+                  <code>src/notfound.js</code>. The dithering shader itself is covered in
+                  <a href="/writing/dithering-the-hero/">The hero is dithered, not blurred</a>, and
+                  the site build notes sit in <a href="/colophon/">the colophon</a>.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <nav class="case-pager" aria-label="Article pagination" data-i18n-attr="aria-label:article.articlePager">
+            <a class="case-pager__card" href="/writing/plain-files/">
+              <span class="case-pager__dir">← <span data-i18n="article.prevProject">Previous</span></span>
+              <span class="case-pager__title">Plain files, no accounts</span>
+            </a>
+            <a class="case-pager__card case-pager__card--next" href="/writing/school-planner-distribution/">
+              <span class="case-pager__dir"><span data-i18n="article.nextProject">Next</span> →</span>
+              <span class="case-pager__title">A school planner is a distribution problem</span>
+            </a>
+          </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      <div class="page-footer__inner">
+        <p>© <span data-year>2026</span> Thijn Köhne</p>
+        <p>
+          <a href="/writing/" data-i18n="ui.writing">Writing</a> · <a href="/cv/" data-i18n="ui.cv">CV</a> ·
+          <a href="/colophon/" data-i18n="ui.colophon">Colophon</a> · <a href="/writing/feed.xml">RSS</a> ·
+          <a href="/" data-i18n="ui.home">Home</a>
+        </p>
+      </div>
+    </footer>
+    <nav class="mobile-tabbar" data-tabbar data-i18n-attr="aria-label:ui.navMobile" aria-label="Mobile navigation">
+      <div class="tabbar__track" data-tabbar-track>
+        <ul class="tabbar__list tabbar__list--base">
+          <li>
+            <a class="tabbar__item" href="/#work" data-tab-id="work">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWork">Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/writing/" data-tab-id="writing" aria-current="page">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                <path d="M9 13h6" />
+                <path d="M9 17h6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWriting">Writing</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/cv/" data-tab-id="cv">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M15 8h2" />
+                <path d="M15 12h2" />
+                <path d="M7 16h10" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navCvTab">CV</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#about" data-tab-id="about">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navAbout">About</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#contact" data-tab-id="contact">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9 -6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navContact">Contact</span>
+            </a>
+          </li>
+        </ul>
+        <div class="tabbar__indicator" data-tabbar-indicator aria-hidden="true"></div>
+      </div>
+    </nav>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

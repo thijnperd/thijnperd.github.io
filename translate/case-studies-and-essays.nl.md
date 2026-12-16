@@ -372,7 +372,7 @@ Language: nl
 [p] Dat is de les die het waard is om te onthouden: begin bij een tool rond een instelling met de data en de installatie. De kalender is het laatste dat je oppoetst, niet het eerste. W3Plan is op zijn best wanneer de schooldata er al staat en de leerling alleen nog hoeft te beslissen wat er met de week gebeurt.
 
 ### Pager titles
-[pager] Platte bestanden, geen accounts
+[pager] Kleine Pierre, een mascotte die stil blijft
 [pager] De hero is geditherd, niet vervaagd
 
 ---
@@ -389,8 +389,8 @@ Language: nl
 [spec · Reading] 8 minuten
 [spec · Topics] GLSL, rendering, Three.js
 [spec · Source] GitHub ↗
-[alt] De homepagina om middernacht: een geditherde hemel met een volle maan, een laptop op een bureau aan het water en de naam Thijn Köhne in grote witte letters.
-[caption] Middernacht op de homepagina. In de lucht is de dither het duidelijkst te zien: een verloop dat normaal strepen zou vertonen wordt in plaats daarvan opgebroken in een patroon.
+[alt] De homepagina om middernacht: een geditherde nachthemel met volle maan en sterren, een zwevend bureau boven rimpelend water met een laptop, notitieboek, rooibostheemok, draaiend kristal en een knuffel van Kleine Pierre naast de naam Thijn Köhne in grote witte letters.
+[caption] Middernacht op de homepagina. In de lucht en de maanreflectie is de dither het duidelijkst te zien: verlopen die normaal banden zouden tonen breken open in een stabiel 8×8-patroon, terwijl het bureau, de terminaltekens en Kleine Pierre scherp blijven.
 
 ### Section 1 — "Waarom überhaupt ditheren"
 [h2] Waarom überhaupt ditheren
@@ -411,6 +411,8 @@ Language: nl
 [p] Eerdere versies klikten de textuurfetch eerst vast op een grof blok, waardoor fijne laptoptekst en dunne randen wazig werden. De huidige pass doet één sample op volledige resolutie en gebruikt hardwarematige schermruimte-afgeleiden (`dFdx`/`dFdy`) om scherpe randen te beschermen zonder extra geheugenbandbreedte:
 [code] left as is
 [p] Die enkele sample maakt het verschil. Open kleurverlopen in de lucht, de zee en zachte schaduwen hebben bijna nul afgeleide en krijgen dus het volledige 8×8 Bayer-raster. Contrasterende silhouetten en terminaltekens activeren `detailMask`, waardoor de dithersterkte afneemt en het aantal kleurniveaus verbreedt zodat tekst vlijmscherp blijft zonder een vijf-taps filter te betalen.
+[alt] Detailuitsneden op 2× schaal zonder interpolatie uit de middernacht-hero: links het 8×8 Bayer-patroon over de maan en de nachthemel; rechts de terminaltekst op de laptop en de knuffel van Kleine Pierre scherp gehouden door het afgeleide-randmasker.
+[caption] Uitsneden op 2× schaal (nearest-neighbour) uit het middernachtbeeld. Links: open lucht- en waterverlopen krijgen de volledige 8×8 Bayer-matrix. Rechts: contrastrijke terminaltekens en silhouetten activeren `detailMask` en blijven scherp.
 
 ### Section 4 — "Het raster is 1,55 tot 1,75 CSS-pixels breed"
 [h2] Het raster is 1,55 tot 1,75 CSS-pixels breed
@@ -422,6 +424,14 @@ Language: nl
 [p] Dithering is maar de helft van de uitstraling. De andere helft is dat het palet niet vaststaat: de atmosfeer van de scène wordt continu gesampled over een volledige 24-uurscyclus van zeven punten — middernacht, voor de dageraad, dageraad, daglicht, gouden schemering, avondschemering en terug naar middernacht — geïnterpoleerd met een smoothstep.
 [p] Dezelfde scalar stuurt de hele pagina aan. Een bijpassend paar lichte en donkere redactionele paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt, de accentkleur, het favicon, de geditherde bergfooter en Little Pierre allemaal meebewegen met de lucht. Eén getal, één licht.
 [p] Dat is ook waarom je aan de knop kunt draaien in plaats van een thema om te schakelen. Er is geen aparte donkere modus om aan te zetten: er is een tijdstip op de dag, en alles bemonstert dat tijdstip.
+[alt] De homepagina bij zonsopkomst: een geditherde leigrijze tot rozerode lucht, bessenrood UI-accent, porseleinen espressokopje en Kleine Pierre in ochtendtinten op het zwevende bureau.
+[caption] Ochtendgloren (06:36): lage rozerode lucht, bessenaccent in de typografie, ochtendespresso en een bijpassend palet op Kleine Pierre.
+[alt] De homepagina bij daglicht: een saliegroene geditherde lucht boven zonverlicht rimpelend water, diep smaragdgroen accent, laptopterminal in Windows-stijl en smaragdgroene Kleine Pierre.
+[caption] Daglicht (12:00): saliegroene lucht en zonlicht op het water naast diep smaragdgroene typetokens en espresso.
+[alt] De homepagina bij gouden schemering: een abrikooskleurige geditherde hemel, warme papiertinten, terracotta UI-accent en de avondmok rooibosthee die op het bureau verschijnt.
+[caption] Gouden schemering (18:14): lage warme zon, amberkleurige papiertokens en het kopje dat wisselt van espresso naar rooibosthee.
+[alt] De homepagina in de avondschemering: een diep indigo hemel met opkomende sterren boven een warme horizon, donkere UI, verlichte laptopterminal en gloeiend draaiend kristal.
+[caption] Avondschemering (20:10): de pagina stapt over naar het donkere palet, sterren verschijnen en het laptopscherm licht het bureau op.
 
 ### Section 6 — "Wat het kost"
 [h2] Wat het kost
@@ -492,4 +502,81 @@ Language: nl
 
 ### Pager titles
 [pager] De hero is geditherd, niet vervaagd
+[pager] Kleine Pierre, een mascotte die stil blijft
+
+---
+
+## `writing/little-pierre/index.html`
+
+**Kleine Pierre, een mascotte die stil blijft**
+
+[crumb topic] Ontwerp
+[kind] Essay
+[h1] Kleine Pierre, een mascotte die stil blijft
+[lede] Een blauwe capsule met twee witte pillen als ogen en twee korte voetjes. Waarom Kleine Pierre de regels van klassieke karakterreductie volgt, hoe zijn kleur meebeweegt met het uur en waarom hij welkom is op dit portfolio maar verboden in Hilt.
+[spec · Published] 16 dec 2026
+[spec · Reading] 8 minuten
+[spec · Topics] Mascotte-ontwerp, karakter, dithering
+[spec · Source] GitHub ↗
+[alt] Vier Bayer-geditherde weergaven van Kleine Pierre verspreid over het etmaalpalet: bes bij dageraad, smaragd met zonnebril bij daglicht, amber lezend bij gouden schemering en maanverlicht kobalt slapend om middernacht.
+[caption] Eén figuurtje verdeeld over vier uren van dezelfde dag. De kobaltblauwe bronrender wordt aan de clientzijde afgebeeld op een vijfkleurig 8×8 Bayer-verloop uit de actieve paginatokens.
+
+### Section 1 — "Waarom hier een mascotte, en niet in Hilt"
+[h2] Waarom hier een mascotte, en niet in Hilt
+[p] De meeste softwaremascottes gaan om dezelfde reden onderuit: ze weten niet wanneer ze van het scherm moeten verdwijnen. Clippy ging boven op een onafgemaakte brief zitten en stelde voor om hem opnieuw op te maken. Duolingo's Duo maakt van een gemiste dag schuldgevoel over een reeks. Beide fouten delen hetzelfde uitgangspunt — het personage praat tegen je en onderbreekt je werk.
+[p] Kleine Pierre doet niets van dat alles. Hij heeft geen tekstballonnen, geen overlays, geen meldingsbadges en geen reekstellers. Op de startpagina zit hij als klein pluchen figuurtje rechts op het bureau; op subpagina's staat hij in de marge naast koppen of gluurt hij boven de footer uit. Als je op hem klikt wiebelt hij even, en er gaat niets stuk als je hem volledig negeert.
+[p] Die grens verklaart ook waar hij ontbreekt. Zoals in de Hilt-casestudy staat, zijn mascottes in Hilt bewust verbannen naast XP, klassementen en reeksen. Een studietool is een instrument: kleur en schermruimte horen daar strikt bij herhaalscores, planningen en bronmateriaal. Een persoonlijk portfolio is eerder een werkbank dan een instrumentenpaneel, en alleen daar verdient een bureaugenoot zijn plek.
+
+### Section 2 — "Eerst reduceren: vormentaal, silhouet en Kindchenschema"
+[h2] Eerst reduceren: vormentaal, silhouet en Kindchenschema
+[p] Karakterontwerp begint bij primitieve geometrie voordat er enig oppervlaktedetail bij komt. Driehoeken geven snelheid, spanning of waarschuwing aan; vierkanten ogen stug en architectonisch; cirkels en afgeronde capsules voelen benaderbaar en kalm. Kleine Pierre is één verticale capsule met twee korte pilvoetjes — nergens op de buitenomtrek zit een scherpe hoek.
+[p] Die mate van vereenvoudiging volgt Scott McClouds regel van versterking door vereenvoudiging uit Understanding Comics. Anatomisch detail weghalen maakt een figuur niet leger; het verschuift hem van één specifiek gezicht naar een universeel icoon waar je als kijker zelf betekenis in legt, terwijl het bureau en de terminal eromheen juist concreet blijven — wat McCloud het maskereffect noemt. Dick Bruna besteedde ruim tien jaar aan het terugbrengen van Nijntje tot twee stippen en een kruisje om dezelfde reden: als niets overbodigs overblijft, draagt elke resterende lijn het hele karakter.
+[p] De verhoudingen volgen ook Konrad Lorenz' Kindchenschema uit 1943: een kop-dominant lichaam zonder aparte nek in een 1:1-verhouding, een hoge ronde schedel, grote ogen net onder het midden, een klein mondje ertussen en korte ronde voetjes. Trek je die verhoudingen te ver richting realisme door, dan beland je in de uncanny valley; houd je ze strikt geometrisch, dan blijft het figuurtje warm zonder te doen alsof hij leeft.
+[p] De praktijkproef draait om silhouet en schaal. Op `72` pixels breed bij de cameo in Over (`4.5rem`), in het `104×104`-icoon op het colofon of uitvergroot naar het volledige 404-scherm moet de omtrek meteen leesbaar zijn als één gesloten vorm met twee verticale pillen erin.
+
+### Section 3 — "Geen armen, zwevende rekwisieten"
+[h2] Geen armen, zwevende rekwisieten
+[p] Kleine Pierre heeft geen armen. Op een klein geordend ditherraster — vaak `46` tot `68` cellen breed — breken uitstekende ledematen het silhouet, raken ze verstrikt in naastgelegen tekst en botsen ze met voorwerpen zodra een houding verandert. Armen weglaten houdt de romp uit elke hoek zuiver.
+[p] Om de `19` houdingen in `POSE_SRC` van elkaar te onderscheiden staan voorwerpen op drie vaste plekken in plaats van in handen: op de grond voor zijn voeten (`reading`, `study`, `laptop`), boven op zijn bolle hoofd (de ontdekkershelm in `cortex`, de politiepet in `papersplease`, de schilderspet in `dither-studio`) of vrij zwevend ernaast (de letters `Z` in `sleeping`, het sterrenbeeld in `stars`, de CMYK-verfroller in `dither-studio`).
+[p] Zelfs de groepsvariant `w3plan` houdt vast aan die regel. In plaats van aparte kleding of armen voor een team van drie te tekenen, bestaat het trio uit drie capsules die alleen verschillen in subtiele hoogte, een bril, een laptop op de grond en een camerariem.
+[caption] Live 8×8 Bayer-cameo's gerenderd door `src/ui/ditherMascots.js`: het basissilhouet naast vijf projectvarianten met hoofddeksels, voorwerpen op de grond en losse rekwisieten ernaast.
+
+### Section 4 — "Vijf uitdrukkingen en de test voor het ergste geval"
+[h2] Vijf uitdrukkingen en de test voor het ergste geval
+[p] Een mascotte die op een landingspagina vriendelijk oogt, valt op een foutpagina vaak door de mand. Blije glimlachen naast een kapotte URL voelen al snel zelfgenoegzaam, dus werd Kleine Pierre eerst getest op het lastigste scherm: de `404`-pagina.
+[p] Omdat het gezicht alleen uit twee pillen en een boogje bestaat, dekken vijf uitdrukkingen de hele site zonder het lichaam opnieuw te tekenen. Door pilhoogte, kromming of hoek te variëren ontstaan `hello` (open pillen), `happy` (opwaartse boogjes), `confused` (één dichtgeknepen oog onder een frons naast een groter open oog), `cool` (donkere zonnebril) en `sleeping` (neerwaartse boogjes en zwevende Z's).
+[p] Op `404.html` zet `src/notfound.js` de `confused`-sprite links op het toneel (grofweg op `27%` op desktop, `28%` in staand formaat), schuin omhoog kijkend naar een Bayer-geditherde `404` pal binnen zijn blikveld. Hij bekijkt de ontbrekende route samen met de bezoeker in plaats van een foutmelding toe te juichen.
+[caption] De vijf basisuitdrukkingen live gerenderd. Sleep de tijdschuif om de hele rij in real time van palet te zien wisselen.
+
+### Section 5 — "Eén kobaltkanaal, vijf redactionele tinten"
+[h2] Eén kobaltkanaal, vijf redactionele tinten
+[p] Een vaste felle merkkleur blauw botst zodra het licht van de site verschuift van smaragdgroen daglicht naar roze dageraad, amberkleurige schemering of maanverlicht middernacht. Om Kleine Pierre samenhangend te houden met papier en inkt om hem heen, wordt zijn kobaltblauwe bronkleur behandeld als maskerkanaal in plaats van definitief pigment.
+[p] Zodra `extractCameoSprite()` in `src/ui/ditherMascots.js` een pose-PNG laadt, verwijdert de functie eerst de achtergrond — rechtstreeks via echte transparantie op vooraf uitgesneden PNG's of met een rand-floodfill gevolgd door een dubbele randontdoening tegen lichte randjes, zodat de donkere modus nooit witte halo's of grijze vloerschaduwen toont. Elke overgebleven pixel krijgt één van drie klassen:
+[li] Klasse 1 (lichaam). Kobaltblauwe lichaamspixels worden omgezet naar helderheid en gekwantiseerd door een 8×8 Bayer-matrix over een vijfkleurig redactioneel verloop dat `readMascotTodPalette()` in `src/ui/mascotPalette.js` opbouwt uit de actieve CSS-tokens `--portrait-lo`, `--accent` en `--portrait-hi`.
+[li] Klasse 2 (ogen en Z's). De witte pilogen en zwevende slaap-Z's renderen via `eyeWhite` en `eyeShadow`, zodat de ogen helder blijven hoe donker het lichaam ook wordt.
+[li] Klasse 3 (rekwisieten). Voorwerpen beschermd door `isProtectedPropZone()` en `isNonBodyProp()` — flitskaarten en potlood, de `dither-studio` CMYK-roller, de schatkaart van `cortex`, de pet van `papersplease` — renderen in kleurechte 4-niveau RGB Bayer-halftoon, 's nachts gedimd naar `0.88`.
+[code] left as is
+[p] Dezelfde klok stuurt ook houdingen aan waar dat past. In de Over-sectie op de startpagina zet `data-dither-mascot-day="cool"` overdag een zonnebril op zijn neus, terwijl `data-dither-mascot-night="sleeping"` hem 's nachts oprolt om te slapen.
+
+### Section 6 — "Van 2D-cameo naar 3D-knuffel op het bureau"
+[h2] Van 2D-cameo naar 3D-knuffel op het bureau
+[p] Op het bureau in de hero verhuist Kleine Pierre van een 2D-sprite naar Three.js-geometrie via `createMascotPlush()` in `src/hero/workstation.js`. Een profiel van elf punten gedraaid met `LatheGeometry` (`28` radiale segmenten, `0.285` eenheden hoog en `-0.06` radialen achterover gekanteld) geeft hem exact hetzelfde silhouet als de 2D-tekeningen, samen met twee `CapsuleGeometry`-voetjes op het eiken blad.
+[p] Zijn oppervlak gebruikt een matte `MeshPhongMaterial` (`shininess: 18`) waarvan lichaams-, glans- en mondkleur continu meebewegen langs een negen-staps `MASCOT_TOD_STOPS`-verloop op de dagklok, zodat de 3D-knuffel en de 2D Bayer-cameo's verderop op de pagina altijd hetzelfde licht vangen.
+[p] Vijf verwisselbare 3D-gezichtsgroepen — `faceSmile`, `faceHappy`, `faceConfused`, `faceSleepy` en `faceCool` — sluiten strak aan op de voorkant van de capsule. Klikken op het figuurtje, of `pierre` typen in de laptopterminal, geeft een gedempte indruk-en-uitrek-wiebel en kiest willekeurig een andere uitdrukking.
+[alt] Close-up van de 3D-knuffel van Kleine Pierre op het hero-bureau naast de laptop en het kopje, gerenderd door de 8×8 Bayer dither-pass van de scène.
+[caption] Kleine Pierre op het hero-bureau in `src/hero/workstation.js`: een elf-punts `LatheGeometry`-capsule met mat pluchen materiaal.
+[alt] Het 404-scherm uit src/notfound.js met een verwarde Kleine Pierre links die schuin omhoog naar een Bayer-geditherde 404 kijkt.
+[caption] Het `404`-scherm in `src/notfound.js`: testen op het ergste geval zet de verwarde sprite naast de ontbrekende route in plaats van er vrolijk naar te zwaaien.
+
+### Section 7 — "Vijf regels die blijven hangen"
+[h2] Vijf regels die blijven hangen
+[li] Blijf uit de weg van het werk. Een metgezel hoort in de marge of op het bureau, nooit boven op een document, een leerset of een knop waarop iemand wil klikken.
+[li] Reduceer tot alleen het silhouet overblijft. Als een personage op 46 pixels breed in monochroom raster leesbaar blijft, waren extra lijnen ruis.
+[li] Laat ledematen weg die in de knoop raken. Zwevende rekwisieten en hoofddeksels maken negentien contexten helder zonder kleine sprites vol te proppen.
+[li] Ontwerp eerst het foutscherm. Test elke mascotte op een 404 of lege status voordat hij op een landingspagina komt.
+[li] Deel het palet van de pagina. Behandel karakterkleur als een kanaal dat het licht van de site volgt in plaats van ertegenin te gaan.
+[p] De 2D-pijplijn staat in `src/ui/ditherMascots.js` en `src/ui/mascotPalette.js`, de 3D-knuffel in `src/hero/workstation.js` en het 404-toneel in `src/notfound.js`. De dither-shader zelf wordt besproken in De hero is geditherd, niet vervaagd, en de bouwnotities van de site staan in het colofon.
+
+### Pager titles
+[pager] Platte bestanden, geen accounts
 [pager] Een schoolplanner is een distributieprobleem

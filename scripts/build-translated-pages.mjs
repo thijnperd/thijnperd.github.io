@@ -29,6 +29,7 @@ const DOCS = [
   'writing/school-planner-distribution/index.html',
   'writing/dithering-the-hero/index.html',
   'writing/plain-files/index.html',
+  'writing/little-pierre/index.html',
 ];
 const SOURCE = 'translate/case-studies-and-essays.md';
 const LANGS = {
@@ -266,6 +267,9 @@ const LINK_TEXT = {
     '/writing/dithering-the-hero/': 'De hero is geditherd, niet vervaagd',
     '/writing/plain-files/': 'Platte bestanden, geen accounts',
     '/writing/school-planner-distribution/': 'Meer over waarom distributie het lastigste deel was',
+    '/writing/little-pierre/': 'Kleine Pierre, een mascotte die stil blijft',
+    '/work/hilt/': 'Hilt-casestudy',
+    '/colophon/': 'het colofon',
     'https://thijnperd.github.io/obsidian-cortex/': 'Open de live demo',
     'https://github.com/thijnperd/obsidian-cortex': 'de broncode',
     'https://yannis-raijmakers.github.io/W3Plan-desktop/': 'de walkthrough',
@@ -281,6 +285,9 @@ const LINK_TEXT = {
     '/writing/dithering-the-hero/': 'Der Hero ist gedithert, nicht weichgezeichnet',
     '/writing/plain-files/': 'Einfache Dateien, keine Accounts',
     '/writing/school-planner-distribution/': 'Mehr dazu, warum die Verteilung der schwierige Teil war',
+    '/writing/little-pierre/': 'Little Pierre, ein Maskottchen, das still bleibt',
+    '/work/hilt/': 'Hilt-Fallstudie',
+    '/colophon/': 'das Kolophon',
     'https://thijnperd.github.io/obsidian-cortex/': 'Öffne die Live-Demo',
     'https://github.com/thijnperd/obsidian-cortex': 'den Quellcode',
     'https://yannis-raijmakers.github.io/W3Plan-desktop/': 'das Walkthrough',

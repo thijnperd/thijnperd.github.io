@@ -62,6 +62,8 @@ const SHELL_ROUTES = {
   'dithering-the-hero': '/writing/dithering-the-hero/',
   'plain-files': '/writing/plain-files/',
   'school-planner-distribution': '/writing/school-planner-distribution/',
+  'little-pierre': '/writing/little-pierre/',
+  pierre: '/writing/little-pierre/',
   cv: '/cv/',
   colophon: '/colophon/',
 };
@@ -76,6 +78,7 @@ const CANONICAL_TARGETS = [
   'dithering-the-hero',
   'plain-files',
   'school-planner-distribution',
+  'little-pierre',
   'cv',
   'colophon',
 ];

@@ -185,11 +185,12 @@
                 height="900"
                 fetchpriority="high"
                 decoding="async"
-                alt="The home page at midnight: a dithered sky with a full moon, a laptop on a desk by the water, and the name Thijn Köhne in large white type."
+                alt="The home page at midnight: a dithered night sky with a full moon and stars, a floating desk over rippled water holding a laptop, notebook, rooibos tea mug, orbiting crystal and Little Pierre plushie, beside the name Thijn Köhne in large white type."
               />
               <figcaption>
-                Midnight on the home page. The sky is where the dither is easiest to see: a gradient
-                that would normally band is broken into a pattern instead.
+                Midnight on the home page. The sky and moon reflection are where the dither is easiest to
+                see: gradients that would normally band are broken into a stable 8×8 pattern instead, while
+                the desk, terminal glyphs and Little Pierre stay crisp.
               </figcaption>
             </figure>
           </header>
@@ -284,6 +285,21 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                   relaxing dither strength and widening colour levels so text stays razor sharp
                   without paying for a five-tap filter.
                 </p>
+                <figure class="article__figure">
+                  <img
+                    src="/writing/hero-dither-detail.webp"
+                    width="1440"
+                    height="620"
+                    alt="2× nearest-neighbour detail crops of the midnight hero: the left panel shows the 8×8 Bayer pattern across the moon and night sky gradient; the right panel shows the laptop terminal text and Little Pierre plushie kept sharp by the derivative edge mask."
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>
+                    2× nearest-neighbour crops from the midnight frame. Left: open sky and water
+                    gradients take the full 8×8 Bayer matrix. Right: high-contrast terminal glyphs
+                    and silhouettes trigger <code>detailMask</code> and stay sharp.
+                  </figcaption>
+                </figure>
               </div>
             </section>
 
@@ -329,6 +345,67 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                   That is also why the dial can be dragged instead of toggling a theme. There is no
                   discrete dark mode to switch: there is a time of day, and everything samples it.
                 </p>
+                <div class="case-gallery">
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-dawn.webp"
+                      width="1440"
+                      height="900"
+                      alt="The home page at dawn: a slate-to-rose dithered sky, berry-red UI accent, porcelain espresso cup and dawn-tinted Little Pierre plushie on the floating desk."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      Dawn (06:36): low rose-slate sky, berry editorial accent, morning espresso cup
+                      and a matching dawn ramp on Little Pierre.
+                    </figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-daylight.webp"
+                      width="1440"
+                      height="900"
+                      alt="The home page in daylight: a sage-mint dithered sky over sunlit rippled water, deep emerald UI accent, Windows-styled laptop terminal and emerald Little Pierre plushie."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      Daylight (12:00): sage-mint sky and sunlit water paired with deep emerald type
+                      tokens and daylight espresso.
+                    </figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-dusk.webp"
+                      width="1440"
+                      height="900"
+                      alt="The home page at golden dusk: an apricot-amber dithered sky, warm paper tones, terracotta UI accent and the evening rooibos tea mug appearing on the desk."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      Golden dusk (18:14): low warm sun, amber paper tokens, and the cup
+                      transitioning from espresso to rooibos tea.
+                    </figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-twilight.webp"
+                      width="1440"
+                      height="900"
+                      alt="The home page at twilight: a deep indigo sky with emerging stars above a warm horizon glow, dark editorial UI, lit laptop terminal and glowing orbiting crystal."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      Twilight (20:10): the page crosses into its dark palette, stars appear and
+                      the laptop screen starts lighting the desk.
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
             </section>
 

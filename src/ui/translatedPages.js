@@ -32,6 +32,10 @@ export const TRANSLATED_PAGES = {
     "/writing/plain-files/": {
       "title": "Platte bestanden, geen accounts",
       "description": "Vijf projecten, één regel: de data hoort in een map die de gebruiker kan inzien, verplaatsen en back-uppen zonder een server om toestemming te vragen."
+    },
+    "/writing/little-pierre/": {
+      "title": "Kleine Pierre, een mascotte die stil blijft",
+      "description": "Een blauwe capsule met twee witte pillen als ogen en twee korte voetjes. Waarom Kleine Pierre de regels van klassieke karakterreductie volgt, hoe zijn kleur meebeweegt met het uur en waarom hij welkom is op dit portfolio maar verboden in Hilt."
     }
   },
   "de": {
@@ -66,6 +70,10 @@ export const TRANSLATED_PAGES = {
     "/writing/plain-files/": {
       "title": "Einfache Dateien, keine Accounts",
       "description": "Fünf Projekte, eine Regel: Die Daten gehören in einen Ordner, den man prüfen, verschieben und sichern kann, ohne einen Server um Erlaubnis zu fragen."
+    },
+    "/writing/little-pierre/": {
+      "title": "Little Pierre, ein Maskottchen, das still bleibt",
+      "description": "Eine blaue Kapsel mit zwei weißen Pillen als Augen und zwei kurzen Füßchen. Warum Little Pierre den Regeln klassischer Charakter-Reduktion folgt, wie seine Farbe mit der Stunde wandert und warum er auf diesem Portfolio willkommen, in Hilt aber verboten ist."
     }
   }
 };

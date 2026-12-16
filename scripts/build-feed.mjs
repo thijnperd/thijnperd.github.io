@@ -11,6 +11,7 @@ const ESSAYS = [
   'writing/school-planner-distribution/index.html',
   'writing/dithering-the-hero/index.html',
   'writing/plain-files/index.html',
+  'writing/little-pierre/index.html',
 ];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

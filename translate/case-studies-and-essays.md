@@ -399,7 +399,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] That is the lesson worth keeping: for a tool built around an institution, start with the data and the install. The calendar is the last thing to polish, not the first. W3Plan is at its best when the school's data is already there and the student only has to decide what to do with the week.
 
 ### Pager titles
-[pager] Plain files, no accounts
+[pager] Little Pierre, a mascot that stays quiet
 [pager] The hero is dithered, not blurred
 
 ---
@@ -416,8 +416,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [spec · Reading] 8 minutes
 [spec · Topics] GLSL, rendering, Three.js
 [spec · Source] GitHub ↗
-[alt] The home page at midnight: a dithered sky with a full moon, a laptop on a desk by the water, and the name Thijn Köhne in large white type.
-[caption] Midnight on the home page. The sky is where the dither is easiest to see: a gradient that would normally band is broken into a pattern instead.
+[alt] The home page at midnight: a dithered night sky with a full moon and stars, a floating desk over rippled water holding a laptop, notebook, rooibos tea mug, orbiting crystal and Little Pierre plushie, beside the name Thijn Köhne in large white type.
+[caption] Midnight on the home page. The sky and moon reflection are where the dither is easiest to see: gradients that would normally band are broken into a stable 8×8 pattern instead, while the desk, terminal glyphs and Little Pierre stay crisp.
 
 ### Section 1 — "Why dither at all"
 [h2] Why dither at all
@@ -438,6 +438,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] Earlier versions snapped the texture fetch to a coarse block first, which made fine laptop text and thin geometry edges look cloudy. The current pass takes one native-resolution sample and uses hardware screen-space derivatives (`dFdx`/`dFdy`) to protect sharp edges at zero extra texture bandwidth:
 [code] left as is
 [p] That single-tap split is the trick. Open gradients in the sky, sea and soft shadows have near-zero derivatives, so they receive the full 8×8 Bayer texture. High-contrast silhouettes and terminal glyphs trigger `detailMask`, relaxing dither strength and widening colour levels so text stays razor sharp without paying for a five-tap filter.
+[alt] 2× nearest-neighbour detail crops of the midnight hero: the left panel shows the 8×8 Bayer pattern across the moon and night sky gradient; the right panel shows the laptop terminal text and Little Pierre plushie kept sharp by the derivative edge mask.
+[caption] 2× nearest-neighbour crops from the midnight frame. Left: open sky and water gradients take the full 8×8 Bayer matrix. Right: high-contrast terminal glyphs and silhouettes trigger `detailMask` and stay sharp.
 
 ### Section 4 — "The grid is 1.55 to 1.75 CSS pixels wide"
 [h2] The grid is 1.55 to 1.75 CSS pixels wide
@@ -449,6 +451,14 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] Dithering is only half of the look. The other half is that the palette is not fixed: the scene's atmosphere is sampled continuously across a full 24-hour cycle of seven stops — midnight, pre-dawn, dawn, daylight, golden dusk, twilight and back to midnight — interpolated with a smoothstep.
 [p] The same scalar drives the entire page. A matching pair of light and dark editorial palettes is sampled on the CPU and written to CSS custom properties, so the paper, ink, accent, favicon, dithered mountain footer and Little Pierre all shift together with the sky. One number, one light.
 [p] That is also why the dial can be dragged instead of toggling a theme. There is no discrete dark mode to switch: there is a time of day, and everything samples it.
+[alt] The home page at dawn: a slate-to-rose dithered sky, berry-red UI accent, porcelain espresso cup and dawn-tinted Little Pierre plushie on the floating desk.
+[caption] Dawn (06:36): low rose-slate sky, berry editorial accent, morning espresso cup and a matching dawn ramp on Little Pierre.
+[alt] The home page in daylight: a sage-mint dithered sky over sunlit rippled water, deep emerald UI accent, Windows-styled laptop terminal and emerald Little Pierre plushie.
+[caption] Daylight (12:00): sage-mint sky and sunlit water paired with deep emerald type tokens and daylight espresso.
+[alt] The home page at golden dusk: an apricot-amber dithered sky, warm paper tones, terracotta UI accent and the evening rooibos tea mug appearing on the desk.
+[caption] Golden dusk (18:14): low warm sun, amber paper tokens, and the cup transitioning from espresso to rooibos tea.
+[alt] The home page at twilight: a deep indigo sky with emerging stars above a warm horizon glow, dark editorial UI, lit laptop terminal and glowing orbiting crystal.
+[caption] Twilight (20:10): the page crosses into its dark palette, stars appear and the laptop screen starts lighting the desk.
 
 ### Section 6 — "What it costs"
 [h2] What it costs
@@ -519,4 +529,81 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Pager titles
 [pager] The hero is dithered, not blurred
+[pager] Little Pierre, a mascot that stays quiet
+
+---
+
+## `writing/little-pierre/index.html`
+
+**Little Pierre, a mascot that stays quiet**
+
+[crumb topic] Design
+[kind] Essay
+[h1] Little Pierre, a mascot that stays quiet
+[lede] A blue capsule with two white pills for eyes and two stubby feet. Why Little Pierre follows the rules of classic character reduction, how his colour moves with the hour, and why he is welcome on this portfolio and banned from Hilt.
+[spec · Published] 16 Dec 2026
+[spec · Reading] 8 minutes
+[spec · Topics] Mascot design, character, dithering
+[spec · Source] GitHub ↗
+[alt] Four Bayer-dithered views of Little Pierre across the 24-hour palette: berry at dawn, emerald with sunglasses at daylight, amber reading at golden dusk, and moonlit cobalt sleeping at midnight.
+[caption] One character across four hours of the same day. The cobalt source render is re-mapped client-side onto a five-tone 8×8 Bayer ramp pulled from the active page tokens.
+
+### Section 1 — "Why a mascot here, and not in Hilt"
+[h2] Why a mascot here, and not in Hilt
+[p] Most software mascots fail for the same reason: they do not know when to leave the screen. Clippy sat on top of an unfinished letter and offered to reformat it. Duolingo's Duo turns a missed day into guilt over a streak counter. Both mistakes share a premise — the character talks at the user and interrupts the work.
+[p] Little Pierre does none of those things. He has no speech bubbles, no modal overlays, no notification badges and no streak logic. On the home page he sits as a small plush object on the right edge of the desk; on subpages he stands in the margin next to headings or peeks over the footer. Clicking him makes him wobble, and nothing breaks if you ignore him entirely.
+[p] That boundary also explains where he is absent. As the Hilt case study notes, Hilt explicitly banned mascots alongside XP, leaderboards and streak counters. A study tool is an instrument: colour and screen space there belong strictly to recall scores, schedules and source material. A personal portfolio is a workshop desk rather than an instrument panel, which is the only place a desk companion earns its footprint.
+
+### Section 2 — "Reduction first: shape language, silhouette and Kindchenschema"
+[h2] Reduction first: shape language, silhouette and Kindchenschema
+[p] Character design starts with primitive geometry before any surface detail. Triangles carry speed, tension or warning; squares read as rigid and architectural; circles and rounded capsules read as approachable and calm. Little Pierre is a single vertical capsule with two small pill feet — zero sharp corners anywhere on the outer contour.
+[p] That level of stripping down follows Scott McCloud's rule of amplification through simplification from Understanding Comics. Removing anatomical detail does not make a figure emptier; it moves it away from one specific face toward a universal icon the viewer reads into, while leaving the desk and terminal concrete around it — what McCloud calls the masking effect. Dick Bruna spent over a decade reducing Nijntje (Miffy) to two dots and a cross for the same reason: when nothing extra remains, every remaining curve carries the whole character.
+[p] The proportions also follow Konrad Lorenz's 1943 Kindchenschema (baby schema): a 1:1 head-dominant body without a separate neck, a high rounded dome, large eyes set slightly below the midline, a tiny mouth tucked close between them and short rounded feet. Pushing those ratios too far toward realism hits the uncanny valley; keeping them strictly geometric keeps the figure warm without pretending to be alive.
+[p] The practical test is silhouette and scale. At `72` pixels wide on the about cameo (`4.5rem`), in the `104×104` colophon icon or scaled up onto the full-screen 404 stage, the outline has to read immediately as one solid shape with two vertical pills inside it.
+
+### Section 3 — "No arms, floating props"
+[h2] No arms, floating props
+[p] Little Pierre has no arms. On a small ordered-dither grid — often `46` to `68` cells across — protruding limbs break the silhouette, tangle with neighbouring text and clip into props whenever a pose changes. Dropping arms keeps the torso clean from every angle.
+[p] To differentiate the `19` poses registered in `POSE_SRC`, objects sit in three predictable places instead of hands: on the ground in front of his feet (`reading`, `study`, `laptop`), on top of the dome (the explorer helmet in `cortex`, the police cap in `papersplease`, the painter cap in `dither-studio`), or floating clear to one side (the `Z` letters in `sleeping`, the constellation in `stars`, the CMYK roller in `dither-studio`).
+[p] Even the multi-character `w3plan` variant keeps the rule. Rather than drawing different outfits or limbs for a three-person team, the trio is built from three capsules distinguished only by subtle height differences, a pair of glasses, a seated laptop and a camera strap.
+[caption] Live 8×8 Bayer cameos rendered by `src/ui/ditherMascots.js`: the base silhouette beside five project-specific variants using hats, ground objects and floating side props.
+
+### Section 4 — "Five expressions and the worst-case test"
+[h2] Five expressions and the worst-case test
+[p] A mascot that looks pleasant on a landing page often fails on an error screen. Cheery smiles next to a broken URL read as smug, so Little Pierre was tested on the worst-case state first: the `404` page.
+[p] Because the face is only two pills and a small arc, five expressions cover the whole site without redrawing the body. Swapping pill height, curvature or angle gives `hello` (open pills), `happy` (upward arcs), `confused` (one squinting eye under a lowered brow beside a taller open eye), `cool` (dark sunglasses) and `sleeping` (downward arcs and floating Zs).
+[p] On `404.html`, `src/notfound.js` puts the `confused` sprite on the left side of the stage (roughly `27%` across on desktop, `28%` in portrait) looking directly up and right into a Bayer-dithered `404` positioned inside his eye-level cone. He inspects the missing route alongside the visitor instead of celebrating an error.
+[caption] The five core expressions rendered live. Drag the time-of-day dial to watch the entire row shift palette in real time.
+
+### Section 5 — "One cobalt channel, five editorial tones"
+[h2] One cobalt channel, five editorial tones
+[p] A fixed saturated brand blue clashes as soon as the site's light changes from emerald daylight to rose dawn, amber dusk or moonlit midnight. To keep Little Pierre coherent with the paper and ink around him, his cobalt source colour is treated as a mask channel rather than a final pigment.
+[p] When `extractCameoSprite()` in `src/ui/ditherMascots.js` loads a pose PNG, it first strips the backdrop — either directly from real alpha on pre-cut PNGs or via edge flood-fill followed by a two-pass anti-aliased edge defringe so dark mode never gets white halos or gray contact puddles. Every remaining pixel is sorted into one of three classes:
+[li] Class 1 (body). Cobalt-blue body pixels are mapped to brightness and quantised through an 8×8 Bayer matrix across a 5-tone editorial ramp built by `readMascotTodPalette()` in `src/ui/mascotPalette.js` from the active CSS tokens `--portrait-lo`, `--accent` and `--portrait-hi`.
+[li] Class 2 (eyes and Zs). Interior white pill eyes and floating sleeping Zs render through `eyeWhite` and `eyeShadow` so the eyes stay crisp regardless of how dark the body turns.
+[li] Class 3 (props). Objects guarded by `isProtectedPropZone()` and `isNonBodyProp()` — flashcard pencils, the `dither-studio` CMYK roller, the `cortex` treasure map, the `papersplease` cap — render in 4-level-per-channel true-color RGB Bayer halftone, dimmed to `0.88` at night.
+[code] left as is
+[p] The same clock drives poses where context calls for it. On the About section of the home page, `data-dither-mascot-day="cool"` puts sunglasses on him during daylight and `data-dither-mascot-night="sleeping"` curls him to sleep once the sky hits night.
+
+### Section 6 — "From 2D cameo to 3D desk plushie"
+[h2] From 2D cameo to 3D desk plushie
+[p] On the hero desk, Little Pierre moves from a 2D sprite into Three.js geometry via `createMascotPlush()` in `src/hero/workstation.js`. An 11-point profile revolved through `LatheGeometry` (`28` radial segments, `0.285` units tall, tilted back `-0.06` radians) gives him the exact same silhouette as the 2D illustrations, paired with two `CapsuleGeometry` feet resting on the oak desk.
+[p] His surface uses a matte `MeshPhongMaterial` (`shininess: 18`) whose body, specular and mouth colours sample the 9-stop `MASCOT_TOD_STOPS` ramp continuously with the atmosphere clock, so the 3D plushie and the 2D Bayer cameos below the fold always wear the same light.
+[p] Five swappable 3D face groups — `faceSmile`, `faceHappy`, `faceConfused`, `faceSleepy` and `faceCool` — sit flush against the front of the capsule. Clicking him on the desk, or typing `pierre` inside the laptop terminal, triggers a damped squash-and-stretch wobble and switches randomly to a new expression.
+[alt] Close-up of the 3D Little Pierre plushie sitting on the hero desk beside the laptop and mug, rendered through the scene's 8×8 Bayer dither pass.
+[caption] Little Pierre on the hero workstation in `src/hero/workstation.js`: 11-point `LatheGeometry` capsule and matte plush shader.
+[alt] The 404 stage rendered by src/notfound.js showing confused Little Pierre on the left looking up-right at a Bayer-dithered 404.
+[caption] The `404` stage in `src/notfound.js`: worst-case testing puts the confused sprite beside the missing route rather than smiling at it.
+
+### Section 7 — "Five rules that stay behind"
+[h2] Five rules that stay behind
+[li] Stay out of the work. A companion belongs in the margin or on the desk, never over a document, a study deck or a button the user came to click.
+[li] Reduce until only the silhouette remains. If a character still reads at 46 pixels wide in monochrome dither, extra lines were noise.
+[li] Drop limbs that tangle. Floating props and headwear identify nineteen contexts cleanly without turning small sprites into clutter.
+[li] Design the error state first. Test every mascot against a 404 or empty state before keeping it on a landing page.
+[li] Share the page's palette. Treat character colour as a channel that reads the site's light rather than fighting it.
+[p] The 2D pipeline lives in `src/ui/ditherMascots.js` and `src/ui/mascotPalette.js`, the 3D plushie in `src/hero/workstation.js`, and the 404 stage in `src/notfound.js`. The dithering shader itself is covered in The hero is dithered, not blurred, and the site build notes sit in the colophon.
+
+### Pager titles
+[pager] Plain files, no accounts
 [pager] A school planner is a distribution problem

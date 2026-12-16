@@ -180,9 +180,9 @@
                 height="900"
                 fetchpriority="high"
                 decoding="async"
-                alt="De homepagina om middernacht: een geditherde hemel met een volle maan, een laptop op een bureau aan het water en de naam Thijn Köhne in grote witte letters."
+                alt="De homepagina om middernacht: een geditherde nachthemel met volle maan en sterren, een zwevend bureau boven rimpelend water met een laptop, notitieboek, rooibostheemok, draaiend kristal en een knuffel van Kleine Pierre naast de naam Thijn Köhne in grote witte letters."
               />
-              <figcaption>Middernacht op de homepagina. In de lucht is de dither het duidelijkst te zien: een verloop dat normaal strepen zou vertonen wordt in plaats daarvan opgebroken in een patroon.</figcaption>
+              <figcaption>Middernacht op de homepagina. In de lucht en de maanreflectie is de dither het duidelijkst te zien: verlopen die normaal banden zouden tonen breken open in een stabiel 8×8-patroon, terwijl het bureau, de terminaltekens en Kleine Pierre scherp blijven.</figcaption>
             </figure>
           </header>
 
@@ -234,6 +234,17 @@ float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
 vec3 quantized = floor(color * effLevels + threshold * effStrength + 0.5) / effLevels;
 vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <p>Die enkele sample maakt het verschil. Open kleurverlopen in de lucht, de zee en zachte schaduwen hebben bijna nul afgeleide en krijgen dus het volledige 8×8 Bayer-raster. Contrasterende silhouetten en terminaltekens activeren <code>detailMask</code>, waardoor de dithersterkte afneemt en het aantal kleurniveaus verbreedt zodat tekst vlijmscherp blijft zonder een vijf-taps filter te betalen.</p>
+                <figure class="article__figure">
+                  <img
+                    src="/writing/hero-dither-detail.webp"
+                    width="1440"
+                    height="620"
+                    alt="Detailuitsneden op 2× schaal zonder interpolatie uit de middernacht-hero: links het 8×8 Bayer-patroon over de maan en de nachthemel; rechts de terminaltekst op de laptop en de knuffel van Kleine Pierre scherp gehouden door het afgeleide-randmasker."
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>Uitsneden op 2× schaal (nearest-neighbour) uit het middernachtbeeld. Links: open lucht- en waterverlopen krijgen de volledige 8×8 Bayer-matrix. Rechts: contrastrijke terminaltekens en silhouetten activeren <code>detailMask</code> en blijven scherp.</figcaption>
+                </figure>
               </div>
             </section>
 
@@ -255,6 +266,55 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <p>Dithering is maar de helft van de uitstraling. De andere helft is dat het palet niet vaststaat: de atmosfeer van de scène wordt continu gesampled over een volledige 24-uurscyclus van zeven punten — middernacht, voor de dageraad, dageraad, daglicht, gouden schemering, avondschemering en terug naar middernacht — geïnterpoleerd met een smoothstep.</p>
                 <p>Dezelfde scalar stuurt de hele pagina aan. Een bijpassend paar lichte en donkere redactionele paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt, de accentkleur, het favicon, de geditherde bergfooter en Little Pierre allemaal meebewegen met de lucht. Eén getal, één licht.</p>
                 <p>Dat is ook waarom je aan de knop kunt draaien in plaats van een thema om te schakelen. Er is geen aparte donkere modus om aan te zetten: er is een tijdstip op de dag, en alles bemonstert dat tijdstip.</p>
+                <div class="case-gallery">
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-dawn.webp"
+                      width="1440"
+                      height="900"
+                      alt="De homepagina bij zonsopkomst: een geditherde leigrijze tot rozerode lucht, bessenrood UI-accent, porseleinen espressokopje en Kleine Pierre in ochtendtinten op het zwevende bureau."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Ochtendgloren (06:36): lage rozerode lucht, bessenaccent in de typografie, ochtendespresso en een bijpassend palet op Kleine Pierre.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-daylight.webp"
+                      width="1440"
+                      height="900"
+                      alt="De homepagina bij daglicht: een saliegroene geditherde lucht boven zonverlicht rimpelend water, diep smaragdgroen accent, laptopterminal in Windows-stijl en smaragdgroene Kleine Pierre."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Daglicht (12:00): saliegroene lucht en zonlicht op het water naast diep smaragdgroene typetokens en espresso.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-dusk.webp"
+                      width="1440"
+                      height="900"
+                      alt="De homepagina bij gouden schemering: een abrikooskleurige geditherde hemel, warme papiertinten, terracotta UI-accent en de avondmok rooibosthee die op het bureau verschijnt."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Gouden schemering (18:14): lage warme zon, amberkleurige papiertokens en het kopje dat wisselt van espresso naar rooibosthee.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-twilight.webp"
+                      width="1440"
+                      height="900"
+                      alt="De homepagina in de avondschemering: een diep indigo hemel met opkomende sterren boven een warme horizon, donkere UI, verlichte laptopterminal en gloeiend draaiend kristal."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Avondschemering (20:10): de pagina stapt over naar het donkere palet, sterren verschijnen en het laptopscherm licht het bureau op.</figcaption>
+                  </figure>
+                </div>
               </div>
             </section>
 

@@ -14,6 +14,7 @@ const DOCS = [
   'writing/school-planner-distribution/index.html',
   'writing/dithering-the-hero/index.html',
   'writing/plain-files/index.html',
+  'writing/little-pierre/index.html',
 ];
 const LANGS = ['nl', 'de'];
 

@@ -180,9 +180,9 @@
                 height="900"
                 fetchpriority="high"
                 decoding="async"
-                alt="Die Startseite um Mitternacht: ein geditherter Himmel mit Vollmond, ein Laptop auf einem Schreibtisch am Wasser und der Name Thijn Köhne in großer weißer Schrift."
+                alt="Die Startseite um Mitternacht: ein geditherter Nachthimmel mit Vollmond und Sternen, ein schwebender Schreibtisch über gekräuseltem Wasser mit Laptop, Notizbuch, Rooibos-Teebecher, kreisendem Kristall und der Figur von Little Pierre neben dem Namen Thijn Köhne in großer weißer Schrift."
               />
-              <figcaption>Mitternacht auf der Startseite. Am Himmel ist das Dithering am deutlichsten zu sehen: Ein Verlauf, der normalerweise Stufen bilden würde, bricht stattdessen in ein Muster auf.</figcaption>
+              <figcaption>Mitternacht auf der Startseite. An Himmel und Mondreflexion zeigt sich das Dithering am klarsten: Verläufe, die sonst Stufen bilden würden, brechen in ein stabiles 8×8-Muster auf, während Schreibtisch, Terminalglyphen und Little Pierre scharf bleiben.</figcaption>
             </figure>
           </header>
 
@@ -234,6 +234,17 @@ float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
 vec3 quantized = floor(color * effLevels + threshold * effStrength + 0.5) / effLevels;
 vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <p>Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen <code>detailMask</code> aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen.</p>
+                <figure class="article__figure">
+                  <img
+                    src="/writing/hero-dither-detail.webp"
+                    width="1440"
+                    height="620"
+                    alt="Detailausschnitte in 2×-Pixelvergrößerung aus dem Mitternachts-Hero: links das 8×8-Bayer-Muster über Mond und Nachthimmel, rechts Laptop-Terminaltext und Little-Pierre-Figur, geschützt durch die Ableitungskantenmaske."
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>2×-Nearest-Neighbour-Ausschnitte aus dem Mitternachtsbild. Links: offene Himmels- und Wasserverläufe bekommen die volle 8×8-Bayer-Matrix. Rechts: kontrastreiche Terminalglyphen und Silhouetten lösen <code>detailMask</code> aus und bleiben scharf.</figcaption>
+                </figure>
               </div>
             </section>
 
@@ -255,6 +266,55 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <p>Dithering ist nur die halbe Optik. Die andere Hälfte ist, dass die Palette nicht fest ist: Die Atmosphäre der Szene wird kontinuierlich über einen vollen 24-Stunden-Zyklus aus sieben Stützstellen abgetastet — Mitternacht, Morgengrauen, Morgenrot, Tageslicht, goldene Dämmerung, Zwielicht und zurück zu Mitternacht — per Smoothstep interpoliert.</p>
                 <p>Derselbe Skalar steuert die gesamte Seite. Ein passendes Paar aus heller und dunkler Palette wird auf der CPU abgetastet und in CSS Custom Properties geschrieben, sodass Papier, Tinte, Akzentfarbe, Favicon, der geditherte Berg-Footer und Little Pierre gemeinsam mit dem Himmel wandern. Eine Zahl, ein Licht.</p>
                 <p>Deshalb lässt sich auch der Regler ziehen, statt ein Theme umzuschalten. Es gibt keinen diskreten Dark Mode zum Aktivieren: Es gibt eine Tageszeit, und alles tastet sie ab.</p>
+                <div class="case-gallery">
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-dawn.webp"
+                      width="1440"
+                      height="900"
+                      alt="Die Startseite im Morgengrauen: ein schieferblauer bis rosenroter geditherter Himmel, beerenroter UI-Akzent, Porzellan-Espressotasse und morgendlich getönter Little Pierre auf dem schwebenden Schreibtisch."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Morgengrauen (06:36): tiefer Rosé-Himmel, beerenroter Typografie-Akzent, Morgenespresso und ein passender Dämmerungsverlauf auf Little Pierre.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-daylight.webp"
+                      width="1440"
+                      height="900"
+                      alt="Die Startseite bei Tageslicht: ein salbeigrüner geditherter Himmel über sonnig gekräuseltem Wasser, tief smaragdgrüner UI-Akzent, Laptop-Terminal im Windows-Stil und smaragdgrüner Little Pierre."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Tageslicht (12:00): salbeigrüner Himmel und helles Wasser zusammen mit smaragdgrünen Typografie-Tokens und Tagesespresso.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-dusk.webp"
+                      width="1440"
+                      height="900"
+                      alt="Die Startseite zur goldenen Dämmerung: ein aprikot-bernsteinfarbener geditherter Himmel, warme Papiertöne, Terrakotta-Akzent und der abendliche Rooibos-Teebecher auf dem Schreibtisch."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Goldene Dämmerung (18:14): tiefstehende warme Sonne, bernsteinfarbene Papier-Tokens und der Wechsel von Espresso zu Rooibos-Tee.</figcaption>
+                  </figure>
+
+                  <figure class="article__figure">
+                    <img
+                      src="/writing/hero-twilight.webp"
+                      width="1440"
+                      height="900"
+                      alt="Die Startseite im Zwielicht: ein tief indigoblauer Himmel mit ersten Sternen über warmem Horizontschein, dunkles UI, beleuchtetes Laptop-Terminal und leuchtender Kristall."
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>Zwielicht (20:10): die Seite wechselt in die dunkle Palette, Sterne erscheinen und der Laptop-Bildschirm beginnt den Schreibtisch zu beleuchten.</figcaption>
+                  </figure>
+                </div>
               </div>
             </section>
 

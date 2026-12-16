@@ -61,6 +61,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://thijnperd.github.io/writing/little-pierre/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://thijnperd.github.io/cv/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>yearly</changefreq>
@@ -127,6 +133,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://thijnperd.github.io/nl/writing/little-pierre/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://thijnperd.github.io/nl/writing/plain-files/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>yearly</changefreq>
@@ -188,6 +200,12 @@
   </url>
   <url>
     <loc>https://thijnperd.github.io/de/writing/dithering-the-hero/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://thijnperd.github.io/de/writing/little-pierre/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
