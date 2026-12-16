@@ -93,7 +93,7 @@ const LAYOUT = {
   laptop: { x: -0.2, z: -0.1, ry: 0.05 },
   notebook: { x: -1.1, z: 0.26, ry: 0.14 },
   mug: { x: 1.08, z: 0.3, ry: -0.58 },
-  mascot: { x: 0.64, z: 0.37, ry: -0.34 },
+  mascot: { x: 0.5, z: 0.06, ry: -0.26 },
   orb: { x: 0.56, y: 0.94, z: -0.34 },
 };
 
@@ -1015,7 +1015,7 @@ function createDesk(textures) {
     [L.laptop.x, L.laptop.z + 0.02, L.laptop.ry, 1.25, 0.95],
     [L.mug.x, L.mug.z, 0, 0.5, 0.5],
     [L.notebook.x, L.notebook.z, L.notebook.ry, 0.62, 0.82],
-    [L.mascot.x, L.mascot.z + 0.015, L.mascot.ry, 0.34, 0.36],
+    [L.mascot.x, L.mascot.z + 0.012, L.mascot.ry, 0.26, 0.28],
   ];
   aoSpecs.forEach(([x, z, ry, sx, sz], i) => {
     _dummy.position.set(x, TOP + 0.0015, z);
@@ -1443,7 +1443,7 @@ function createMascotPlush(hitMat) {
   const mascot = new THREE.Group();
   mascot.position.set(LAYOUT.mascot.x, TOP, LAYOUT.mascot.z);
   mascot.rotation.y = LAYOUT.mascot.ry;
-  mascot.scale.setScalar(1.14);
+  mascot.scale.setScalar(0.9);
 
   const plushRig = new THREE.Group();
   mascot.add(plushRig);
