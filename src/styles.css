@@ -3332,7 +3332,7 @@ html[data-scheme="night"] .footer-horizon__wordmark {
   }
 
   .footer-horizon__wordmark {
-    bottom: clamp(3.6rem, 14vw, 5.4rem);
+    bottom: clamp(5.25rem, 20vw, 7rem);
   }
 
   .archive__row {
@@ -4769,7 +4769,8 @@ html[data-scheme="night"] .footer-horizon__wordmark {
 /* 404 — fullscreen Bayer-dithered stage with mascot gazing at 404 */
 
 .notfound-page {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .notfound-full {
