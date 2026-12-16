@@ -1,17 +1,73 @@
 import * as THREE from 'three';
 
-// Crisp antialiasing feeds clean geometry edges into the ordered Bayer dither pass.
+/**
+ * Classifies the visitor's hardware so low-end laptops and phones get a smooth
+ * experience (lower pixel fill-rate, lighter water mesh, 30fps cadence) instead
+ * of choking on desktop-grade fragment shading.
+ */
+export function detectRenderQuality(renderer) {
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches === true;
+  const narrow = window.innerWidth < 760;
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = navigator.deviceMemory || 8;
+
+  let gpuName = '';
+  try {
+    const gl = renderer?.getContext?.();
+    const dbg = gl?.getExtension?.('WEBGL_debug_renderer_info');
+    if (dbg) gpuName = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+  } catch {
+    /* ignore blocked extension */
+  }
+
+  const isSoftware = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+  const isIntegrated = /intel|uhd|iris|mali|adreno\s*[3456]|powervr|apple gpu/i.test(gpuName);
+
+  if (isSoftware || coarse || narrow || cores <= 4 || mem <= 4) {
+    return {
+      tier: 'low',
+      maxDpr: isSoftware ? 0.85 : 1.0,
+      rippleSegments: isSoftware ? 36 : 56,
+      steamCount: 44,
+      minFrameInterval: 1 / 30,
+    };
+  }
+
+  if (isIntegrated || cores <= 6) {
+    return {
+      tier: 'mid',
+      maxDpr: 1.25,
+      rippleSegments: 84,
+      steamCount: 68,
+      minFrameInterval: 0,
+    };
+  }
+
+  return {
+    tier: 'high',
+    maxDpr: 1.5,
+    rippleSegments: 112,
+    steamCount: 84,
+    minFrameInterval: 0,
+  };
+}
+
+// Keep backbuffer MSAA off since EffectComposer renders into its own lightweight target.
 export function initRenderer(container) {
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: false,
     alpha: false,
     stencil: false,
     powerPreference: 'high-performance',
   });
 
-  // Allow up to 2x DPR so edges, terminal glyphs, and Bayer cells stay razor-sharp.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight, false);
+  const quality = detectRenderQuality(renderer);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxDpr));
+  renderer.setSize(
+    container.clientWidth || window.innerWidth,
+    container.clientHeight || window.innerHeight,
+    false,
+  );
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;

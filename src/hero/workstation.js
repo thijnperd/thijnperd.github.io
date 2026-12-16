@@ -68,20 +68,19 @@ const LAYOUT = {
 const _color = new THREE.Color();
 const _dummy = new THREE.Object3D();
 
-// Terminal screen texture (~9 fps), rendered at 2× pixel density (1024×640 -> 512×320 logical)
-// so Windows chrome, glyphs, and icons stay razor-sharp up close.
+// Terminal screen texture (throttled ~3fps idle, ~10fps zoomed, 0fps when powered off),
+// rendered at 1.5× pixel density (768×480 -> 512×320 logical) for sharp glyphs without heavy uploads.
 const TERM_W = 512;
 const TERM_H = 320;
-const TERM_SCALE = 2;
-const TASKBAR_H = 26;
+const TERM_SCALE = 1.5;
 const TITLEBAR_H = 30;
 const WIN_BTN_W = 36;
 
 export function getTerminalWindowRect(windowState) {
   if (windowState === 'windowed') {
-    return { x: 34, y: 18, w: 444, h: 256 };
+    return { x: 34, y: 24, w: 444, h: 272 };
   }
-  return { x: 0, y: 0, w: TERM_W, h: TERM_H - TASKBAR_H };
+  return { x: 0, y: 0, w: TERM_W, h: TERM_H };
 }
 
 export function hitTestTerminal(terminal, u, v) {
@@ -90,39 +89,34 @@ export function hitTestTerminal(terminal, u, v) {
   const y = (1 - v) * TERM_H;
   const state = terminal.windowState || 'maximized';
 
-  // Bottom Windows taskbar hit zones.
-  if (y >= TERM_H - TASKBAR_H) {
-    if (x >= 186 && x <= 220) return 'taskbar-start';
-    if (x >= 224 && x <= 326) return 'taskbar-term';
-    return 'taskbar';
-  }
+  // Powered-off screen: clicking anywhere wakes the laptop back up.
+  if (state === 'off') return 'power-on';
+
+  // Minimized zen-clock bar: clicking anywhere restores the terminal.
+  if (state === 'minimized') return 'restore';
 
   // Open window (maximized or windowed): check Windows caption buttons first.
-  if (state === 'maximized' || state === 'windowed') {
-    const win = getTerminalWindowRect(state);
-    const inWin = x >= win.x && x <= win.x + win.w && y >= win.y && y <= win.y + win.h;
-    if (inWin) {
-      if (y <= win.y + TITLEBAR_H) {
-        const right = win.x + win.w;
-        if (x >= right - WIN_BTN_W) return 'close';
-        if (x >= right - WIN_BTN_W * 2) return 'max';
-        if (x >= right - WIN_BTN_W * 3) return 'min';
-        return 'titlebar';
-      }
-      return 'body';
+  const win = getTerminalWindowRect(state);
+  const inWin = x >= win.x && x <= win.x + win.w && y >= win.y && y <= win.y + win.h;
+  if (inWin) {
+    if (y <= win.y + TITLEBAR_H) {
+      const right = win.x + win.w;
+      if (x >= right - WIN_BTN_W) return 'close';
+      if (x >= right - WIN_BTN_W * 2) return 'max';
+      if (x >= right - WIN_BTN_W * 3) return 'min';
+      return 'titlebar';
     }
+    return 'body';
   }
 
-  // Desktop icons (visible when minimized, closed, or peeking behind windowed mode).
-  if (x >= 16 && x <= 88 && y >= 18 && y <= 94) return 'desktop-term';
-  if (x >= 16 && x <= 88 && y >= 104 && y <= 180) return 'desktop-rain';
-  return 'desktop';
+  // Clicking outside the floating windowed frame restores maximized mode.
+  return 'void';
 }
 
 export function createTerminalTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = TERM_W * TERM_SCALE;
-  canvas.height = TERM_H * TERM_SCALE;
+  canvas.width = Math.round(TERM_W * TERM_SCALE);
+  canvas.height = Math.round(TERM_H * TERM_SCALE);
 
   const ctx = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
@@ -142,9 +136,10 @@ export function createTerminalTexture() {
     shellActive: false,
     inputBuffer: '',
     outputLine: '',
-    windowState: 'maximized', // 'maximized' | 'windowed' | 'minimized' | 'closed'
+    windowState: 'maximized', // 'maximized' | 'windowed' | 'minimized' | 'off'
     lastOpenState: 'maximized',
     hoverControl: null,
+    isZoomed: false,
     dirty: false,
   };
 
@@ -360,163 +355,91 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawWindowsLogo(ctx, x, y, size, color) {
-  const gap = 1.5;
-  const cell = (size - gap) / 2;
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, cell, cell);
-  ctx.fillRect(x + cell + gap, y, cell, cell);
-  ctx.fillRect(x, y + cell + gap, cell, cell);
-  ctx.fillRect(x + cell + gap, y + cell + gap, cell, cell);
+function drawScreenOff(ctx, terminal) {
+  // Powered-off matte dark laptop panel — no fake desktop screen.
+  ctx.fillStyle = '#040607';
+  ctx.fillRect(0, 0, TERM_W, TERM_H);
+
+  // Subtle diagonal matte-glass reflection across the turned-off display.
+  const sheen = ctx.createLinearGradient(0, 0, TERM_W, TERM_H);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.035)');
+  sheen.addColorStop(0.45, 'rgba(255,255,255,0.008)');
+  sheen.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, TERM_W, TERM_H);
+
+  // Subtle standby indicator dot in the bottom-right corner.
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath();
+  ctx.arc(TERM_W - 18, TERM_H - 16, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Whisper hint only when hovering the turned-off screen up close.
+  if (terminal.hoverControl === 'power-on') {
+    ctx.textAlign = 'center';
+    ctx.font = `400 11px ${MONO}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.fillText('display off · click or press any key to wake', TERM_W / 2, TERM_H / 2 + 4);
+    ctx.textAlign = 'left';
+  }
 }
 
-function drawWindowsDesktop(ctx, tier, terminal) {
-  const { accent, ink, dim } = tier;
-  const w = TERM_W;
-  const h = TERM_H - TASKBAR_H;
+function drawMinimizedZen(ctx, elapsed, tier) {
+  const { accent, ink, dim, status } = tier;
 
-  // Deep atmospheric Windows 11-inspired desktop wallpaper with subtle Bayer dot bloom.
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#07131a');
-  bg.addColorStop(0.55, '#0b1e24');
-  bg.addColorStop(1, '#09151c');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+  // Minimalist zen clock & light-phase focus display (distinct from terminal & screen-off).
+  ctx.fillStyle = '#06110e';
+  ctx.fillRect(0, 0, TERM_W, TERM_H);
 
-  // Soft accent bloom wave in center-right (reminiscent of Windows Bloom wallpaper).
-  const bloom = ctx.createRadialGradient(w * 0.62, h * 0.46, 12, w * 0.62, h * 0.46, 190);
-  bloom.addColorStop(0, `${accent}36`);
-  bloom.addColorStop(0.5, `${accent}14`);
-  bloom.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = bloom;
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle architectural dot grid on desktop.
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  for (let gy = 16; gy < h; gy += 16) {
-    for (let gx = 16; gx < w; gx += 16) {
+  // Subtle ambient dot field.
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  for (let gy = 18; gy < TERM_H; gy += 18) {
+    for (let gx = 18; gx < TERM_W; gx += 18) {
       ctx.fillRect(gx, gy, 1.5, 1.5);
     }
   }
 
-  // Desktop shortcut 1: Terminal
-  const hoverTerm = terminal.hoverControl === 'desktop-term';
-  if (hoverTerm) {
-    drawRoundedRect(ctx, 16, 18, 72, 74, 6);
-    ctx.fillStyle = 'rgba(255,255,255,0.11)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  drawRoundedRect(ctx, 32, 26, 40, 34, 5);
-  ctx.fillStyle = '#0c211b';
-  ctx.fill();
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 1.25;
-  ctx.stroke();
-  ctx.font = `600 13px ${MONO}`;
-  ctx.fillStyle = accent;
+  const now = new Date();
+  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
   ctx.textAlign = 'center';
-  ctx.fillText('>_', 52, 48);
-  ctx.font = `500 10px ${MONO}`;
+  ctx.font = `600 66px ${MONO}`;
   ctx.fillStyle = ink;
-  ctx.fillText('Terminal', 52, 78);
+  ctx.fillText(clock, TERM_W / 2, TERM_H * 0.48);
 
-  // Desktop shortcut 2: THIJN.scr (screensaver)
-  const hoverRain = terminal.hoverControl === 'desktop-rain';
-  if (hoverRain) {
-    drawRoundedRect(ctx, 16, 104, 72, 74, 6);
-    ctx.fillStyle = 'rgba(255,255,255,0.11)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  drawRoundedRect(ctx, 32, 112, 40, 34, 5);
-  ctx.fillStyle = '#111a26';
-  ctx.fill();
-  ctx.strokeStyle = dim;
-  ctx.lineWidth = 1.25;
-  ctx.stroke();
-  ctx.font = `600 13px ${MONO}`;
-  ctx.fillStyle = ink;
-  ctx.fillText('◈', 52, 134);
-  ctx.font = `500 10px ${MONO}`;
-  ctx.fillStyle = ink;
-  ctx.fillText('THIJN.scr', 52, 164);
+  // Accent divider + live light status.
+  ctx.fillStyle = accent;
+  ctx.fillRect(TERM_W / 2 - 44, TERM_H * 0.57, 88, 2);
 
-  // Helpful desktop status cue when minimized or closed.
-  if (terminal.windowState === 'minimized' || terminal.windowState === 'closed') {
-    ctx.textAlign = 'right';
-    ctx.font = `400 10.5px ${MONO}`;
-    ctx.fillStyle = dim;
-    const hint = terminal.windowState === 'minimized'
-      ? 'terminal minimized · click taskbar or type to restore'
-      : 'session closed · click Terminal icon or press any key';
-    ctx.fillText(hint, w - 18, h - 14);
+  ctx.font = `500 13px ${MONO}`;
+  ctx.fillStyle = accent;
+  ctx.fillText(`standby · ${status}`, TERM_W / 2, TERM_H * 0.67);
+
+  // Subtle breathing wave dots.
+  for (let i = 0; i < 9; i += 1) {
+    const a = 0.25 + 0.7 * Math.abs(Math.sin(elapsed * 1.4 + i * 0.55));
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = a * 0.7;
+    ctx.fillRect(TERM_W / 2 - 36 + i * 9, TERM_H * 0.75, 4, 4);
   }
+  ctx.globalAlpha = 1;
+
+  ctx.font = `400 10.5px ${MONO}`;
+  ctx.fillStyle = dim;
+  ctx.fillText('click or type to restore terminal', TERM_W / 2, TERM_H - 22);
   ctx.textAlign = 'left';
 }
 
-function drawWindowsTaskbar(ctx, tier, terminal) {
-  const { accent, ink, dim } = tier;
-  const y = TERM_H - TASKBAR_H;
-  const state = terminal.windowState || 'maximized';
-
-  // Frosted dark Windows 11 taskbar strip.
-  ctx.fillStyle = '#081116';
-  ctx.fillRect(0, y, TERM_W, TASKBAR_H);
-  ctx.fillStyle = 'rgba(255,255,255,0.11)';
-  ctx.fillRect(0, y, TERM_W, 1);
-
-  // Centered Start button (4-pane Windows icon).
-  const hoverStart = terminal.hoverControl === 'taskbar-start';
-  if (hoverStart) {
-    drawRoundedRect(ctx, 189, y + 3, 28, 20, 4);
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    ctx.fill();
+function drawWindowVoid(ctx) {
+  // Clean dark matte frame behind the inset floating window (no desktop clutter).
+  ctx.fillStyle = '#040a0c';
+  ctx.fillRect(0, 0, TERM_W, TERM_H);
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  for (let gy = 14; gy < TERM_H; gy += 14) {
+    for (let gx = 14; gx < TERM_W; gx += 14) {
+      ctx.fillRect(gx, gy, 1.25, 1.25);
+    }
   }
-  drawWindowsLogo(ctx, 197, y + 7, 12, hoverStart ? accent : '#7ac7f5');
-
-  // Taskbar Terminal app pill (shown when open or minimized, subtle pin when closed).
-  const isOpen = state === 'maximized' || state === 'windowed';
-  const isMinimized = state === 'minimized';
-  const hoverTerm = terminal.hoverControl === 'taskbar-term';
-
-  drawRoundedRect(ctx, 224, y + 3, 98, 20, 4);
-  if (isOpen) {
-    ctx.fillStyle = hoverTerm ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.1)';
-    ctx.fill();
-  } else if (hoverTerm || isMinimized) {
-    ctx.fillStyle = hoverTerm ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.05)';
-    ctx.fill();
-  }
-
-  ctx.font = `600 10px ${MONO}`;
-  ctx.fillStyle = isOpen || isMinimized ? accent : dim;
-  ctx.fillText('>_', 232, y + 16);
-  ctx.font = `500 10px ${MONO}`;
-  ctx.fillStyle = isOpen ? ink : dim;
-  ctx.fillText('Terminal', 250, y + 16);
-
-  // Windows 11 active/minimized taskbar indicator pill under app icon.
-  if (isOpen) {
-    ctx.fillStyle = accent;
-    ctx.fillRect(262, y + TASKBAR_H - 3, 22, 2);
-  } else if (isMinimized) {
-    ctx.fillStyle = accent;
-    ctx.fillRect(269, y + TASKBAR_H - 3, 8, 2);
-  }
-
-  // System tray clock on the far right.
-  const now = new Date();
-  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  ctx.textAlign = 'right';
-  ctx.font = `500 10.5px ${MONO}`;
-  ctx.fillStyle = ink;
-  ctx.fillText(clock, TERM_W - 14, y + 16);
-  ctx.textAlign = 'left';
 }
 
 function drawWindowsCaptionButtons(ctx, win, state, hoverControl, ink, dim) {
@@ -555,7 +478,6 @@ function drawWindowsCaptionButtons(ctx, win, state, hoverControl, ink, dim) {
   const maxCx = maxX + WIN_BTN_W / 2;
   ctx.strokeStyle = hoverControl === 'max' ? ink : dim;
   if (state === 'maximized') {
-    // Restore down icon (overlapping squares)
     ctx.strokeRect(maxCx - 4.5, cy - 2.5, 7, 7);
     ctx.beginPath();
     ctx.moveTo(maxCx - 2.5, cy - 4.5);
@@ -563,7 +485,6 @@ function drawWindowsCaptionButtons(ctx, win, state, hoverControl, ink, dim) {
     ctx.lineTo(maxCx + 4.5, cy + 2.5);
     ctx.stroke();
   } else {
-    // Maximize icon (single crisp square)
     ctx.strokeRect(maxCx - 4.5, cy - 4.5, 9, 9);
   }
 
@@ -594,190 +515,199 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   ctx.shadowBlur = 0;
   ctx.textAlign = 'left';
 
-  // Always draw the Windows desktop underneath when windowed, minimized, or closed.
-  if (state !== 'maximized') {
-    drawWindowsDesktop(ctx, tier, terminal);
+  if (state === 'off') {
+    drawScreenOff(ctx, terminal);
+    return;
   }
 
-  if (state === 'maximized' || state === 'windowed') {
-    const win = getTerminalWindowRect(state);
-    const isWindowed = state === 'windowed';
+  if (state === 'minimized') {
+    drawMinimizedZen(ctx, elapsed, tier);
+    return;
+  }
 
-    ctx.save();
-    if (isWindowed) {
-      ctx.shadowColor = 'rgba(0,0,0,0.55)';
-      ctx.shadowBlur = 18;
-      ctx.shadowOffsetY = 6;
-      drawRoundedRect(ctx, win.x, win.y, win.w, win.h, 7);
-      ctx.fillStyle = '#071712';
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-      drawRoundedRect(ctx, win.x, win.y, win.w, win.h, 7);
-      ctx.clip();
-    } else {
-      ctx.fillStyle = '#071712';
-      ctx.fillRect(win.x, win.y, win.w, win.h);
-    }
+  if (state === 'windowed') {
+    drawWindowVoid(ctx);
+  }
 
-    // Windows Terminal title bar.
-    ctx.fillStyle = terminal.signature ? hexColor(_sigDeep) : '#0c241d';
-    ctx.fillRect(win.x, win.y, win.w, TITLEBAR_H);
+  const win = getTerminalWindowRect(state);
+  const isWindowed = state === 'windowed';
 
-    // Subtle active tab pill on the left (Windows Terminal aesthetic).
-    drawRoundedRect(ctx, win.x + 8, win.y + 5, 198, TITLEBAR_H - 5, 5);
-    ctx.fillStyle = terminal.signature ? 'rgba(255,255,255,0.06)' : '#071712';
+  ctx.save();
+  if (isWindowed) {
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    drawRoundedRect(ctx, win.x, win.y, win.w, win.h, 7);
+    ctx.fillStyle = '#071712';
     ctx.fill();
-
-    // Mini prompt badge inside tab.
-    ctx.font = `600 10.5px ${MONO}`;
-    ctx.fillStyle = accent;
-    ctx.fillText('>_', win.x + 16, win.y + 20);
-
-    ctx.font = `500 10.5px ${MONO}`;
-    ctx.fillStyle = ink;
-    ctx.fillText('thijn@win  ~/projects', win.x + 34, win.y + 20);
-
-    // Windows minimize / maximize-restore / close controls on top-right.
-    drawWindowsCaptionButtons(ctx, win, state, terminal.hoverControl, ink, dim);
-
-    // Subtle hairline under titlebar.
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.fillRect(win.x, win.y + TITLEBAR_H - 1, win.w, 1);
-
-    if (terminal.signature) {
-      drawSignature(terminal, elapsed, signatureKey, tier, win);
-    } else {
-      const ox = win.x;
-      const oy = win.y;
-      const scaleY = isWindowed ? 0.85 : 1;
-
-      // Accent rail down the left edge.
-      ctx.globalAlpha = 0.45;
-      ctx.fillStyle = accent;
-      ctx.fillRect(ox + 18, oy + 44, 2, win.h - 74);
-      ctx.globalAlpha = 1;
-
-      ctx.font = `500 ${isWindowed ? 14.5 : 16}px ${MONO}`;
-      let y = oy + (isWindowed ? 66 : 74);
-
-      ctx.fillStyle = accent;
-      ctx.fillText('>', ox + 32, y);
-      ctx.fillStyle = ink;
-      ctx.fillText(`building${dots}`, ox + 50, y);
-
-      y += Math.round(25 * scaleY);
-      ctx.font = `400 ${isWindowed ? 10.5 : 11.5}px ${MONO}`;
-      ctx.fillStyle = dim;
-      ctx.fillText('dither-studio · hilt · cortex · w3plan · papersplease', ox + 32, y);
-
-      y += Math.round(36 * scaleY);
-      ctx.font = `500 ${isWindowed ? 12.5 : 13.5}px ${MONO}`;
-      ctx.fillStyle = dim;
-      ctx.fillText('> light:', ox + 32, y);
-
-      y += Math.round(28 * scaleY);
-      ctx.font = `600 ${isWindowed ? 23 : 26}px ${MONO}`;
-      ctx.fillStyle = accent;
-      if (glow > 0) {
-        ctx.shadowColor = accent;
-        ctx.shadowBlur = glow;
-      }
-      ctx.fillText(status, ox + 32, y);
-      ctx.shadowBlur = 0;
-
-      y += Math.round(32 * scaleY);
-      const barWidth = isWindowed ? 152 : 176;
-      ctx.fillStyle = 'rgba(255,255,255,0.09)';
-      ctx.fillRect(ox + 32, y, barWidth, 5);
-      const progress = 0.28 + 0.68 * ((elapsed * 0.055) % 1);
-      ctx.fillStyle = accent;
-      ctx.fillRect(ox + 32, y, barWidth * progress, 5);
-
-      ctx.font = `400 10px ${MONO}`;
-      ctx.fillStyle = dim;
-      ctx.fillText('build', ox + 32, y - 8);
-      ctx.fillText(`${Math.round(progress * 100)}%`, ox + 32 + barWidth + 10, y + 5);
-
-      // Subtle live telemetry activity bars on the right side of the terminal.
-      const barX = ox + win.w - (isWindowed ? 116 : 162);
-      for (let b = 0; b < 8; b += 1) {
-        const amp = 0.25 + 0.75 * Math.abs(Math.sin(elapsed * 2.1 + b * 0.85));
-        const bh = Math.round(amp * (isWindowed ? 15 : 18));
-        ctx.fillStyle = accent;
-        ctx.globalAlpha = 0.22 + amp * 0.48;
-        ctx.fillRect(barX + b * 11, y + 5 - bh, 6, bh);
-      }
-      ctx.globalAlpha = 1;
-
-      if (terminal.shellActive || terminal.inputBuffer || terminal.outputLine) {
-        const promptY = oy + win.h - 18;
-        if (terminal.outputLine) {
-          ctx.font = `400 10.5px ${MONO}`;
-          ctx.fillStyle = ink;
-          const maxWidth = win.w - 64;
-          const rawLines = String(terminal.outputLine).split('\n');
-          const wrapped = [];
-          for (const raw of rawLines) {
-            if (ctx.measureText(raw).width <= maxWidth) {
-              wrapped.push(raw);
-              continue;
-            }
-            const words = raw.split(' ');
-            let line = '';
-            for (const word of words) {
-              const candidate = line ? `${line} ${word}` : word;
-              if (line && ctx.measureText(candidate).width > maxWidth) {
-                wrapped.push(line);
-                line = word;
-              } else {
-                line = candidate;
-              }
-            }
-            if (line) wrapped.push(line);
-          }
-          const visible = wrapped.slice(0, 2);
-          const startY = visible.length > 1 ? promptY - 38 : promptY - 22;
-          for (let i = 0; i < visible.length; i += 1) {
-            ctx.fillText(visible[i], ox + 32, startY + i * 15);
-          }
-        }
-        ctx.font = `500 12.5px ${MONO}`;
-        ctx.fillStyle = accent;
-        const prompt = `PS> ${terminal.inputBuffer}`;
-        ctx.fillText(prompt, ox + 32, promptY);
-        const cursorX = ox + 32 + ctx.measureText(prompt).width + 3;
-        ctx.globalAlpha = Math.floor(elapsed * 2.2) % 2 === 0 ? 0.95 : 0.15;
-        ctx.fillRect(Math.min(ox + win.w - 32, cursorX), promptY - 11, 7, 14);
-        ctx.globalAlpha = 1;
-      } else {
-        const idleY = oy + win.h - 20;
-        ctx.fillStyle = accent;
-        ctx.globalAlpha = Math.floor(elapsed * 1.8) % 2 === 0 ? 0.95 : 0.12;
-        ctx.fillRect(ox + 32, idleY - 12, 8, 15);
-        ctx.globalAlpha = 1;
-        ctx.font = `400 11px ${MONO}`;
-        ctx.fillStyle = dim;
-        ctx.fillText('local-first · 5 projects  ·  cd <project>', ox + 48, idleY);
-      }
-
-      // Print-style scanlines, subtle so text stays razor-crisp.
-      ctx.fillStyle = 'rgba(0,0,0,0.08)';
-      for (let sy = oy + TITLEBAR_H; sy < oy + win.h; sy += 4) ctx.fillRect(ox, sy, win.w, 1);
-    }
-
-    ctx.restore();
-
-    if (isWindowed) {
-      drawRoundedRect(ctx, win.x + 0.5, win.y + 0.5, win.w - 1, win.h - 1, 7);
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    drawRoundedRect(ctx, win.x, win.y, win.w, win.h, 7);
+    ctx.clip();
+  } else {
+    ctx.fillStyle = '#071712';
+    ctx.fillRect(win.x, win.y, win.w, win.h);
   }
 
-  // Always draw the Windows 11 taskbar along the bottom edge.
-  drawWindowsTaskbar(ctx, tier, terminal);
+  // Windows Terminal title bar.
+  ctx.fillStyle = terminal.signature ? hexColor(_sigDeep) : '#0c241d';
+  ctx.fillRect(win.x, win.y, win.w, TITLEBAR_H);
+
+  // Subtle active tab pill on the left (Windows Terminal aesthetic).
+  drawRoundedRect(ctx, win.x + 8, win.y + 5, 198, TITLEBAR_H - 5, 5);
+  ctx.fillStyle = terminal.signature ? 'rgba(255,255,255,0.06)' : '#071712';
+  ctx.fill();
+
+  ctx.font = `600 10.5px ${MONO}`;
+  ctx.fillStyle = accent;
+  ctx.fillText('>_', win.x + 16, win.y + 20);
+
+  ctx.font = `500 10.5px ${MONO}`;
+  ctx.fillStyle = ink;
+  ctx.fillText('thijn@win  ~/projects', win.x + 34, win.y + 20);
+
+  // Live clock neatly tucked left of the Windows caption buttons.
+  const now = new Date();
+  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  ctx.textAlign = 'right';
+  ctx.font = `400 10px ${MONO}`;
+  ctx.fillStyle = dim;
+  ctx.fillText(clock, win.x + win.w - WIN_BTN_W * 3 - 10, win.y + 19);
+  ctx.textAlign = 'left';
+
+  // Windows minimize / maximize-restore / close controls on top-right.
+  drawWindowsCaptionButtons(ctx, win, state, terminal.hoverControl, ink, dim);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillRect(win.x, win.y + TITLEBAR_H - 1, win.w, 1);
+
+  if (terminal.signature) {
+    drawSignature(terminal, elapsed, signatureKey, tier, win);
+  } else {
+    const ox = win.x;
+    const oy = win.y;
+    const scaleY = isWindowed ? 0.88 : 1;
+
+    // Accent rail down the left edge.
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = accent;
+    ctx.fillRect(ox + 18, oy + 46, 2, win.h - 76);
+    ctx.globalAlpha = 1;
+
+    ctx.font = `500 ${isWindowed ? 14.5 : 16}px ${MONO}`;
+    let y = oy + (isWindowed ? 68 : 78);
+
+    ctx.fillStyle = accent;
+    ctx.fillText('>', ox + 32, y);
+    ctx.fillStyle = ink;
+    ctx.fillText(`building${dots}`, ox + 50, y);
+
+    y += Math.round(26 * scaleY);
+    ctx.font = `400 ${isWindowed ? 10.5 : 11.5}px ${MONO}`;
+    ctx.fillStyle = dim;
+    ctx.fillText('dither-studio · hilt · cortex · w3plan · papersplease', ox + 32, y);
+
+    y += Math.round(38 * scaleY);
+    ctx.font = `500 ${isWindowed ? 12.5 : 13.5}px ${MONO}`;
+    ctx.fillStyle = dim;
+    ctx.fillText('> light:', ox + 32, y);
+
+    y += Math.round(30 * scaleY);
+    ctx.font = `600 ${isWindowed ? 24 : 27}px ${MONO}`;
+    ctx.fillStyle = accent;
+    if (glow > 0) {
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = glow;
+    }
+    ctx.fillText(status, ox + 32, y);
+    ctx.shadowBlur = 0;
+
+    y += Math.round(34 * scaleY);
+    const barWidth = isWindowed ? 152 : 176;
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    ctx.fillRect(ox + 32, y, barWidth, 5);
+    const progress = 0.28 + 0.68 * ((elapsed * 0.055) % 1);
+    ctx.fillStyle = accent;
+    ctx.fillRect(ox + 32, y, barWidth * progress, 5);
+
+    ctx.font = `400 10px ${MONO}`;
+    ctx.fillStyle = dim;
+    ctx.fillText('build', ox + 32, y - 8);
+    ctx.fillText(`${Math.round(progress * 100)}%`, ox + 32 + barWidth + 10, y + 5);
+
+    const barX = ox + win.w - (isWindowed ? 116 : 162);
+    for (let b = 0; b < 8; b += 1) {
+      const amp = 0.25 + 0.75 * Math.abs(Math.sin(elapsed * 2.1 + b * 0.85));
+      const bh = Math.round(amp * (isWindowed ? 15 : 18));
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.22 + amp * 0.48;
+      ctx.fillRect(barX + b * 11, y + 5 - bh, 6, bh);
+    }
+    ctx.globalAlpha = 1;
+
+    if (terminal.shellActive || terminal.inputBuffer || terminal.outputLine) {
+      const promptY = oy + win.h - 20;
+      if (terminal.outputLine) {
+        ctx.font = `400 10.5px ${MONO}`;
+        ctx.fillStyle = ink;
+        const maxWidth = win.w - 64;
+        const rawLines = String(terminal.outputLine).split('\n');
+        const wrapped = [];
+        for (const raw of rawLines) {
+          if (ctx.measureText(raw).width <= maxWidth) {
+            wrapped.push(raw);
+            continue;
+          }
+          const words = raw.split(' ');
+          let line = '';
+          for (const word of words) {
+            const candidate = line ? `${line} ${word}` : word;
+            if (line && ctx.measureText(candidate).width > maxWidth) {
+              wrapped.push(line);
+              line = word;
+            } else {
+              line = candidate;
+            }
+          }
+          if (line) wrapped.push(line);
+        }
+        const visible = wrapped.slice(0, 2);
+        const startY = visible.length > 1 ? promptY - 38 : promptY - 22;
+        for (let i = 0; i < visible.length; i += 1) {
+          ctx.fillText(visible[i], ox + 32, startY + i * 15);
+        }
+      }
+      ctx.font = `500 12.5px ${MONO}`;
+      ctx.fillStyle = accent;
+      const prompt = `PS> ${terminal.inputBuffer}`;
+      ctx.fillText(prompt, ox + 32, promptY);
+      const cursorX = ox + 32 + ctx.measureText(prompt).width + 3;
+      ctx.globalAlpha = Math.floor(elapsed * 2.2) % 2 === 0 ? 0.95 : 0.15;
+      ctx.fillRect(Math.min(ox + win.w - 32, cursorX), promptY - 11, 7, 14);
+      ctx.globalAlpha = 1;
+    } else {
+      const idleY = oy + win.h - 22;
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = Math.floor(elapsed * 1.8) % 2 === 0 ? 0.95 : 0.12;
+      ctx.fillRect(ox + 32, idleY - 12, 8, 15);
+      ctx.globalAlpha = 1;
+      ctx.font = `400 11px ${MONO}`;
+      ctx.fillStyle = dim;
+      ctx.fillText('local-first · 5 projects  ·  cd <project>', ox + 48, idleY);
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    for (let sy = oy + TITLEBAR_H; sy < oy + win.h; sy += 4) ctx.fillRect(ox, sy, win.w, 1);
+  }
+
+  ctx.restore();
+
+  if (isWindowed) {
+    drawRoundedRect(ctx, win.x + 0.5, win.y + 0.5, win.w - 1, win.h - 1, 7);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
 
   // Very gentle top screen sheen.
   const gradient = ctx.createLinearGradient(0, 0, 0, h);
@@ -787,11 +717,12 @@ function drawTerminal(terminal, elapsed, phaseKey = 'day', atm = null) {
   ctx.fillRect(0, 0, w, h);
 }
 
-// Throttled to ~9 fps (~18 fps during signature scan-in) so cursor/progress feels live.
+// Adaptive texture cadence: 0fps when powered off, ~3fps in wide view, ~10fps zoomed in.
 export function updateTerminalTexture(terminal, elapsed, atm = null) {
   const phaseKey = (atm && atm.key) || 'day';
   const tier = (TIERS[phaseKey] || TIERS.day).idx;
-  const signature = Boolean(terminal.signature);
+  const isOff = terminal.windowState === 'off';
+  const signature = Boolean(terminal.signature) && !isOff;
   if (signature && !terminal.lastSignature) {
     terminal.signatureStartedAt = elapsed;
     terminal.signatureReveal = 0;
@@ -801,7 +732,12 @@ export function updateTerminalTexture(terminal, elapsed, atm = null) {
   } else {
     terminal.signatureReveal = 1;
   }
-  const interval = signature && terminal.signatureReveal < 1 ? 1 / 24 : 1 / 9;
+
+  let interval = terminal.isZoomed ? 1 / 10 : 1 / 3;
+  if (signature && terminal.signatureReveal < 1) interval = 1 / 20;
+  else if (signature) interval = 1 / 9;
+  else if (isOff) interval = Infinity;
+
   const signatureKey = signature
     ? signaturePalette(atm ? atm.coreColor : TIERS[phaseKey].accent)
     : '';
@@ -814,7 +750,6 @@ export function updateTerminalTexture(terminal, elapsed, atm = null) {
   if (!due) return;
 
   terminal.dirty = false;
-
   terminal.lastDraw = elapsed;
   terminal.lastTier = tier;
   terminal.lastSignature = signature;
@@ -1771,7 +1706,7 @@ export function createWorkstationGroup({
   const keyboard = createKeyboardController({
     onKeyClick,
     onChar(ch) {
-      if (terminal.windowState === 'minimized' || terminal.windowState === 'closed') {
+      if (terminal.windowState === 'minimized' || terminal.windowState === 'off') {
         terminal.windowState = terminal.lastOpenState || 'maximized';
       }
       if (terminal.signature) {
@@ -1785,7 +1720,7 @@ export function createWorkstationGroup({
       terminal.dirty = true;
     },
     onBackspace() {
-      if (terminal.windowState === 'minimized' || terminal.windowState === 'closed') {
+      if (terminal.windowState === 'minimized' || terminal.windowState === 'off') {
         terminal.windowState = terminal.lastOpenState || 'maximized';
       }
       if (terminal.signature) {
@@ -1801,7 +1736,7 @@ export function createWorkstationGroup({
       terminal.dirty = true;
     },
     onEnter() {
-      if (terminal.windowState === 'minimized' || terminal.windowState === 'closed') {
+      if (terminal.windowState === 'minimized' || terminal.windowState === 'off') {
         terminal.windowState = terminal.lastOpenState || 'maximized';
         terminal.dirty = true;
         return;
@@ -2174,17 +2109,20 @@ export function updateWorkstation(
   core.glowInner.material.opacity = (0.04 + night * 0.16 + pulseLift * 0.12) * (0.9 + breath * 0.1);
   core.glowInner.scale.setScalar(0.42 + breath * 0.03 + pulseLift * 0.08);
 
-  // Screen illuminates the desk as daylight drops, pulsing briefly on toggle or hover.
+  // Screen illuminates the desk as daylight drops; fades cleanly off when powered down.
+  const screenPower = terminal.windowState === 'off' ? 0 : terminal.windowState === 'minimized' ? 0.55 : 1;
   const flash = Math.sin(anim.signatureFlash * Math.PI);
-  const screenScalar = 1.08 + night * 0.45 + flash * 0.15 + anim.hoverLaptop * 0.08;
+  const screenScalar = screenPower > 0
+    ? (1.08 + night * 0.45 + flash * 0.15 + anim.hoverLaptop * 0.08) * (0.35 + 0.65 * screenPower)
+    : 0.72;
   screenMat.color.setRGB(screenScalar, screenScalar, screenScalar);
-  glowMat.color.copy(atm.screenTint).multiplyScalar(0.5 + night * 2.4 + flash * 1.4 + anim.hoverLaptop * 0.8);
+  glowMat.color.copy(atm.screenTint).multiplyScalar((0.5 + night * 2.4 + flash * 1.4 + anim.hoverLaptop * 0.8) * screenPower);
 
   workstation.screenGlow.material.color.copy(atm.screenTint);
-  workstation.screenGlow.material.opacity = 0.015 + night * 0.13 + flash * 0.07 + anim.hoverLaptop * 0.04;
+  workstation.screenGlow.material.opacity = (0.015 + night * 0.13 + flash * 0.07 + anim.hoverLaptop * 0.04) * screenPower;
 
   // Light pools on the wood: cool-ish screen spill, warm breathing orb pool.
-  spill.setColorAt(0, _color.copy(atm.screenTint).multiplyScalar(0.03 + night * 0.26 + flash * 0.08));
+  spill.setColorAt(0, _color.copy(atm.screenTint).multiplyScalar((0.03 + night * 0.26 + flash * 0.08) * screenPower));
   spill.setColorAt(1, _color.copy(atm.coreTint).multiplyScalar((0.03 + night * 0.3 + pulseLift * 0.12) * (0.85 + breath * 0.15)));
   spill.instanceColor.needsUpdate = true;
 

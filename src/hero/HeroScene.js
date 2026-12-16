@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-import { initRenderer, initCamera, initSceneEnvironment } from './renderer.js';
+import { initRenderer, initCamera, initSceneEnvironment, detectRenderQuality } from './renderer.js';
 import { createDitherPass, updateDitherUniforms } from './dither.js';
 import { createAtmosphereState, sampleAtmosphere, updateLightRig } from './atmosphere.js';
 import { createRipplePlane, triggerRipple, updateRipple } from './ripple.js';
@@ -165,6 +165,13 @@ export class HeroScene {
 
     this.heroShell = this.container.closest('.hero');
     this.renderer = initRenderer(this.container);
+    this.quality = detectRenderQuality(this.renderer);
+    this._dprScale = 1;
+    this._frameCarry = 0;
+    this._perfTotal = 0;
+    this._perfCount = 0;
+    this._perfEvaluated = false;
+
     this.scene = new THREE.Scene();
     this.camera = initCamera(width / height);
     initSceneEnvironment(this.scene);
@@ -190,8 +197,7 @@ export class HeroScene {
     this.celestial = createCelestialSystem();
     this.scene.add(this.celestial.group);
 
-    const isNarrow = width < 760;
-    this.ripple = createRipplePlane({ segments: isNarrow ? 128 : 190 });
+    this.ripple = createRipplePlane({ segments: this.quality.rippleSegments });
     this.scene.add(this.ripple.mesh);
 
     const maxAnisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
@@ -221,19 +227,12 @@ export class HeroScene {
 
     this.steamParticles = createSteamParticles({
       origin: this.workstation.localPoints.steam,
-      count: 110,
+      count: this.quality.steamCount,
       pixelRatio: dpr,
     });
     this.workstation.group.add(this.steamParticles.points);
 
-    const msaaTarget = this.renderer.capabilities.isWebGL2
-      ? new THREE.WebGLRenderTarget(
-        Math.max(1, Math.round(width * dpr)),
-        Math.max(1, Math.round(height * dpr)),
-        { samples: 4, type: THREE.HalfFloatType },
-      )
-      : undefined;
-    this.composer = new EffectComposer(this.renderer, msaaTarget);
+    this.composer = new EffectComposer(this.renderer);
     this.composer.setPixelRatio(dpr);
     this.composer.setSize(width, height);
 
@@ -416,7 +415,8 @@ export class HeroScene {
       const term = this.workstation.terminal;
       interact.signature = false;
       term.signature = false;
-      if (term.windowState === 'closed' || term.windowState === 'minimized') {
+      term.isZoomed = true;
+      if (term.windowState === 'off' || term.windowState === 'minimized') {
         term.windowState = term.lastOpenState || 'maximized';
       }
       term.shellActive = true;
@@ -439,6 +439,7 @@ export class HeroScene {
       this.workstation.notebookApi.setPenCursor(null, false);
     }
     if (part === 'laptop') {
+      this.workstation.terminal.isZoomed = false;
       if (this.workstation.terminal.hoverControl) {
         this.workstation.terminal.hoverControl = null;
         this.workstation.terminal.dirty = true;
@@ -674,8 +675,35 @@ export class HeroScene {
     this._raf = requestAnimationFrame(this._tick);
 
     const rawDelta = this.clock.getDelta();
-    const deltaTime = Math.min(rawDelta, 0.05);
-    const timeDelta = Math.min(rawDelta, 0.25);
+
+    // Adaptive FPS cap for low-end devices / phones (or after dynamic downgrade).
+    const minInterval = this.quality?.minFrameInterval || 0;
+    if (minInterval > 0) {
+      this._frameCarry += rawDelta;
+      if (this._frameCarry < minInterval * 0.92) return;
+    }
+    const stepRaw = minInterval > 0 ? this._frameCarry : rawDelta;
+    this._frameCarry = 0;
+
+    // Self-regulating performance guard: if the first 36 frames average > 28ms (< 35fps),
+    // smoothly step down internal DPR and engage a steady 30fps cadence so UI & scrolling stay smooth.
+    if (!this._perfEvaluated && !this.reducedMotion && stepRaw > 0.001 && stepRaw < 0.25) {
+      this._perfTotal += stepRaw;
+      this._perfCount += 1;
+      if (this._perfCount >= 36) {
+        const avgMs = (this._perfTotal / this._perfCount) * 1000;
+        this._perfEvaluated = true;
+        if (avgMs > 28) {
+          this._dprScale = Math.max(0.72, this._dprScale * 0.78);
+          this.quality.minFrameInterval = Math.max(this.quality.minFrameInterval || 0, 1 / 30);
+          this._lastDpr = 0;
+          this._applyResize();
+        }
+      }
+    }
+
+    const deltaTime = Math.min(stepRaw, 0.05);
+    const timeDelta = Math.min(stepRaw, 0.25);
     this.elapsed += deltaTime;
 
     this.updateSmoothTime(timeDelta);
@@ -737,6 +765,11 @@ export class HeroScene {
     this.lights.notebookRead.intensity =
       this.zoom.part === 'notebook' ? this.zoom.amount * (0.22 + atm.night * 1.65) : 0;
     updateLightRig(this.lights, atm, this.celestial);
+    if (this.workstation.terminal.windowState === 'off') {
+      this.lights.screen.intensity = 0;
+    } else if (this.workstation.terminal.windowState === 'minimized') {
+      this.lights.screen.intensity *= 0.45;
+    }
 
     updateRipple(this.ripple, atm, this.screenWorld, this.coreWorld, this.celestial);
     this.ripple.uniforms.uTime.value = motionTime;
@@ -869,17 +902,22 @@ export class HeroScene {
     const term = this.workstation.terminal;
     const interact = this.workstation.interact;
 
+    // Minimize (—): switch to calm minimalist Zen Clock standby AND smoothly step back out of zoom.
     if (control === 'min') {
       if (term.windowState === 'maximized' || term.windowState === 'windowed') {
         term.lastOpenState = term.windowState;
       }
+      interact.signature = false;
+      term.signature = false;
       term.windowState = 'minimized';
       term.hoverControl = null;
       term.dirty = true;
       this.sound.playKeyClick(0, false);
+      this.exitZoom();
       return true;
     }
 
+    // Maximize / Window (❐ / □): toggle between full-screen terminal and floating inset window.
     if (control === 'max') {
       const next = term.windowState === 'windowed' ? 'maximized' : 'windowed';
       term.windowState = next;
@@ -889,8 +927,9 @@ export class HeroScene {
       return true;
     }
 
+    // Close (×): power the laptop screen completely OFF (no fake desktop screen).
     if (control === 'close') {
-      term.windowState = 'closed';
+      term.windowState = 'off';
       term.hoverControl = null;
       interact.signature = false;
       term.signature = false;
@@ -902,39 +941,22 @@ export class HeroScene {
       return true;
     }
 
-    if (control === 'taskbar-term') {
-      if (term.windowState === 'maximized' || term.windowState === 'windowed') {
-        term.lastOpenState = term.windowState;
-        term.windowState = 'minimized';
-      } else {
-        term.windowState = term.lastOpenState || 'maximized';
-        term.shellActive = true;
-      }
-      term.dirty = true;
-      this.sound.playKeyClick(1, false);
-      return true;
-    }
-
-    if (control === 'taskbar-start' || control === 'desktop-term') {
+    // Clicking the powered-off or minimized screen wakes/restores the terminal cleanly.
+    if (control === 'power-on' || control === 'restore') {
       term.windowState = term.lastOpenState || 'maximized';
-      interact.signature = false;
-      term.signature = false;
+      term.hoverControl = null;
       term.shellActive = true;
-      if (!term.outputLine) term.outputLine = 'session ready · try ls or help';
       term.dirty = true;
       this.sound.playKeyClick(1, false);
       return true;
     }
 
-    if (control === 'desktop-rain') {
-      term.windowState = term.lastOpenState || 'maximized';
-      interact.signature = true;
-      interact.signaturePulse = 1;
-      term.signature = true;
-      term.lastDraw = -10;
+    // Clicking outside the floating windowed frame maximizes it back.
+    if (control === 'void') {
+      term.windowState = 'maximized';
+      term.lastOpenState = 'maximized';
       term.dirty = true;
-      this.signatureUntil = 0;
-      this.sound.playKeyClick(1, false);
+      this.sound.playKeyClick(0, false);
       return true;
     }
 
@@ -1051,7 +1073,7 @@ export class HeroScene {
         const laptopHit = this._pickLaptopTarget();
         const nextControl =
           laptopHit?.kind === 'display' &&
-          ['min', 'max', 'close', 'desktop-term', 'desktop-rain', 'taskbar-term', 'taskbar-start'].includes(laptopHit.control)
+          ['min', 'max', 'close', 'power-on', 'restore'].includes(laptopHit.control)
             ? laptopHit.control
             : null;
         if (this.workstation.terminal.hoverControl !== nextControl) {
@@ -1330,8 +1352,9 @@ export class HeroScene {
     if (this.disposed) return;
 
     const { width, height } = this._measure();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (width === this.width && Math.abs(height - this.height) <= 2 && dpr === this._lastDpr) {
+    const maxDpr = (this.quality?.maxDpr || 1.5) * (this._dprScale || 1);
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    if (width === this.width && Math.abs(height - this.height) <= 2 && Math.abs(dpr - (this._lastDpr || 0)) < 0.01) {
       return;
     }
 
@@ -1519,7 +1542,7 @@ export class HeroScene {
           this._pause();
           if (!this.isVisible) this.exitZoom();
         }
-      }, { threshold: 0, rootMargin: '80px' });
+      }, { threshold: 0, rootMargin: '0px' });
       this._observer.observe(this.container);
     }
 

@@ -47,20 +47,13 @@ export const DitherShader = {
     }
 
     void main() {
-      // Sample at full native resolution so geometry edges and screen text stay crisp
-      // instead of blocky/unrendered, while ordered Bayer cells quantise tonal gradients.
+      // Single native-resolution texture fetch + zero-cost hardware fwidth() edge detection:
+      // keeps geometry & terminal text sharp at 1/5th the memory bandwidth of multi-tap filters.
       vec3 color = texture2D(tDiffuse, vUv).rgb;
 
-      // Local contrast detection: keep high-contrast micro-detail (terminal glyphs,
-      // notebook ink, sharp silhouettes) crisp and unclouded while dithering smooth tones.
-      vec2 texel = 1.0 / max(uResolution, vec2(1.0));
       float lC = luma(color);
-      float lR = luma(texture2D(tDiffuse, vUv + vec2(texel.x, 0.0)).rgb);
-      float lL = luma(texture2D(tDiffuse, vUv - vec2(texel.x, 0.0)).rgb);
-      float lU = luma(texture2D(tDiffuse, vUv + vec2(0.0, texel.y)).rgb);
-      float lD = luma(texture2D(tDiffuse, vUv - vec2(0.0, texel.y)).rgb);
-      float edge = max(max(abs(lC - lR), abs(lC - lL)), max(abs(lC - lU), abs(lC - lD)));
-      float detailMask = smoothstep(0.045, 0.22, edge) * uEdgePreserve;
+      float edge = abs(dFdx(lC)) + abs(dFdy(lC));
+      float detailMask = smoothstep(0.06, 0.28, edge) * uEdgePreserve;
 
       // Subtle perceptual vignette before quantisation so corners stay clean, not muddy.
       vec2 centred = vUv - 0.5;
@@ -74,8 +67,8 @@ export const DitherShader = {
       float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
       vec3 quantized = floor(color * effLevels + threshold * effStrength + 0.5) / effLevels;
 
-      // Preserve razor-sharp edge pixels directly so fine text never clouds up.
-      vec3 finalColor = mix(quantized, color, detailMask * 0.65);
+      // Preserve crisp high-contrast edge pixels so fine text never clouds up.
+      vec3 finalColor = mix(quantized, color, detailMask * 0.62);
 
       gl_FragColor = vec4(clamp(finalColor, 0.0, 1.0), 1.0);
     }

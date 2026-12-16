@@ -1,6 +1,7 @@
-// Ordered 8×8 Bayer dithered mountain range for the site footer horizon.
-// Renders three sculpted alpine ridge layers with directional sunlit/shadow facets
-// over a transparent sky so the oversized footer wordmark peeks cleanly behind the peaks.
+// Full-bleed color-adapting 8×8 Bayer dithered mountain range built from /footer-mountains.png.
+// Splits the photo's atmospheric depth bands into a distant misty back layer and a
+// closer foreground ridge layer so the oversized `thijnperd` wordmark sits BETWEEN the mountains.
+// Zero animation loop + IntersectionObserver gating so hero scrubbing stays 60fps.
 
 const BAYER8 = (() => {
   const m2 = [0, 2, 3, 1];
@@ -50,241 +51,326 @@ function mixRgb(a, b, t) {
   ];
 }
 
-function readPalette() {
+// Live time-of-day adapting 5-tone mountain palette:
+// index 0 = deepest foreground ridge, index 4 = softest distant misty peak.
+function readThemeRamp() {
   const styles = getComputedStyle(document.documentElement);
   const isNight = document.documentElement.dataset.scheme === 'night';
   const paper = parseCssColor(styles.getPropertyValue('--paper'), isNight ? [9, 13, 20] : [228, 233, 228]);
+  const ink = parseCssColor(styles.getPropertyValue('--ink'), isNight ? [232, 237, 245] : [17, 24, 21]);
   const accent = parseCssColor(styles.getPropertyValue('--accent'), isNight ? [126, 178, 245] : [15, 102, 82]);
   const hi = parseCssColor(styles.getPropertyValue('--portrait-hi'), isNight ? [207, 226, 250] : [200, 230, 216]);
   const lo = parseCssColor(styles.getPropertyValue('--portrait-lo'), isNight ? [16, 31, 51] : [17, 60, 51]);
 
   if (isNight) {
-    // Crisp moonlit alpine ridges on deep night sky.
-    const c0 = mixRgb(paper, lo, 0.45);
-    const c1 = mixRgb(lo, accent, 0.22);
-    const c2 = mixRgb(lo, accent, 0.48);
-    const c3 = mixRgb(accent, hi, 0.45);
-    const c4 = mixRgb(hi, [242, 248, 255], 0.55);
-    return [c0, c1, c2, c3, c4].map((c) => packRgba(c[0], c[1], c[2], 255));
+    // Night: deep midnight foreground ridges, slate-blue mid ridges, moonlit mist distant peaks.
+    const c0 = mixRgb(paper, [4, 7, 12], 0.65);
+    const c1 = mixRgb(paper, lo, 0.82);
+    const c2 = mixRgb(lo, accent, 0.34);
+    const c3 = mixRgb(lo, accent, 0.56);
+    const c4 = mixRgb(paper, hi, 0.36);
+    return {
+      frontRamp: [c0, c1, c2, c3].map((c) => packRgba(c[0], c[1], c[2], 255)),
+      backRamp: [c2, c3, c4].map((c) => packRgba(c[0], c[1], c[2], 255)),
+    };
   }
 
-  // Sunlit snowy alpine peaks tinted harmoniously with the live time-of-day palette.
-  const snowWhite = [248, 251, 252];
-  const coolTint = mixRgb(hi, [212, 228, 244], 0.48);
-  const c0 = mixRgb(lo, accent, 0.28);
-  const c1 = mixRgb(lo, coolTint, 0.42);
-  const c2 = mixRgb(accent, coolTint, 0.68);
-  const c3 = mixRgb(coolTint, snowWhite, 0.56);
-  const c4 = mixRgb(paper, snowWhite, 0.78);
-  return [c0, c1, c2, c3, c4].map((c) => packRgba(c[0], c[1], c[2], 255));
+  // Day / Dawn / Dusk: rich deep portrait-lo/ink foreground, accent-tinted mid ridges, soft misty distant peaks.
+  const c0 = mixRgb(ink, lo, 0.45);
+  const c1 = mixRgb(lo, accent, 0.32);
+  const c2 = mixRgb(accent, paper, 0.36);
+  const c3 = mixRgb(accent, paper, 0.62);
+  const c4 = mixRgb(hi, paper, 0.45);
+  return {
+    frontRamp: [c0, c1, c2, c3].map((c) => packRgba(c[0], c[1], c[2], 255)),
+    backRamp: [c2, c3, c4].map((c) => packRgba(c[0], c[1], c[2], 255)),
+  };
 }
 
-// Sculpted peak layout: each ridge is a sum of sharp-crested triangular peaks
-// with secondary shoulders so each mountain catches light on its left slope and
-// casts a crisp dithered shadow down its right face.
-const LAYERS = [
-  {
-    // Far alpine range (soft misty horizon peaks)
-    base: 0.54,
-    lightBias: 0.72,
-    contrast: 0.28,
-    peaks: [
-      { cx: 0.08, h: 0.28, w: 0.24 },
-      { cx: 0.29, h: 0.34, w: 0.26 },
-      { cx: 0.53, h: 0.38, w: 0.28 },
-      { cx: 0.77, h: 0.31, w: 0.25 },
-      { cx: 0.94, h: 0.26, w: 0.22 },
-    ],
-  },
-  {
-    // Mid-range sculpted peaks overlapping the wordmark
-    base: 0.68,
-    lightBias: 0.62,
-    contrast: 0.42,
-    peaks: [
-      { cx: 0.03, h: 0.32, w: 0.22 },
-      { cx: 0.21, h: 0.42, w: 0.24 },
-      { cx: 0.44, h: 0.48, w: 0.27 },
-      { cx: 0.68, h: 0.39, w: 0.23 },
-      { cx: 0.87, h: 0.45, w: 0.25 },
-    ],
-  },
-  {
-    // Foreground bold snow ridges framing the bottom edge
-    base: 0.82,
-    lightBias: 0.56,
-    contrast: 0.52,
-    peaks: [
-      { cx: 0.11, h: 0.46, w: 0.24 },
-      { cx: 0.35, h: 0.36, w: 0.21 },
-      { cx: 0.58, h: 0.43, w: 0.25 },
-      { cx: 0.82, h: 0.50, w: 0.27 },
-      { cx: 1.01, h: 0.34, w: 0.20 },
-    ],
-  },
-];
+let sharedImage = null;
+let sharedImageReady = false;
+const waitingCallbacks = new Set();
 
-function evalLayer(layer, u) {
-  let maxPeak = 0;
-  let dominantSlope = 0;
-  let dominantPeak = null;
+function loadMountainImage(onReady) {
+  if (sharedImageReady && sharedImage) {
+    onReady(sharedImage);
+    return;
+  }
+  waitingCallbacks.add(onReady);
+  if (sharedImage) return;
 
-  for (let i = 0; i < layer.peaks.length; i += 1) {
-    const p = layer.peaks[i];
-    const dx = u - p.cx;
-    const adx = Math.abs(dx) / p.w;
-    if (adx >= 1.15) continue;
-    // Softened ridge crest: slightly rounded peak tip with faceted flanks.
-    const t = Math.max(0, 1 - adx);
-    const height = p.h * (t * t * (1.35 - 0.35 * t));
-    if (height > maxPeak) {
-      maxPeak = height;
-      dominantPeak = p;
-      dominantSlope = dx >= 0 ? 1 : -1;
+  sharedImage = new Image();
+  sharedImage.decoding = 'async';
+  sharedImage.onload = () => {
+    sharedImageReady = true;
+    for (const cb of waitingCallbacks) cb(sharedImage);
+    waitingCallbacks.clear();
+  };
+  sharedImage.src = '/footer-mountains.png';
+}
+
+/**
+ * Sample the mountain photo cleanly into a normalized (cols × rows) grayscale field,
+ * using seamless edge-mirroring for wide screens and detecting the exact top sky boundary
+ * per column so the mountain silhouette rises organically out of the page background.
+ */
+function sampleMountainField(img, cols, rows) {
+  const off = document.createElement('canvas');
+  off.width = cols;
+  off.height = rows;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+
+  // Vertical crop focuses on the full multi-range silhouette (skipping blank sky & extra black floor).
+  const srcW = img.naturalWidth;
+  const srcH = img.naturalHeight;
+  const sy = Math.round(srcH * 0.14);
+  const sh = Math.round(srcH * 0.76);
+
+  // Maintain natural peak proportions without vertical squashing: tile with seamless horizontal mirroring if wide.
+  const tileW = Math.max(Math.round(rows * (srcW / sh) * 1.18), Math.round(cols * 0.55));
+  if (tileW >= cols) {
+    const dx = Math.round((cols - tileW) / 2);
+    octx.drawImage(img, 0, sy, srcW, sh, dx, 0, tileW, rows);
+  } else {
+    // Center primary tile and mirror outward seamlessly to left and right.
+    const centerX = Math.round((cols - tileW) / 2);
+    octx.drawImage(img, 0, sy, srcW, sh, centerX, 0, tileW, rows);
+
+    // Mirror left wing
+    let lx = centerX;
+    let flip = true;
+    while (lx > 0) {
+      octx.save();
+      if (flip) {
+        octx.translate(lx, 0);
+        octx.scale(-1, 1);
+        octx.drawImage(img, 0, sy, srcW, sh, 0, 0, tileW, rows);
+      } else {
+        octx.drawImage(img, 0, sy, srcW, sh, lx - tileW, 0, tileW, rows);
+      }
+      octx.restore();
+      lx -= tileW;
+      flip = !flip;
+    }
+
+    // Mirror right wing
+    let rx = centerX + tileW;
+    flip = true;
+    while (rx < cols) {
+      octx.save();
+      if (flip) {
+        octx.translate(rx + tileW, 0);
+        octx.scale(-1, 1);
+        octx.drawImage(img, 0, sy, srcW, sh, 0, 0, tileW, rows);
+      } else {
+        octx.drawImage(img, 0, sy, srcW, sh, rx, 0, tileW, rows);
+      }
+      octx.restore();
+      rx += tileW;
+      flip = !flip;
     }
   }
 
-  // Fine natural rock/snow undulation along the ridge.
-  const ripple =
-    Math.sin(u * 23.0 + layer.base * 11.0) * 0.014 +
-    Math.sin(u * 51.0 - layer.base * 7.0) * 0.006;
-  const ridgeY = layer.base - maxPeak + ripple;
-  return { ridgeY, dominantSlope, dominantPeak };
+  const rgba = octx.getImageData(0, 0, cols, rows).data;
+  const luma = new Float32Array(cols * rows);
+  const skyEdgeRow = new Int16Array(cols);
+
+  for (let i = 0; i < luma.length; i += 1) {
+    const o = i * 4;
+    luma[i] = (rgba[o] * 0.299 + rgba[o + 1] * 0.587 + rgba[o + 2] * 0.114) / 255;
+  }
+
+  // Per-column sky threshold: walk down from the top until luminance drops cleanly
+  // into the distant mountain ridge (below the bright misty sky ~0.88–0.96).
+  for (let x = 0; x < cols; x += 1) {
+    let skyMax = luma[x];
+    let edge = rows;
+    for (let y = 0; y < rows; y += 1) {
+      const v = luma[y * cols + x];
+      if (v > skyMax) skyMax = v;
+      // The distant peaks start where luminance drops noticeably below the bright sky.
+      if (v < Math.min(0.865, skyMax - 0.045)) {
+        edge = y;
+        break;
+      }
+    }
+    skyEdgeRow[x] = edge;
+  }
+
+  return { cols, rows, luma, skyEdgeRow };
 }
 
-function renderMountains(canvas) {
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+function renderMountainPair(backCanvas, frontCanvas, img, cachedField) {
+  const host = frontCanvas || backCanvas;
+  if (!host || !img) return cachedField;
 
-  const rect = canvas.getBoundingClientRect();
-  const width = Math.max(rect.width || 640, 200);
-  const height = Math.max(rect.height || 180, 96);
-  const cell = width < 640 ? 2 : 3;
-  const cols = Math.max(120, Math.round(width / cell));
-  const rows = Math.max(48, Math.round(height / cell));
+  const rect = host.getBoundingClientRect();
+  const width = Math.max(rect.width || window.innerWidth, 320);
+  const height = Math.max(rect.height || 260, 160);
+  const cell = width < 700 ? 2 : 3;
+  const cols = Math.max(160, Math.round(width / cell));
+  const rows = Math.max(72, Math.round(height / cell));
 
-  canvas.width = cols;
-  canvas.height = rows;
+  let field = cachedField;
+  if (!field || field.cols !== cols || field.rows !== rows) {
+    field = sampleMountainField(img, cols, rows);
+  }
 
-  const img = ctx.createImageData(cols, rows);
-  const buf32 = new Uint32Array(img.data.buffer);
-  const palette = readPalette();
-  const levels = palette.length - 1;
+  const { luma, skyEdgeRow } = field;
+  const { frontRamp, backRamp } = readThemeRamp();
 
-  // Precompute ridgelines & slope info per column for all 3 layers.
-  const layerCols = LAYERS.map((layer) => {
-    const ridgeYs = new Float32Array(cols);
-    const slopes = new Float32Array(cols);
-    const peakXs = new Float32Array(cols);
-    for (let x = 0; x < cols; x += 1) {
-      const u = x / Math.max(cols - 1, 1);
-      const res = evalLayer(layer, u);
-      ridgeYs[x] = res.ridgeY;
-      slopes[x] = res.dominantSlope;
-      peakXs[x] = res.dominantPeak ? res.dominantPeak.cx : u;
-    }
-    return { layer, ridgeYs, slopes, peakXs };
-  });
+  const bCtx = backCanvas?.getContext('2d', { alpha: true });
+  const fCtx = frontCanvas?.getContext('2d', { alpha: true });
+  if (backCanvas) {
+    backCanvas.width = cols;
+    backCanvas.height = rows;
+  }
+  if (frontCanvas) {
+    frontCanvas.width = cols;
+    frontCanvas.height = rows;
+  }
 
-  const denomY = Math.max(rows - 1, 1);
+  const bImg = bCtx ? bCtx.createImageData(cols, rows) : null;
+  const fImg = fCtx ? fCtx.createImageData(cols, rows) : null;
+  const bBuf = bImg ? new Uint32Array(bImg.data.buffer) : null;
+  const fBuf = fImg ? new Uint32Array(fImg.data.buffer) : null;
+
+  // Depth cutoff separating distant misty peaks (BEHIND `thijnperd`) from
+  // closer dark ridges & foreground peaks (IN FRONT OF `thijnperd`).
+  const FRONT_CUTOFF = 0.46;
+  const frontMaxIdx = frontRamp.length - 1;
+  const backMaxIdx = backRamp.length - 1;
 
   for (let y = 0; y < rows; y += 1) {
-    const v = y / denomY;
     const by = (y & 7) * 8;
     const rowOff = y * cols;
-
     for (let x = 0; x < cols; x += 1) {
-      // Find the frontmost (last) mountain layer covering (x, y).
-      let hit = -1;
-      for (let l = LAYERS.length - 1; l >= 0; l -= 1) {
-        if (v >= layerCols[l].ridgeYs[x]) {
-          hit = l;
-          break;
+      if (y < skyEdgeRow[x]) continue;
+
+      const idx = rowOff + x;
+      const v = luma[idx];
+      const threshold = BAYER8[by + (x & 7)];
+
+      if (v < FRONT_CUTOFF) {
+        // Closer dark rocky ridges & bold foreground mountain silhouette -> FRONT canvas.
+        if (fBuf) {
+          const norm = Math.min(1, Math.max(0, v / FRONT_CUTOFF));
+          const scaled = norm * frontMaxIdx;
+          const base = Math.min(frontMaxIdx - 1, Math.floor(scaled));
+          const frac = scaled - base;
+          fBuf[idx] = frontRamp[frac > threshold ? base + 1 : base];
+        }
+      } else if (v < 0.895) {
+        // Distant misty mountain silhouettes -> BACK canvas (behind the wordmark).
+        if (bBuf) {
+          const norm = Math.min(1, Math.max(0, (v - FRONT_CUTOFF) / (0.895 - FRONT_CUTOFF)));
+          // Soften the very faintest mist edge with ordered Bayer fade to transparent sky.
+          if (norm > 0.84) {
+            const alpha = (1 - (norm - 0.84) / 0.16);
+            if (threshold > alpha) continue;
+          }
+          const scaled = norm * backMaxIdx;
+          const base = Math.min(backMaxIdx - 1, Math.floor(scaled));
+          const frac = scaled - base;
+          bBuf[idx] = backRamp[frac > threshold ? base + 1 : base];
         }
       }
-      if (hit === -1) continue;
-
-      const { layer, ridgeYs, peakXs } = layerCols[hit];
-      const depthBelowRidge = Math.max(0, v - ridgeYs[x]);
-      const u = x / Math.max(cols - 1, 1);
-
-      // Compute directional ridge lighting with a slightly curving ridge spine
-      // descending from each summit so each peak reads as sculpted 3D terrain.
-      const spineBend = Math.sin(depthBelowRidge * 14 + hit * 2.1) * 0.022 * depthBelowRidge * 4;
-      const side = (u - (peakXs[x] + spineBend));
-      const facet = Math.tanh(side * 28); // -1 sunlit left slope, +1 shaded right slope
-
-      // Local slope derivative reinforces sunlit vs shaded faces.
-      const prevY = ridgeYs[Math.max(0, x - 1)];
-      const nextY = ridgeYs[Math.min(cols - 1, x + 1)];
-      const deriv = (nextY - prevY) * cols * 0.065;
-
-      // Snow crest highlight near the top of the ridge, softly darkening into the valley.
-      const crest = Math.exp(-depthBelowRidge * 10.5);
-      const mistBottom = Math.pow(Math.max(0, (v - 0.72) / 0.28), 1.4) * 0.26;
-
-      let tone =
-        layer.lightBias -
-        facet * layer.contrast * 0.55 -
-        Math.max(-0.35, Math.min(0.35, deriv)) * 0.28 +
-        crest * 0.24 -
-        depthBelowRidge * 0.22 +
-        mistBottom;
-
-      // Subtle atmospheric perspective: distant ridge is brighter/softer.
-      if (hit === 0) tone = tone * 0.7 + 0.26;
-      else if (hit === 1) tone = tone * 0.85 + 0.10;
-
-      tone = Math.min(Math.max(tone, 0), 1);
-
-      // Quantize cleanly through the 8×8 Bayer threshold matrix.
-      const threshold = BAYER8[by + (x & 7)];
-      const scaled = tone * levels;
-      const baseIdx = Math.min(levels - 1, Math.floor(scaled));
-      const frac = scaled - baseIdx;
-      const idx = frac > threshold ? baseIdx + 1 : baseIdx;
-      buf32[rowOff + x] = palette[idx];
     }
   }
 
-  ctx.putImageData(img, 0, 0);
+  if (bCtx && bImg) bCtx.putImageData(bImg, 0, 0);
+  if (fCtx && fImg) fCtx.putImageData(fImg, 0, 0);
+  return field;
 }
 
 export function initFooterMountains() {
-  const canvases = [...document.querySelectorAll('[data-footer-mountains]')];
-  if (canvases.length === 0) return () => {};
+  const horizons = [...document.querySelectorAll('[data-footer-horizon]')];
+  if (horizons.length === 0) return () => {};
 
+  const entries = horizons.map((el) => ({
+    el,
+    back: el.querySelector('[data-footer-mountains-back]'),
+    front: el.querySelector('[data-footer-mountains-front]'),
+    field: null,
+    visible: false,
+    dirty: true,
+  }));
+
+  let imgRef = null;
+  let themeTimer = 0;
   let resizeRaf = 0;
-  const drawAll = () => {
-    for (const canvas of canvases) {
-      if (canvas.isConnected) renderMountains(canvas);
+
+  const paintEntry = (entry) => {
+    if (!imgRef || !entry.el.isConnected) return;
+    entry.field = renderMountainPair(entry.back, entry.front, imgRef, entry.field);
+    entry.dirty = false;
+  };
+
+  const paintVisible = () => {
+    for (const entry of entries) {
+      if (entry.visible && entry.dirty) paintEntry(entry);
     }
   };
 
-  const scheduleDraw = () => {
+  const onTheme = () => {
+    for (const entry of entries) entry.dirty = true;
+    if (themeTimer) return;
+    // Throttle theme redraws to ~10fps max and only when footer is on screen.
+    themeTimer = window.setTimeout(() => {
+      themeTimer = 0;
+      paintVisible();
+    }, 100);
+  };
+
+  const onResize = () => {
     if (resizeRaf) return;
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
-      drawAll();
+      for (const entry of entries) {
+        entry.field = null;
+        entry.dirty = true;
+      }
+      paintVisible();
     });
   };
 
-  drawAll();
-
-  const onTheme = () => drawAll();
   window.addEventListener('thijnperd:themechange', onTheme);
 
-  const ro = 'ResizeObserver' in window ? new ResizeObserver(scheduleDraw) : null;
-  if (ro) {
-    for (const canvas of canvases) ro.observe(canvas);
+  const io = 'IntersectionObserver' in window
+    ? new IntersectionObserver((records) => {
+      for (const rec of records) {
+        const entry = entries.find((e) => e.el === rec.target);
+        if (!entry) continue;
+        entry.visible = rec.isIntersecting;
+        if (entry.visible && entry.dirty) paintEntry(entry);
+      }
+    }, { rootMargin: '220px 0px' })
+    : null;
+
+  if (io) {
+    for (const entry of entries) io.observe(entry.el);
   } else {
-    window.addEventListener('resize', scheduleDraw, { passive: true });
+    for (const entry of entries) entry.visible = true;
   }
 
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(onResize) : null;
+  if (ro) {
+    for (const entry of entries) ro.observe(entry.el);
+  } else {
+    window.addEventListener('resize', onResize, { passive: true });
+  }
+
+  loadMountainImage((img) => {
+    imgRef = img;
+    paintVisible();
+  });
+
   return () => {
+    if (themeTimer) clearTimeout(themeTimer);
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     window.removeEventListener('thijnperd:themechange', onTheme);
+    if (io) io.disconnect();
     if (ro) ro.disconnect();
-    else window.removeEventListener('resize', scheduleDraw);
+    else window.removeEventListener('resize', onResize);
   };
 }

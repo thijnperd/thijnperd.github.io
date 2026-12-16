@@ -1,5 +1,6 @@
-// Live 8×8 Bayer dithered 404 stage featuring the dithered mascot over a
-// theme-aware halftone 404 backdrop, architectural '+' grid, and interactive hop.
+// Fullscreen 8×8 Bayer dithered 404 stage:
+// The dithered blue mascot stands on the left gazing across at a monumental
+// Bayer-dithered "404" occupying the fullscreen viewport.
 
 const BAYER8 = (() => {
   const m2 = [0, 2, 3, 1];
@@ -49,8 +50,7 @@ function mixRgb(a, b, t) {
   ];
 }
 
-// Curated 6-tone electric cobalt/sky/white Bayer palette for the mascot so its
-// glossy 3D shading and crisp white pill eyes translate into tactile halftone dots.
+// 5-tone glossy electric cobalt/sky ramp + crisp white eye ramp for the mascot.
 const MASCOT_BLUE_RAMP = [
   packRgba(12, 42, 128, 255),
   packRgba(24, 78, 202, 255),
@@ -69,27 +69,26 @@ function readThemePalette() {
   const accent = parseCssColor(styles.getPropertyValue('--accent'), isNight ? [126, 178, 245] : [15, 102, 82]);
 
   const gridDot = mixRgb(paper, ink, isNight ? 0.2 : 0.16);
-  const glyphTone = mixRgb(paper, ink, isNight ? 0.17 : 0.13);
-  const glyphEdge = mixRgb(paper, accent, isNight ? 0.42 : 0.36);
-  const shadowTone = mixRgb(paper, ink, isNight ? 0.32 : 0.28);
-  const waveTone = mixRgb(paper, accent, isNight ? 0.32 : 0.24);
+  const glyphCore = mixRgb(paper, ink, isNight ? 0.9 : 0.88);
+  const glyphMid = mixRgb(paper, accent, isNight ? 0.65 : 0.62);
+  const shadowTone = mixRgb(paper, ink, isNight ? 0.34 : 0.28);
+  const waveTone = mixRgb(paper, accent, isNight ? 0.26 : 0.19);
 
   return {
     paper32: packRgba(paper[0], paper[1], paper[2], 255),
     ink32: packRgba(ink[0], ink[1], ink[2], 255),
     accent32: packRgba(accent[0], accent[1], accent[2], 255),
     gridDot32: packRgba(gridDot[0], gridDot[1], gridDot[2], 255),
-    glyph32: packRgba(glyphTone[0], glyphTone[1], glyphTone[2], 255),
-    glyphEdge32: packRgba(glyphEdge[0], glyphEdge[1], glyphEdge[2], 255),
+    glyphCore32: packRgba(glyphCore[0], glyphCore[1], glyphCore[2], 255),
+    glyphMid32: packRgba(glyphMid[0], glyphMid[1], glyphMid[2], 255),
     shadow32: packRgba(shadowTone[0], shadowTone[1], shadowTone[2], 255),
     wave32: packRgba(waveTone[0], waveTone[1], waveTone[2], 255),
   };
 }
 
 /**
- * Sample the loaded mascot image into a compact grid, flood-fill away the outer
- * white + crosshair background (preserving the white eyes inside the blue body),
- * and store per-pixel { mask, tone, isEye } for fast ordered Bayer rendering.
+ * Flood-fill away the outer white + crosshair studio backdrop while keeping the
+ * mascot's interior white pill eyes 100% intact, returning compact typed arrays.
  */
 function extractMascotSprite(img, targetW, targetH) {
   const off = document.createElement('canvas');
@@ -98,7 +97,6 @@ function extractMascotSprite(img, targetW, targetH) {
   const octx = off.getContext('2d', { willReadFrequently: true });
   octx.clearRect(0, 0, targetW, targetH);
 
-  // Crop slightly to focus tightly on the mascot figure (skip outer empty grid margin).
   const sx = Math.round(img.naturalWidth * 0.14);
   const sy = Math.round(img.naturalHeight * 0.14);
   const sw = Math.round(img.naturalWidth * 0.72);
@@ -119,18 +117,15 @@ function extractMascotSprite(img, targetW, targetH) {
     const b = data[o + 2];
     const blueLead = b - Math.max(r, g);
     const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-    // The backdrop and '+' marks are neutral white/light-gray; the mascot is vivid blue.
     return blueLead < 26 && luma > 0.62;
   };
 
   const enqueue = (idx) => {
-    if (isBg[idx]) return;
-    if (!looksLikeBackdrop(idx)) return;
+    if (isBg[idx] || !looksLikeBackdrop(idx)) return;
     isBg[idx] = 1;
     queue[tail++] = idx;
   };
 
-  // Seed flood-fill from all four outer borders so interior white eyes stay untouched.
   for (let x = 0; x < targetW; x += 1) {
     enqueue(x);
     enqueue((targetH - 1) * targetW + x);
@@ -150,7 +145,7 @@ function extractMascotSprite(img, targetW, targetH) {
     if (y + 1 < targetH) enqueue(idx + targetW);
   }
 
-  // Peel 1px of soft bright anti-aliased fringe along the silhouette so dark mode has zero halo.
+  // Peel 1px bright anti-aliased fringe along silhouette for crisp dark-mode edges.
   const fringe = new Uint8Array(total);
   for (let y = 1; y < targetH - 1; y += 1) {
     for (let x = 1; x < targetW - 1; x += 1) {
@@ -170,7 +165,6 @@ function extractMascotSprite(img, targetW, targetH) {
     if (fringe[i]) isBg[i] = 1;
   }
 
-  // Compute tight bounding box and normalized shading/eye classification.
   let minX = targetW;
   let maxX = 0;
   let minY = targetH;
@@ -198,12 +192,10 @@ function extractMascotSprite(img, targetW, targetH) {
       const minC = Math.min(r, g, b);
       const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
 
-      // White pill eyes sit inside the blue body with very low saturation and high brightness.
       if (sat < 0.28 && luma > 0.62) {
         isEye[idx] = 1;
         tone[idx] = Math.min(1, Math.max(0, (luma - 0.62) / 0.34));
       } else {
-        // Stretch blue body shading nicely across the 5-step Bayer ramp.
         tone[idx] = Math.min(1, Math.max(0, (luma - 0.12) / 0.56));
       }
     }
@@ -233,10 +225,14 @@ export function initNotFoundSignal(canvas) {
 
   let cols = 0;
   let rows = 0;
+  let portrait = false;
   let imgData = null;
   let buf32 = null;
+  let baseBg32 = null;
   let glyphMask = null;
+  let glyphBox = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
   let sprite = null;
+  let layout = { mascotX: 0, footY: 0, glyphCenterX: 0, glyphBaseY: 0 };
   let palette = readThemePalette();
 
   let frameId = 0;
@@ -248,157 +244,222 @@ export function initNotFoundSignal(canvas) {
   let running = false;
   let resizeFrame = 0;
 
-  // Load the user's mascot image once and rebuild the sprite whenever canvas resizes.
   const mascotImg = new Image();
   mascotImg.decoding = 'async';
   let mascotLoaded = false;
 
+  const rebuildStaticBg = () => {
+    if (!cols || !rows) return;
+    baseBg32 = new Uint32Array(cols * rows);
+    const { paper32, gridDot32, wave32 } = palette;
+    const gridSpacing = 14;
+    const denomX = Math.max(cols - 1, 1);
+    const denomY = Math.max(rows - 1, 1);
+    const floorLine = portrait ? 0.72 : 0.75;
+
+    for (let y = 0; y < rows; y += 1) {
+      const v = y / denomY;
+      const by = (y & 7) * 8;
+      const rowOff = y * cols;
+      const gy = y % gridSpacing;
+
+      for (let x = 0; x < cols; x += 1) {
+        const u = x / denomX;
+        const gx = x % gridSpacing;
+        let col32 = paper32;
+
+        // Architectural '+' studio grid across the entire fullscreen canvas.
+        if (
+          (gx === 7 && gy >= 6 && gy <= 8) ||
+          (gy === 7 && gx >= 6 && gx <= 8)
+        ) {
+          col32 = gridDot32;
+        }
+
+        // Gentle dithered ground plane along the lower horizon.
+        const horizon = floorLine + Math.sin(u * 5.2) * 0.015;
+        if (v > horizon) {
+          const d = Math.min(1, (v - horizon) / (1 - horizon + 0.01));
+          const density = 0.05 + d * 0.36;
+          if (BAYER8[by + (x & 7)] < density) col32 = wave32;
+        }
+
+        baseBg32[rowOff + x] = col32;
+      }
+    }
+  };
+
   const build = () => {
     const rect = canvas.getBoundingClientRect();
-    const cssW = Math.max(rect.width || 480, 220);
-    const cssH = Math.max(rect.height || 360, 200);
-    const cell = cssW < 520 ? 3 : 3.5;
-    cols = Math.max(96, Math.round(cssW / cell));
-    rows = Math.max(76, Math.round(cssH / cell));
+    const cssW = Math.max(rect.width || window.innerWidth, 320);
+    const cssH = Math.max(rect.height || window.innerHeight, 320);
+    portrait = cssW < cssH * 1.05;
+
+    // 4px blocks on desktop keep the fullscreen ordered Bayer pattern fast & iconic.
+    const cell = cssW < 640 ? 3 : 4;
+    cols = Math.max(100, Math.round(cssW / cell));
+    rows = Math.max(96, Math.round(cssH / cell));
 
     canvas.width = cols;
     canvas.height = rows;
     imgData = ctx.createImageData(cols, rows);
     buf32 = new Uint32Array(imgData.data.buffer);
 
-    // Rasterize giant "404" background watermark into a binary mask.
+    // Position the mascot on the left-center gazing RIGHT at the giant "404".
+    const glyphCenterX = portrait ? cols * 0.56 : cols * 0.64;
+    const glyphCenterY = portrait ? rows * 0.34 : rows * 0.49;
+    const mascotX = Math.round(portrait ? cols * 0.32 : cols * 0.25);
+    const footY = Math.round(portrait ? rows * 0.72 : rows * 0.72);
+    const glyphBaseY = Math.round(portrait ? rows * 0.46 : rows * 0.67);
+    layout = { mascotX, footY, glyphCenterX, glyphBaseY };
+
+    // Rasterize giant monumental "404" in the mascot's line of sight.
     const glyph = document.createElement('canvas');
     glyph.width = cols;
     glyph.height = rows;
     const g = glyph.getContext('2d', { willReadFrequently: true });
-    let size = Math.min(rows * 0.72, 92);
+    let size = portrait ? Math.min(rows * 0.28, cols * 0.52) : Math.min(rows * 0.56, cols * 0.36);
     g.font = `600 ${size}px "Clash Display", "Cabinet Grotesk", sans-serif`;
     const measured = g.measureText('404').width || 1;
-    const target = cols * 0.84;
-    if (measured > target) {
-      size *= target / measured;
+    const maxTarget = portrait ? cols * 0.76 : cols * 0.56;
+    if (measured > maxTarget) {
+      size *= maxTarget / measured;
       g.font = `600 ${size}px "Clash Display", "Cabinet Grotesk", sans-serif`;
     }
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#fff';
-    g.fillText('404', cols / 2, rows * 0.45);
+    g.fillText('404', glyphCenterX, glyphCenterY);
+
     const gData = g.getImageData(0, 0, cols, rows).data;
     glyphMask = new Uint8Array(cols * rows);
-    for (let i = 0; i < glyphMask.length; i += 1) {
-      glyphMask[i] = gData[i * 4 + 3] > 120 ? 1 : 0;
+    let gMinX = cols;
+    let gMaxX = 0;
+    let gMinY = rows;
+    let gMaxY = 0;
+    for (let y = 0; y < rows; y += 1) {
+      const rowOff = y * cols;
+      for (let x = 0; x < cols; x += 1) {
+        const idx = rowOff + x;
+        if (gData[idx * 4 + 3] > 110) {
+          glyphMask[idx] = 1;
+          if (x < gMinX) gMinX = x;
+          if (x > gMaxX) gMaxX = x;
+          if (y < gMinY) gMinY = y;
+          if (y > gMaxY) gMaxY = y;
+        }
+      }
     }
+    glyphBox = { minX: gMinX, maxX: gMaxX, minY: gMinY, maxY: gMaxY };
 
     if (mascotLoaded && mascotImg.naturalWidth > 0) {
-      const spriteH = Math.max(44, Math.round(rows * 0.72));
+      const spriteH = Math.max(48, Math.round(rows * (portrait ? 0.34 : 0.45)));
       const aspect = (mascotImg.naturalWidth * 0.72) / (mascotImg.naturalHeight * 0.74);
-      const spriteW = Math.max(36, Math.round(spriteH * aspect));
+      const spriteW = Math.max(38, Math.round(spriteH * aspect));
       sprite = extractMascotSprite(mascotImg, spriteW, spriteH);
     }
 
     palette = readThemePalette();
+    rebuildStaticBg();
   };
 
-  const render = (t) => {
-    if (!cols || !rows || !buf32 || !glyphMask) return;
-
-    const { paper32, gridDot32, glyph32, glyphEdge32, shadow32, wave32, accent32 } = palette;
-    const denomX = Math.max(cols - 1, 1);
-    const denomY = Math.max(rows - 1, 1);
-
-    // Cheerful springy hop when clicked + gentle idle bob.
-    const hopActive = hopAge < 0.7;
-    const hopPhase = hopActive ? hopAge / 0.7 : 0;
-    const hopLift = hopActive ? Math.sin(hopPhase * Math.PI) * rows * 0.12 : 0;
-    const idleBob = reduceMotion ? 0 : Math.sin(t * 2.2) * 1.6;
-    const liftPx = Math.round(hopLift + idleBob);
-
-    // 1. Background: architectural '+' grid + subtle Bayer dithered 404 watermark + horizon wave.
-    const gridSpacing = 12;
-    for (let y = 0; y < rows; y += 1) {
-      const v = y / denomY;
-      const by = (y & 7) * 8;
-      const rowOff = y * cols;
-      const gy = y % gridSpacing;
-      const waveHeight = 0.8 + 0.03 * Math.sin(t * 0.85) + 0.02 * Math.cos(y * 0.08);
-
-      for (let x = 0; x < cols; x += 1) {
-        const idx = rowOff + x;
-        const threshold = BAYER8[by + (x & 7)];
-        const u = x / denomX;
-        let col32 = paper32;
-
-        // Subtle '+' crosshairs echoing the mascot's studio grid.
-        const gx = x % gridSpacing;
-        if (
-          (gx === 6 && gy >= 5 && gy <= 7) ||
-          (gy === 6 && gx >= 5 && gx <= 7)
-        ) {
-          col32 = gridDot32;
-        }
-
-        // Subtle animated bottom halftone floor horizon.
-        const floorRidge = waveHeight + Math.sin(u * 7.0 + t * 0.6) * 0.025;
-        if (v > floorRidge) {
-          const d = Math.min(1, (v - floorRidge) / (1 - floorRidge + 0.01));
-          const density = 0.08 + d * 0.48;
-          if (threshold < density) col32 = wave32;
-        }
-
-        // Giant dithered "404" watermark behind the mascot.
-        if (glyphMask[idx]) {
-          const shimmer = 0.5 + 0.5 * Math.sin(t * 1.1 + u * 5.2 - v * 3.0);
-          const density = 0.34 + shimmer * 0.24;
-          if (threshold < density) {
-            col32 = density - threshold < 0.11 ? glyphEdge32 : glyph32;
-          }
-        }
-
-        // Click hop radial dither ring pulse.
-        if (hopActive) {
-          const dx = (u - 0.5) * (cols / rows);
-          const dy = v - 0.82;
-          const dist = Math.hypot(dx, dy);
-          const ringR = hopPhase * 0.65;
-          const band = Math.abs(dist - ringR);
-          if (band < 0.045 && threshold < (1 - hopPhase) * 0.85) {
-            col32 = accent32;
-          }
-        }
-
-        buf32[idx] = col32;
-      }
-    }
-
-    // 2. Dithered elliptical ground shadow beneath the mascot's feet.
-    const footY = Math.round(rows * 0.83);
-    const shadowScale = 1 - Math.min(0.32, (hopLift + Math.max(0, idleBob)) / (rows * 0.32));
-    const shadowRx = Math.max(10, Math.round(cols * 0.14 * shadowScale));
-    const shadowRy = Math.max(3, Math.round(rows * 0.038 * shadowScale));
-    const centerX = Math.round(cols * 0.5);
-
-    for (let dy = -shadowRy; dy <= shadowRy; dy += 1) {
-      const py = footY + dy;
+  const drawShadow = (cx, cy, rx, ry, intensity) => {
+    const { shadow32 } = palette;
+    for (let dy = -ry; dy <= ry; dy += 1) {
+      const py = cy + dy;
       if (py < 0 || py >= rows) continue;
       const by = (py & 7) * 8;
       const rowOff = py * cols;
-      for (let dx = -shadowRx; dx <= shadowRx; dx += 1) {
-        const px = centerX + dx;
+      for (let dx = -rx; dx <= rx; dx += 1) {
+        const px = cx + dx;
         if (px < 0 || px >= cols) continue;
-        const dist = Math.hypot(dx / shadowRx, dy / shadowRy);
+        const dist = Math.hypot(dx / rx, dy / ry);
         if (dist > 1) continue;
-        const density = (1 - dist * dist) * 0.72 * shadowScale;
+        const density = (1 - dist * dist) * intensity;
         if (BAYER8[by + (px & 7)] < density) {
           buf32[rowOff + px] = shadow32;
         }
       }
     }
+  };
 
-    // 3. Ordered 8×8 Bayer dithered mascot sprite.
+  const render = (t) => {
+    if (!cols || !rows || !buf32 || !baseBg32 || !glyphMask) return;
+
+    // 1. Copy precomputed fullscreen studio '+' grid + dithered horizon in one memcpy.
+    buf32.set(baseBg32);
+
+    const { glyphCore32, glyphMid32, accent32 } = palette;
+    const { mascotX, footY, glyphCenterX } = layout;
+
+    // 2. Subtle elliptical ground shadow under the giant "404" so it shares the floor with the mascot.
+    if (!portrait && glyphBox.maxX > glyphBox.minX) {
+      const gRx = Math.round((glyphBox.maxX - glyphBox.minX) * 0.44);
+      const gRy = Math.max(3, Math.round(rows * 0.025));
+      drawShadow(Math.round(glyphCenterX), footY + 1, gRx, gRy, 0.36);
+    }
+
+    // 3. Monumental Bayer-dithered "404" in the mascot's line of sight (only iterating glyph bbox!).
+    if (glyphBox.maxX >= glyphBox.minX) {
+      const spanX = Math.max(glyphBox.maxX - glyphBox.minX, 1);
+      const spanY = Math.max(glyphBox.maxY - glyphBox.minY, 1);
+      for (let y = glyphBox.minY; y <= glyphBox.maxY; y += 1) {
+        const by = (y & 7) * 8;
+        const rowOff = y * cols;
+        const vLocal = (y - glyphBox.minY) / spanY;
+        for (let x = glyphBox.minX; x <= glyphBox.maxX; x += 1) {
+          const idx = rowOff + x;
+          if (!glyphMask[idx]) continue;
+          const uLocal = (x - glyphBox.minX) / spanX;
+          const threshold = BAYER8[by + (x & 7)];
+          const wave = 0.5 + 0.5 * Math.sin(t * 1.15 + uLocal * 4.5 - vLocal * 2.8);
+          // Dense tactile Bayer halftone on the giant 404 with an accent rim glow.
+          const density = 0.64 + 0.24 * (1 - vLocal * 0.45) + 0.1 * wave;
+          if (threshold < density) {
+            buf32[idx] = (density - threshold < 0.16) ? glyphMid32 : glyphCore32;
+          }
+        }
+      }
+    }
+
+    // 4. Mascot hop physics + subtle curious breathing bob.
+    const hopActive = hopAge < 0.72;
+    const hopPhase = hopActive ? hopAge / 0.72 : 0;
+    const hopLift = hopActive ? Math.sin(hopPhase * Math.PI) * rows * 0.1 : 0;
+    const idleBob = reduceMotion ? 0 : Math.sin(t * 2.1) * 1.4;
+    const liftPx = Math.round(hopLift + idleBob);
+
+    // Click hop radial dither ring around mascot feet.
+    if (hopActive) {
+      const ringR = hopPhase * Math.min(cols, rows) * 0.36;
+      const band = Math.max(3, Math.round(rows * 0.025));
+      const minY = Math.max(0, Math.round(footY - ringR - band));
+      const maxY = Math.min(rows - 1, Math.round(footY + ringR + band));
+      const minX = Math.max(0, Math.round(mascotX - ringR - band));
+      const maxX = Math.min(cols - 1, Math.round(mascotX + ringR + band));
+      for (let y = minY; y <= maxY; y += 1) {
+        const by = (y & 7) * 8;
+        const rowOff = y * cols;
+        for (let x = minX; x <= maxX; x += 1) {
+          const dist = Math.hypot(x - mascotX, (y - footY) * 1.5);
+          if (Math.abs(dist - ringR) < band && BAYER8[by + (x & 7)] < (1 - hopPhase) * 0.85) {
+            buf32[rowOff + x] = accent32;
+          }
+        }
+      }
+    }
+
+    // 5. Mascot ground shadow.
+    const shadowScale = 1 - Math.min(0.32, (hopLift + Math.max(0, idleBob)) / (rows * 0.28));
+    const shadowRx = Math.max(10, Math.round((sprite ? (sprite.maxX - sprite.minX) * 0.44 : cols * 0.08) * shadowScale));
+    const shadowRy = Math.max(3, Math.round(rows * 0.026 * shadowScale));
+    drawShadow(mascotX, footY, shadowRx, shadowRy, 0.65 * shadowScale);
+
+    // 6. Ordered 8×8 Bayer dithered mascot looking across at the "404".
     if (sprite) {
       const sw = sprite.maxX - sprite.minX + 1;
       const sh = sprite.maxY - sprite.minY + 1;
-      const originX = Math.round(centerX - sw / 2);
+      const originX = Math.round(mascotX - sw / 2);
       const originY = Math.round(footY - sh + 2 - liftPx);
       const rampMax = MASCOT_BLUE_RAMP.length - 1;
 
@@ -439,7 +500,8 @@ export function initNotFoundSignal(canvas) {
     const delta = Math.min((now - last) / 1000, 0.1);
     last = now;
     carry += delta;
-    if (carry < 1 / 30) return;
+    // Cap at 20fps: crisp retro halftone feel and feather-light on phones & low-end PCs.
+    if (carry < 1 / 20) return;
     time += carry;
     if (hopAge < 10) hopAge += carry;
     carry = 0;
@@ -487,6 +549,7 @@ export function initNotFoundSignal(canvas) {
       return;
     }
     palette = readThemePalette();
+    rebuildStaticBg();
     if (!running) render(time);
   };
   window.addEventListener('thijnperd:themechange', onThemeChange);
