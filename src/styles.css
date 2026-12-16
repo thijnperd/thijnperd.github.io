@@ -2435,7 +2435,7 @@ html[data-phase="dawn"] .ts__end--bottom {
 
 .mascot-cameo--peeking {
   position: absolute;
-  bottom: 100%;
+  bottom: calc(100% - 1px);
   right: clamp(1.5rem, 7vw, 6.5rem);
   width: clamp(6.5rem, 11vw, 9.5rem);
   height: clamp(4.25rem, 7.2vw, 6.2rem);

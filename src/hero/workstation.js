@@ -31,18 +31,18 @@ const COLORS = {
   teaTagInk: '#7d3a22',
 };
 
-// Smooth Time-of-Day color ramp for the 3D sitting mascot plushie on the desk,
-// synchronized with adaptiveUI.js so it shifts across dawn, day, dusk, and midnight.
+// Smooth Time-of-Day color ramp for Little Pierre on the desk, matching the
+// site's muted editorial CSS tokens across dawn, daylight, dusk, and midnight.
 const MASCOT_TOD_STOPS = [
-  { t: 0.0, body: new THREE.Color('#3b84f7'), spec: new THREE.Color('#9ec6ff'), mouth: new THREE.Color('#102b6e') },
-  { t: 0.16, body: new THREE.Color('#7484f5'), spec: new THREE.Color('#bfc7ff'), mouth: new THREE.Color('#20276e') },
-  { t: 0.275, body: new THREE.Color('#d44d74'), spec: new THREE.Color('#f7acc2'), mouth: new THREE.Color('#5a142c') },
-  { t: 0.36, body: new THREE.Color('#2b7ef0'), spec: new THREE.Color('#93c2ff'), mouth: new THREE.Color('#0e2d6e') },
-  { t: 0.5, body: new THREE.Color('#199c7c'), spec: new THREE.Color('#8ee8cf'), mouth: new THREE.Color('#073d30') },
-  { t: 0.66, body: new THREE.Color('#d48528'), spec: new THREE.Color('#f7cf92'), mouth: new THREE.Color('#59330a') },
-  { t: 0.76, body: new THREE.Color('#e05b2b'), spec: new THREE.Color('#ffb594'), mouth: new THREE.Color('#63200a') },
-  { t: 0.88, body: new THREE.Color('#568cf5'), spec: new THREE.Color('#aac8ff'), mouth: new THREE.Color('#152d6e') },
-  { t: 1.0, body: new THREE.Color('#3b84f7'), spec: new THREE.Color('#9ec6ff'), mouth: new THREE.Color('#102b6e') },
+  { t: 0.0, body: new THREE.Color('#4c7bc0'), spec: new THREE.Color('#b6d1f5'), mouth: new THREE.Color('#13243f') },
+  { t: 0.16, body: new THREE.Color('#6474b8'), spec: new THREE.Color('#c2c8ee'), mouth: new THREE.Color('#1d254a') },
+  { t: 0.275, body: new THREE.Color('#9e445e'), spec: new THREE.Color('#e3b8c0'), mouth: new THREE.Color('#3e1826') },
+  { t: 0.36, body: new THREE.Color('#2d6796'), spec: new THREE.Color('#a6c9e3'), mouth: new THREE.Color('#16334c') },
+  { t: 0.5, body: new THREE.Color('#1d725f'), spec: new THREE.Color('#9dcbbd'), mouth: new THREE.Color('#0c332b') },
+  { t: 0.66, body: new THREE.Color('#8e6022'), spec: new THREE.Color('#dec59a'), mouth: new THREE.Color('#3b280e') },
+  { t: 0.76, body: new THREE.Color('#a04620'), spec: new THREE.Color('#e5b493'), mouth: new THREE.Color('#471e0f') },
+  { t: 0.88, body: new THREE.Color('#5a7fc2'), spec: new THREE.Color('#b8cef2'), mouth: new THREE.Color('#182a4c') },
+  { t: 1.0, body: new THREE.Color('#4c7bc0'), spec: new THREE.Color('#b6d1f5'), mouth: new THREE.Color('#13243f') },
 ];
 const _mascotBody = new THREE.Color();
 const _mascotSpec = new THREE.Color();
