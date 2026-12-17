@@ -85,6 +85,7 @@ export function getStoredTimeOfDay() {
 
 export function storeTimeOfDay(value) {
   try {
+    if (value === null) return sessionStorage.removeItem(TIME_STORAGE_KEY);
     const clamped = Math.min(Math.max(Number(value) || 0, 0), 1);
     sessionStorage.setItem(TIME_STORAGE_KEY, String(clamped));
   } catch {
@@ -120,6 +121,32 @@ function compileStops(stops) {
 const LIGHT_RGB = compileStops(LIGHT_STOPS);
 const DARK_MORNING_RGB = compileStops(DARK_MORNING_STOPS);
 const DARK_EVENING_RGB = compileStops(DARK_EVENING_STOPS);
+
+// A continuous sky across the day/night boundary. Only text polarity changes
+// at the contrast crossover. Interpolating black through gray to white would
+// make the copy disappear midway through the transition.
+const twilight = [
+  [.70, '#e9ddc9'], [.75, '#edccaa'], [.781, '#daaa94'],
+  [.81, '#b48a86'], [.837, '#856f80'], [.862, '#574b64'],
+  [.892, '#302d46'], [.92, '#181b30'], [.96, '#090d14']
+].map(([t, color]) => ({t, paper:hexToRgb(color)}));
+
+function readable(color, luminance, dark) {
+  const result = {...color};
+  for (let i=0; i<10; i++) {
+    const value = relativeLight(result);
+    if ((Math.max(value,luminance)+.05)/(Math.min(value,luminance)+.05) >= 4.5) break;
+    for (const channel of ['r','g','b']) {
+      result[channel] = Math.round(result[channel]*.6 + (dark ? 102 : 0));
+    }
+  }
+  return result;
+}
+
+function relativeLight({r,g,b}) {
+  const linear = c => c <= 10 ? c/3294.6 : ((c/255+.055)/1.055)**2.4;
+  return .2126*linear(r)+.7152*linear(g)+.0722*linear(b);
+}
 
 function samplePair(stops, key, t) {
   let index = 0;
@@ -165,6 +192,7 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
   const { signal } = controller;
 
   let activePhase = 'day';
+  const storyClock = !!document.querySelector('[data-sky-clock]');
   let currentClock = formatLocalClock();
   let lastPhase = '';
   let lastScheme = '';
@@ -182,6 +210,7 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
   }
 
   function refreshClock() {
+    if (storyClock) return;
     const next = formatLocalClock();
     if (next === currentClock) return;
     currentClock = next;
@@ -210,17 +239,23 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
   function update(t) {
     const value = Math.min(Math.max(Number(t) || 0, 0), 1);
     liveTimeOfDay = value;
-    const scheme = value >= 0.24 && value < 0.80 ? 'day' : 'night';
+    const dusk = value >= .70;
+    const paper = samplePair(dusk ? twilight : value < .24 ? DARK_MORNING_RGB : LIGHT_RGB, 'paper', value);
+    const luminance = relativeLight(paper);
+    const scheme = value >= .24 && luminance >= .179 ? 'day' : 'night';
     const stops = scheme === 'day'
       ? LIGHT_RGB
       : value < 0.24
         ? DARK_MORNING_RGB
         : DARK_EVENING_RGB;
 
-    const ink = samplePair(stops, 'ink', value);
-    const paper = samplePair(stops, 'paper', value);
-    const accent = samplePair(stops, 'accent', value);
-    const muted = samplePair(stops, 'muted', value);
+    const foreground = key => {
+      const color = samplePair(stops,key,value);
+      return dusk ? readable(color,luminance,scheme === 'night') : color;
+    };
+    const ink = foreground('ink');
+    const accent = foreground('accent');
+    const muted = foreground('muted');
     const selBg = samplePair(stops, 'selBg', value);
     const selFg = samplePair(stops, 'selFg', value);
     const portraitHi = samplePair(stops, 'portraitHi', value);
@@ -250,6 +285,15 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
       scheme,
     ].join(',');
 
+    // The clock still advances when consecutive minutes share a palette.
+    if (storyClock) {
+      const minutes = Math.round(value * 1440);
+      const next = String(Math.floor(minutes / 60)).padStart(2,'0') + ':' + String(minutes % 60).padStart(2,'0');
+      if (currentClock !== next) {
+        currentClock = next;
+        syncClockNodes();
+      }
+    }
     if (key === lastKey) return;
     lastKey = key;
 

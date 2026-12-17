@@ -64,6 +64,7 @@ export function initWorkCarousel() {
     }
     if (prevBtn) prevBtn.disabled = active <= 0;
     if (nextBtn) nextBtn.disabled = active >= count - 1;
+    root.dispatchEvent(new CustomEvent('projectchange', { detail: active }));
   };
 
   const renderAt = (progress) => {
@@ -118,6 +119,9 @@ export function initWorkCarousel() {
 
   const scrollToIndex = (idx, instant = false) => {
     const target = Math.max(0, Math.min(count - 1, idx));
+    if (!instant && !root.dispatchEvent(new CustomEvent('projectrequest', {
+      detail:target, cancelable:true
+    }))) return;
     const stepPx = getStepPx();
     scroller.scrollTo({
       left: Math.round(target * stepPx),
@@ -126,11 +130,26 @@ export function initWorkCarousel() {
     syncDetails(target);
   };
 
-  scroller.addEventListener('scroll', scheduleRender, { passive: true, signal });
+  let vertical = false;
+  root.addEventListener('projectprogress', ({ detail }) => {
+    vertical = detail !== null;
+    if (vertical) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      renderAt(detail);
+    } else {
+      scrollToIndex(active, true);
+      scheduleRender();
+    }
+  }, { signal });
+  scroller.addEventListener('scroll', () => {
+    if (!vertical) scheduleRender();
+  }, { passive: true, signal });
 
   // Shift+wheel or horizontal wheel scrolls smoothly; vertical mouse wheel stays free for page scroll
   // unless user holds Shift or uses a horizontal trackpad/wheel gesture.
   scroller.addEventListener('wheel', (event) => {
+    if (vertical) return;
     if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return; // let native horizontal scroll run
     if (event.shiftKey && Math.abs(event.deltaY) > 0) {
       event.preventDefault();
@@ -172,6 +191,7 @@ export function initWorkCarousel() {
         id: event.pointerId,
         startX: event.clientX,
         startScroll: scroller.scrollLeft,
+        startIndex: active,
         moved: false,
       };
       scroller.classList.add('is-dragging');
@@ -182,18 +202,20 @@ export function initWorkCarousel() {
       const dx = event.clientX - drag.startX;
       if (Math.abs(dx) > 6) drag.moved = true;
       if (drag.moved) {
-        scroller.scrollLeft = drag.startScroll - dx * 1.15;
+        if (vertical) {
+          renderAt(Math.max(0, Math.min(count - 1, drag.startIndex - dx / getStepPx())));
+        } else scroller.scrollLeft = drag.startScroll - dx * 1.15;
       }
     }, { passive: true, signal });
 
     const finishDrag = (event) => {
       if (!drag || event.pointerId !== drag.id) return;
-      const { moved } = drag;
+      const { moved, startIndex, startX } = drag;
       drag = null;
       scroller.classList.remove('is-dragging');
       if (moved) {
         suppressClickUntil = performance.now() + 200;
-        scrollToIndex(Math.round(getProgress()));
+        scrollToIndex(vertical ? startIndex + Math.round((startX-event.clientX)/getStepPx()) : Math.round(getProgress()));
       }
     };
 
@@ -216,7 +238,7 @@ export function initWorkCarousel() {
 
   const ro = 'ResizeObserver' in window
     ? new ResizeObserver(() => {
-      renderAt(getProgress());
+      if (!vertical) renderAt(getProgress());
     })
     : null;
   if (ro) ro.observe(scroller);

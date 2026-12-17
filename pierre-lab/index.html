@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Pierre · Motion lab</title>
+<link rel="stylesheet" href="./lab.css">
+</head>
+<body>
+<header>
+  <h1><span class="mark" aria-hidden="true"></span>Little Pierre</h1>
+  <small>Motion lab</small>
+  <button id="sheet">Reference sheet ↗</button>
+</header>
+<main>
+<section>
+  <div id="stage">
+    <canvas aria-label="Little Pierre 3D preview"></canvas>
+    <div class="caption"><b id="take">01 / Idle</b><span id="hint">↔ Drag to rotate</span></div>
+    <div id="reference" hidden></div>
+    <p id="error" hidden>WebGL 2 couldn’t start. Enable hardware acceleration or try another browser.</p>
+  </div>
+  <div class="transport">
+    <button id="play" aria-label="Pause">Ⅱ</button>
+    <input id="frame" type="range" min="0" max="1000" value="0" aria-label="Animation position">
+    <output id="time"></output>
+    <select id="speed" aria-label="Playback speed">
+      <option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option>
+    </select>
+  </div>
+</section>
+<aside>
+  <div class="row"><h2>Controls</h2><button id="reset">↺ Reset</button></div>
+  <fieldset><legend>Animation</legend><div id="motion"></div></fieldset>
+  <fieldset><legend>Expression</legend><div id="face"></div></fieldset>
+  <fieldset><legend>Lighting</legend><div id="light"></div></fieldset>
+  <fieldset><legend>Surface</legend><div id="style"></div></fieldset>
+  <label>Bayer intensity <output id="amountVal"></output><input id="amount" type="range" value="40"></label>
+  <label>Pixel size <output id="pixelVal"></output><input id="pixel" min="1" max="9" type="range" value="5"></label>
+  <label>Rotation <output id="angleVal"></output><input id="angle" min="-180" max="180" type="range" value="12"></label>
+  <button id="compare" aria-pressed="false">Compare with original</button>
+</aside>
+</main>
+<dialog><button id="close">Close ×</button><img src="/Little%20Pierre/Mascot-stylesheet.jpeg" alt="Little Pierre turnaround and poses"></dialog>
+<script type="module" src="./lab.js"></script>
+</body></html>

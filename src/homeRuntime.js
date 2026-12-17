@@ -7,6 +7,7 @@ import {
   storeTimeOfDay,
 } from './ui/adaptiveUI.js';
 import { initSite } from './ui/site.js';
+import { mountChapters } from './pierre/chapters.js';
 import { initAnalytics, track } from './analytics.js';
 
 const PHASE_PRESETS = { dawn: 0.275, day: 0.5, dusk: 0.76, night: 0.96 };
@@ -34,6 +35,8 @@ export function initHomeRuntime({ isSwap = false } = {}) {
   let heroRequested = false;
   let destroyed = false;
   let currentTarget = initialTime;
+  let followDay = getStoredTimeOfDay() === null;
+  let storyTime = .275;
 
   let resolveReady;
   const ready = new Promise((resolve) => {
@@ -50,7 +53,11 @@ export function initHomeRuntime({ isSwap = false } = {}) {
   function setTime(next, { immediate = false, persist = true } = {}) {
     const clamped = Math.min(Math.max(Number(next) || 0, 0), 1);
     currentTarget = clamped;
-    if (persist) storeTimeOfDay(clamped);
+    if (persist) {
+      followDay = false;
+      document.querySelector('.story-clock')?.setAttribute('aria-pressed','false');
+      storeTimeOfDay(clamped);
+    }
     if (slider) slider.setValue(clamped);
     if (hSlider) hSlider.setValue(clamped);
     if (hero) {
@@ -88,6 +95,11 @@ export function initHomeRuntime({ isSwap = false } = {}) {
       };
       hero.setTimeOfDay(currentTarget, { immediate: true });
       hero.start();
+      if (!hero.reducedMotion) {
+        import('./pierre/journey.js').then(({ mountJourney }) => {
+          if (!destroyed && hero) mountJourney(hero, signal);
+        }).catch(error => console.warn('[Pierre] Keeping static cameos', error));
+      }
       root.classList.add('has-webgl');
       root.classList.remove('is-booting');
       // Wait one rAF so the WebGL canvas has painted its first frame.
@@ -123,6 +135,16 @@ export function initHomeRuntime({ isSwap = false } = {}) {
     /* mobile horizontal slider falls back silently */
   }
 
+  mountChapters(signal, () => {
+    followDay = true;
+    storeTimeOfDay(null);
+    setTime(storyTime, { immediate:true, persist:false });
+  }, followDay, value => {
+    storyTime = value;
+    if (followDay && Math.abs(currentTarget - value) > .0005) {
+      setTime(value, { immediate:true, persist:false });
+    }
+  });
   const saveData = navigator.connection && navigator.connection.saveData === true;
 
   if (saveData) {

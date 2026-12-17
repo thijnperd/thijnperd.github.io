@@ -1,3 +1,4 @@
+import { makePierre } from '../pierre/pierre.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -30,38 +31,6 @@ const COLORS = {
   teaTag: '#e0c3a4',
   teaTagInk: '#7d3a22',
 };
-
-// Smooth Time-of-Day color ramp for Little Pierre on the desk, matching the
-// site's muted editorial CSS tokens across dawn, daylight, dusk, and midnight.
-const MASCOT_TOD_STOPS = [
-  { t: 0.0, body: new THREE.Color('#4c7bc0'), spec: new THREE.Color('#b6d1f5'), mouth: new THREE.Color('#13243f') },
-  { t: 0.16, body: new THREE.Color('#6474b8'), spec: new THREE.Color('#c2c8ee'), mouth: new THREE.Color('#1d254a') },
-  { t: 0.275, body: new THREE.Color('#9e445e'), spec: new THREE.Color('#e3b8c0'), mouth: new THREE.Color('#3e1826') },
-  { t: 0.36, body: new THREE.Color('#2d6796'), spec: new THREE.Color('#a6c9e3'), mouth: new THREE.Color('#16334c') },
-  { t: 0.5, body: new THREE.Color('#1d725f'), spec: new THREE.Color('#9dcbbd'), mouth: new THREE.Color('#0c332b') },
-  { t: 0.66, body: new THREE.Color('#8e6022'), spec: new THREE.Color('#dec59a'), mouth: new THREE.Color('#3b280e') },
-  { t: 0.76, body: new THREE.Color('#a04620'), spec: new THREE.Color('#e5b493'), mouth: new THREE.Color('#471e0f') },
-  { t: 0.88, body: new THREE.Color('#5a7fc2'), spec: new THREE.Color('#b8cef2'), mouth: new THREE.Color('#182a4c') },
-  { t: 1.0, body: new THREE.Color('#4c7bc0'), spec: new THREE.Color('#b6d1f5'), mouth: new THREE.Color('#13243f') },
-];
-const _mascotBody = new THREE.Color();
-const _mascotSpec = new THREE.Color();
-const _mascotMouth = new THREE.Color();
-
-function sampleMascotTod(t) {
-  const clamped = THREE.MathUtils.clamp(Number.isFinite(t) ? t : 0.5, 0, 1);
-  let idx = 0;
-  for (let i = 0; i < MASCOT_TOD_STOPS.length - 1; i += 1) {
-    if (clamped >= MASCOT_TOD_STOPS[i].t) idx = i;
-  }
-  const a = MASCOT_TOD_STOPS[idx];
-  const b = MASCOT_TOD_STOPS[Math.min(idx + 1, MASCOT_TOD_STOPS.length - 1)];
-  const span = Math.max(b.t - a.t, 0.0001);
-  const u = smoothUnit((clamped - a.t) / span);
-  _mascotBody.lerpColors(a.body, b.body, u);
-  _mascotSpec.lerpColors(a.spec, b.spec, u);
-  _mascotMouth.lerpColors(a.mouth, b.mouth, u);
-}
 
 // The cup holds espresso in the morning/day, then switches to a tall rooibos
 // tea mug from dusk through the night.
@@ -1445,183 +1414,16 @@ function createMascotPlush(hitMat) {
   mascot.rotation.y = LAYOUT.mascot.ry;
   mascot.scale.setScalar(0.9);
 
-  const plushRig = new THREE.Group();
-  mascot.add(plushRig);
-
-  // Soft matte-velvet plush material whose hue adapts live to the time of day.
-  const plushMat = new THREE.MeshPhongMaterial({
-    color: '#1d725f',
-    emissive: '#1d725f',
-    emissiveIntensity: 0.04,
-    specular: '#9dcbbd',
-    shininess: 18,
-  });
-  const eyeMat = new THREE.MeshPhongMaterial({
-    color: '#f8fcff',
-    specular: '#ffffff',
-    shininess: 68,
-  });
-  const smileMat = new THREE.MeshLambertMaterial({ color: '#0c332b' });
-  const shadesFrameMat = new THREE.MeshPhongMaterial({
-    color: '#1b1f24',
-    specular: '#6c7682',
-    shininess: 48,
-  });
-  const shadesLensMat = new THREE.MeshPhongMaterial({
-    color: '#0b0e12',
-    specular: '#b8c8dc',
-    shininess: 95,
-  });
-
-  // Slightly sleeker oblong sitting bean/pill plush body — still softly plump at the base.
-  const bodyProfile = [
-    [0.0001, 0.0],
-    [0.060, 0.0],
-    [0.080, 0.016],
-    [0.090, 0.048],
-    [0.088, 0.092],
-    [0.080, 0.142],
-    [0.075, 0.194],
-    [0.071, 0.232],
-    [0.058, 0.260],
-    [0.034, 0.278],
-    [0.0001, 0.285],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const bodyGeo = new THREE.LatheGeometry(bodyProfile, 28);
-  const body = new THREE.Mesh(bodyGeo, plushMat);
-  body.scale.set(1.0, 1.0, 0.96);
-  body.rotation.x = -0.06; // subtle cozy seated lean
-  plushRig.add(body);
-
-  // Two cozy sitting feet sticking forward-outward on the desk.
-  const footGeo = new THREE.CapsuleGeometry(0.025, 0.044, 6, 14);
-  for (const side of [-1, 1]) {
-    const foot = new THREE.Mesh(footGeo, plushMat);
-    foot.position.set(side * 0.056, 0.030, 0.074);
-    foot.rotation.set(Math.PI * 0.34, side * 0.36, side * -0.14);
-    plushRig.add(foot);
-  }
-
-  // Five swappable 3D expressions (toggled on click with random face + wobble).
-  const faces = [];
-
-  // Shared geometries for mouths and eyes.
-  const pillEyeGeo = new THREE.CapsuleGeometry(0.0132, 0.027, 6, 12);
-  const arcEyeGeo = new THREE.TorusGeometry(0.013, 0.0048, 6, 14, Math.PI * 0.86);
-  const smileGeo = new THREE.TorusGeometry(0.0125, 0.0032, 6, 14, Math.PI * 0.82);
-  const openMouthGeo = new THREE.CircleGeometry(0.0145, 14, Math.PI, Math.PI);
-
-  // Face 0: Classic smile
-  const faceSmile = new THREE.Group();
-  for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(pillEyeGeo, eyeMat);
-    eye.position.set(side * 0.027, 0.196, 0.059);
-    eye.scale.set(1, 1, 0.56);
-    eye.rotation.set(-0.08, side * 0.24, 0);
-    faceSmile.add(eye);
-  }
-  const smile0 = new THREE.Mesh(smileGeo, smileMat);
-  smile0.position.set(0, 0.163, 0.069);
-  smile0.rotation.set(-0.08, 0, Math.PI + 0.28);
-  faceSmile.add(smile0);
-  plushRig.add(faceSmile);
-  faces.push(faceSmile);
-
-  // Face 1: Happy laughing (^ ^ eyes + open grin)
-  const faceHappy = new THREE.Group();
-  for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(arcEyeGeo, eyeMat);
-    eye.position.set(side * 0.028, 0.195, 0.060);
-    eye.rotation.set(-0.08, side * 0.24, 0.22);
-    faceHappy.add(eye);
-  }
-  const mouthHappy = new THREE.Mesh(openMouthGeo, smileMat);
-  mouthHappy.position.set(0, 0.168, 0.070);
-  mouthHappy.rotation.set(-0.08, 0, 0);
-  faceHappy.add(mouthHappy);
-  faceHappy.visible = false;
-  plushRig.add(faceHappy);
-  faces.push(faceHappy);
-
-  // Face 2: Confused squint (half-closed left eye + tall right eye + puzzled frown)
-  const faceConfused = new THREE.Group();
-  const squintEye = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.010, 6, 10), eyeMat);
-  squintEye.position.set(-0.027, 0.192, 0.060);
-  squintEye.scale.set(1.12, 0.72, 0.56);
-  squintEye.rotation.set(-0.08, -0.24, 0.18);
-  faceConfused.add(squintEye);
-  const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.022, 4, 8), plushMat);
-  brow.position.set(-0.027, 0.205, 0.063);
-  brow.rotation.set(-0.08, -0.24, Math.PI * 0.5 + 0.22);
-  faceConfused.add(brow);
-  const wideEye = new THREE.Mesh(pillEyeGeo, eyeMat);
-  wideEye.position.set(0.027, 0.200, 0.059);
-  wideEye.scale.set(1, 1.08, 0.56);
-  wideEye.rotation.set(-0.08, 0.24, 0);
-  faceConfused.add(wideEye);
-  const frown = new THREE.Mesh(smileGeo, smileMat);
-  frown.position.set(0, 0.155, 0.069);
-  frown.rotation.set(-0.08, 0, 0.28);
-  faceConfused.add(frown);
-  faceConfused.visible = false;
-  plushRig.add(faceConfused);
-  faces.push(faceConfused);
-
-  // Face 3: Cozy sleepy (downward curved closed eyes + soft tiny smile)
-  const faceSleepy = new THREE.Group();
-  for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(arcEyeGeo, eyeMat);
-    eye.position.set(side * 0.027, 0.197, 0.060);
-    eye.rotation.set(-0.08, side * 0.24, Math.PI + 0.22);
-    faceSleepy.add(eye);
-  }
-  const smileSleepy = new THREE.Mesh(smileGeo, smileMat);
-  smileSleepy.position.set(0, 0.163, 0.069);
-  smileSleepy.scale.setScalar(0.84);
-  smileSleepy.rotation.set(-0.08, 0, Math.PI + 0.28);
-  faceSleepy.add(smileSleepy);
-  faceSleepy.visible = false;
-  plushRig.add(faceSleepy);
-  faces.push(faceSleepy);
-
-  // Face 4: Cool sunglasses + cheerful grin
-  const faceCool = new THREE.Group();
-  const frameGeo = new RoundedBoxGeometry(0.036, 0.027, 0.009, 2, 0.004);
-  const lensGeo = new RoundedBoxGeometry(0.029, 0.020, 0.006, 2, 0.003);
-  const armGeo = new THREE.BoxGeometry(0.005, 0.007, 0.058);
-  for (const side of [-1, 1]) {
-    const frame = new THREE.Mesh(frameGeo, shadesFrameMat);
-    frame.position.set(side * 0.026, 0.197, 0.068);
-    frame.rotation.set(-0.08, side * 0.18, 0);
-    faceCool.add(frame);
-
-    const lens = new THREE.Mesh(lensGeo, shadesLensMat);
-    lens.position.set(side * 0.026, 0.197, 0.071);
-    lens.rotation.set(-0.08, side * 0.18, 0);
-    faceCool.add(lens);
-
-    const arm = new THREE.Mesh(armGeo, shadesFrameMat);
-    arm.position.set(side * 0.062, 0.198, 0.039);
-    arm.rotation.set(-0.08, side * -0.18, 0);
-    faceCool.add(arm);
-  }
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.006, 0.008), shadesFrameMat);
-  bridge.position.set(0, 0.201, 0.070);
-  bridge.rotation.x = -0.08;
-  faceCool.add(bridge);
-  const mouthCool = new THREE.Mesh(openMouthGeo, smileMat);
-  mouthCool.position.set(0, 0.165, 0.069);
-  mouthCool.rotation.set(-0.08, 0, 0);
-  faceCool.add(mouthCool);
-  faceCool.visible = false;
-  plushRig.add(faceCool);
-  faces.push(faceCool);
-
+  // Attach the same rig as the motion lab directly to the desk, in scene units.
+  const body = new THREE.Group();
+  body.scale.setScalar(.105);
+  mascot.add(body);
+  const pose = makePierre(body);
   const hit = createHitProxy(new THREE.CylinderGeometry(0.115, 0.125, 0.30, 12), hitMat);
   hit.position.set(0, 0.15, 0.015);
   mascot.add(hit);
 
-  return { mascot, plushRig, plushMat, smileMat, faces };
+  return { mascot, pose };
 }
 
 /* Orb: faceted core, fresnel glass shell, comet rings, satellites, halos */
@@ -2002,11 +1804,7 @@ export function createWorkstationGroup({
     teaGroup: mugParts.teaGroup,
     teaBody: mugParts.teaBody,
     teaTag: mugParts.teaTag,
-    mascotRig: mascotParts.plushRig,
-    mascotPlushMat: mascotParts.plushMat,
-    mascotSmileMat: mascotParts.smileMat,
-    mascotFaces: mascotParts.faces,
-    mascotFaceIndex: 0,
+    posePierre: mascotParts.pose,
     cupEspresso: 1,
     interact,
     screenAnchor: laptopParts.screenAnchor,
@@ -2034,12 +1832,7 @@ export function createWorkstationGroup({
       ringBoostCurrent: 1,
       orbPulse: 0,
       mugRecoil: 0,
-      mascotSquish: 0,
-      mascotRollDir: 1,
-      mascotRollAmp: 0.18,
-      mascotPitchAmp: 0.08,
-      mascotYawAmp: 0.12,
-      mascotFreq: 2.3,
+      celebrationStart: -Infinity,
       signatureFlash: 0,
       teaTagAngle: 0,
       teaTagVel: 0,
@@ -2087,20 +1880,7 @@ export function updateWorkstation(
     interact.mugPulse = 0;
   }
   if (interact.mascotPulse > 0) {
-    anim.mascotSquish = 1;
-    anim.mascotRollDir = Math.random() < 0.5 ? -1 : 1;
-    anim.mascotRollAmp = 0.16 + Math.random() * 0.12;
-    anim.mascotPitchAmp = (Math.random() - 0.45) * 0.22;
-    anim.mascotYawAmp = (Math.random() - 0.5) * 0.34;
-    anim.mascotFreq = 2.0 + Math.random() * 1.1;
-    if (workstation.mascotFaces && workstation.mascotFaces.length > 1) {
-      const n = workstation.mascotFaces.length;
-      const nextFace = (workstation.mascotFaceIndex + 1 + Math.floor(Math.random() * (n - 1))) % n;
-      workstation.mascotFaceIndex = nextFace;
-      for (let i = 0; i < n; i += 1) {
-        workstation.mascotFaces[i].visible = i === nextFace;
-      }
-    }
+    anim.celebrationStart = elapsed;
     interact.mascotPulse = 0;
   }
   if (interact.signaturePulse > 0) {
@@ -2110,38 +1890,16 @@ export function updateWorkstation(
 
   anim.orbPulse = Math.max(0, anim.orbPulse - dt * 1.9);
   anim.mugRecoil = Math.max(0, anim.mugRecoil - dt * 1.45);
-  anim.mascotSquish = Math.max(0, anim.mascotSquish - dt * 1.8);
   anim.signatureFlash = Math.max(0, anim.signatureFlash - dt * 2.2);
 
-  // Cute squishy plush bounce & live TOD color adaptation on the sitting mascot.
-  if (workstation.mascotPlushMat && atm) {
-    sampleMascotTod(atm.t);
-    workstation.mascotPlushMat.color.copy(_mascotBody);
-    workstation.mascotPlushMat.specular.copy(_mascotSpec);
-    workstation.mascotPlushMat.emissive.copy(_mascotBody);
-    workstation.mascotPlushMat.emissiveIntensity = 0.04 + night * 0.24;
-    if (workstation.mascotSmileMat) {
-      workstation.mascotSmileMat.color.copy(_mascotMouth);
-    }
-  }
-  if (workstation.mascotRig) {
-    const s = anim.mascotSquish;
-    if (s > 0.005) {
-      const w = Math.sin(s * Math.PI * 2.5) * s;
-      const sway = Math.sin(s * Math.PI * anim.mascotFreq) * s;
-      workstation.mascotRig.scale.set(1 + w * 0.13, 1 - w * 0.15, 1 + w * 0.13);
-      workstation.mascotRig.position.y = Math.sin(s * Math.PI) * s * 0.026;
-      workstation.mascotRig.rotation.set(
-        sway * anim.mascotPitchAmp,
-        Math.sin(s * Math.PI * 1.5) * s * anim.mascotYawAmp,
-        sway * anim.mascotRollDir * anim.mascotRollAmp,
-      );
-    } else {
-      workstation.mascotRig.scale.set(1, 1, 1);
-      workstation.mascotRig.position.y = 0;
-      workstation.mascotRig.rotation.set(0, 0, 0);
-    }
-  }
+  const celebration = (elapsed - anim.celebrationStart) / 2.4;
+  const celebrating = !interact.reducedMotion && celebration < 1;
+  workstation.posePierre(
+    celebrating ? 'Celebrate' : 'Idle',
+    interact.hoverPart === 'mascot' ? 'Curious' : 'Happy',
+    celebrating ? celebration : (elapsed / 4) % 1,
+    22
+  );
 
   // Smooth levitation & pointer-reactive tilt in wide view; settle completely
   // rock-steady when zoomed in (deskMotion -> 0) so close-up reading/typing never jitters.

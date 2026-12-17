@@ -5,42 +5,28 @@
 
 import { packRgba, readMascotTodPalette } from './mascotPalette.js';
 
-const BAYER8 = (() => {
-  const m2 = [0, 2, 3, 1];
-  const bayer = (n, x, y) => {
-    if (n === 2) return m2[(y & 1) * 2 + (x & 1)];
-    const h = n >> 1;
-    return 4 * bayer(h, x % h, y % h) + m2[((y / h) | 0) * 2 + ((x / h) | 0)];
-  };
-  const table = new Float32Array(64);
-  for (let y = 0; y < 8; y += 1) {
-    for (let x = 0; x < 8; x += 1) {
-      table[y * 8 + x] = (bayer(8, x, y) + 0.5) / 64;
-    }
-  }
-  return table;
-})();
+import { BAYER8 } from './bayer.js';
 
 const POSE_SRC = {
-  sitting: '/mascot-sitting.png',
-  happy: '/mascot-happy.png',
-  confused: '/mascot-confused.png',
-  sleeping: '/mascot-sleeping.png',
-  peeking: '/mascot-peeking.png',
-  hello: '/mascot-hello.png',
-  lean: '/mascot-lean.png',
-  reading: '/mascot-reading.png',
-  icon: '/mascot-icon.png',
-  study: '/mascot-study.png',
-  artist: '/mascot-artist.png',
-  detective: '/mascot-detective.png',
-  laptop: '/mascot-laptop.png',
-  stars: '/mascot-stars.png',
-  cool: '/mascot-cool.png',
-  w3plan: '/mascot-w3plan.png',
-  papersplease: '/mascot-papersplease.png',
-  cortex: '/mascot-cortex.png',
-  'dither-studio': '/mascot-dither-studio.png',
+  sitting: '/Little%20Pierre/mascot-sitting.png',
+  happy: '/Little%20Pierre/mascot-happy.png',
+  confused: '/Little%20Pierre/mascot-confused.png',
+  sleeping: '/Little%20Pierre/mascot-sleeping.png',
+  peeking: '/Little%20Pierre/mascot-peeking.png',
+  hello: '/Little%20Pierre/mascot-hello.png',
+  lean: '/Little%20Pierre/mascot-lean.png',
+  reading: '/Little%20Pierre/mascot-reading.png',
+  icon: '/Little%20Pierre/mascot-icon.png',
+  study: '/Little%20Pierre/mascot-study.png',
+  artist: '/Little%20Pierre/mascot-artist.png',
+  detective: '/Little%20Pierre/mascot-detective.png',
+  laptop: '/Little%20Pierre/mascot-laptop.png',
+  stars: '/Little%20Pierre/mascot-stars.png',
+  cool: '/Little%20Pierre/mascot-cool.png',
+  w3plan: '/Little%20Pierre/mascot-w3plan.png',
+  papersplease: '/Little%20Pierre/mascot-papersplease.png',
+  cortex: '/Little%20Pierre/mascot-cortex.png',
+  'dither-studio': '/Little%20Pierre/mascot-dither-studio.png',
 };
 
 const imageCache = new Map();
@@ -363,8 +349,7 @@ function paintCameo(canvas, sprite, palette) {
   ctx.putImageData(out, 0, 0);
 }
 
-export function initDitherMascots() {
-  const nodes = [...document.querySelectorAll('[data-dither-mascot]')];
+export function initDitherMascots(nodes = [...document.querySelectorAll('[data-dither-mascot]')]) {
   if (nodes.length === 0) return () => {};
 
   const entries = nodes.map((canvas) => ({
@@ -375,6 +360,7 @@ export function initDitherMascots() {
     dirty: true,
   }));
 
+  const byCanvas = new Map(entries.map(entry => [entry.canvas, entry]));
   let themeTimer = 0;
   let resizeRaf = 0;
 
@@ -403,6 +389,17 @@ export function initDitherMascots() {
       }
     });
   };
+
+  const changes = new MutationObserver(records => {
+    for (const { target } of records) {
+      const entry = byCanvas.get(target);
+      entry.dirty = true;
+      if (entry.visible) paintEntry(entry);
+    }
+  });
+  for (const canvas of nodes) changes.observe(canvas, {
+    attributes:true, attributeFilter:['data-dither-mascot']
+  });
 
   const paintVisible = () => {
     const palette = readMascotTodPalette();
@@ -465,6 +462,7 @@ export function initDitherMascots() {
     if (themeTimer) clearTimeout(themeTimer);
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     window.removeEventListener('thijnperd:themechange', onTheme);
+    changes.disconnect();
     if (io) io.disconnect();
     if (ro) ro.disconnect();
     else window.removeEventListener('resize', onResize);

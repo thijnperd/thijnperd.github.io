@@ -115,6 +115,7 @@ export class HeroScene {
     this.entrance = this.reducedMotion ? 1 : 0;
 
     this.atmosphere = createAtmosphereState();
+    this.storyZoom = 0;
     this.cameraBase = new THREE.Vector3(1.95, 1.95, 5.6);
     this.cameraLook = new THREE.Vector3(-0.75, 1.35, 0);
     this.compact = false;
@@ -192,8 +193,11 @@ export class HeroScene {
     const screen = new THREE.PointLight('#ffffff', 0, 8, 2);
     const core = new THREE.PointLight('#ffffff', 0, 8, 2);
     const notebookRead = new THREE.PointLight('#ffd7a8', 0, 2.6, 2);
-    this.scene.add(sun, sun.target, ambient, hemi, screen, core, notebookRead);
-    this.lights = { sun, ambient, hemi, screen, core, notebookRead };
+    // Cool reflected light from the water on the camera side of the desk.
+    const bounce = new THREE.DirectionalLight('#b8d7ff', 0);
+    bounce.position.set(4, 2, 6);
+    this.scene.add(sun, sun.target, ambient, hemi, screen, core, notebookRead, bounce);
+    this.lights = { sun, ambient, hemi, screen, core, notebookRead, bounce };
 
     const dpr = this.renderer.getPixelRatio();
 
@@ -317,6 +321,11 @@ export class HeroScene {
     );
     this._camLook.copy(this.cameraLook);
     let fov = this.baseFov;
+    if (this.storyZoom && !this.zoom.part && !this.reducedMotion) {
+      const focus = this.workstation.screenAnchor.getWorldPosition(this._zoomFocus);
+      this._camPos.lerp(focus, this.storyZoom * .42);
+      this._camLook.lerp(focus, this.storyZoom * .64);
+    }
 
     if (zoom > 0.0005 && this.zoom.part) {
       const z = zoom * zoom * (3 - 2 * zoom);
@@ -805,7 +814,7 @@ export class HeroScene {
     const basePx = (this.narrow ? 1.75 : 1.55) * (this._lastDpr || 1);
     const closePx = 1.0 * (this._lastDpr || 1);
     this.ditherPass.uniforms.uPixelSize.value = THREE.MathUtils.lerp(basePx, closePx, closeRead);
-    this.ditherPass.uniforms.uLevels.value = 14.0 + closeRead * 14.0;
+    this.ditherPass.uniforms.uLevels.value = 14.0 + closeRead * 14.0 + atm.night * 6.0;
     this.ditherPass.uniforms.uStrength.value = 0.8 - closeRead * 0.54;
     this.ditherPass.uniforms.uEdgePreserve.value = 0.72 + closeRead * 0.24;
     this.ditherPass.uniforms.uTime.value = motionTime;

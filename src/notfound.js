@@ -529,7 +529,7 @@ export function initNotFoundSignal(canvas) {
     build();
     render(time);
   };
-  mascotImg.src = '/mascot-confused.png';
+  mascotImg.src = '/Little%20Pierre/mascot-confused.png';
 
   build();
   render(time);

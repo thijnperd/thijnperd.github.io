@@ -32,6 +32,12 @@ const PAGE_OVERRIDES = {
     note: 'felt-tip on cotton paper',
     href: '#work',
   },
+  '03-chatgpt': {
+    scale: 1.0,
+    doodleDensity: 0.96,
+    caption: 'study 03 · ChatGPT',
+    note: 'interlocking loops',
+  },
 };
 
 export const PAGE_WIDTH = 640;

@@ -58,7 +58,7 @@ const DOME_FRAGMENT = /* glsl */ `
 
     // Tight cool silver-blue halo around the moon so the night sky stays deep.
     float moonAlign = max(dot(dir, normalize(uMoonDir)), 0.0);
-    float moonHalo = pow(moonAlign, 42.0) * 0.14 + pow(moonAlign, 140.0) * 0.18;
+    float moonHalo = pow(moonAlign, 62.0) * 0.055 + pow(moonAlign, 210.0) * 0.10;
     color += vec3(0.45, 0.64, 0.92) * moonHalo * uMoonGlowStrength;
 
     // Soft drifting procedural cloud wisps in the upper sky.

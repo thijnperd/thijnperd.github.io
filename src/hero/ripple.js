@@ -230,7 +230,8 @@ const fragmentShader = /* glsl */ `
     vec3 skyRefl = mix(uSky, uSkyMid, smoothstep(0.0, 0.28, reflY));
     skyRefl = mix(skyRefl, uSkyTop, smoothstep(0.24, 0.78, reflY));
     float reflSun = max(dot(reflDir, celDir), 0.0);
-    skyRefl += uCelestialColor * pow(reflSun, 8.0) * 0.14 * uCelestialPower;
+    float moonlight = smoothstep(0.32, 1.0, uNight);
+    skyRefl += uCelestialColor * pow(reflSun, 8.0) * mix(0.14, 0.025, moonlight) * uCelestialPower;
 
     // Schlick Fresnel reflection: deeper water below, glassy sky mirror toward the horizon.
     float fresnel = 0.05 + 0.95 * pow(1.0 - facing, 4.0);
@@ -240,8 +241,10 @@ const fragmentShader = /* glsl */ `
     // Dual-lobe celestial glitter path: soft column + delicate wave glints.
     float glitterBroad = pow(reflSun, 26.0) * 0.38;
     float glitterTight = pow(reflSun, 175.0) * 1.35;
-    float specFade = smoothstep(118.0, 14.0, vViewDepth);
-    color += uCelestialColor * (glitterBroad + glitterTight * specFade) * uCelestialPower * (0.8 + 0.28 * uNight);
+    float specFade = 1.0 - smoothstep(14.0, 118.0, vViewDepth);
+    float glitter = glitterBroad * mix(1.0, 0.08, moonlight)
+                  + glitterTight * specFade * mix(1.0, 0.16, moonlight);
+    color += uCelestialColor * glitter * uCelestialPower * (0.8 + 0.28 * uNight);
 
     // Restrained crest sheen on interactive click ripples.
     float impHighlight = clamp(impulseCrest * 0.36 + vImpulseGlow * 0.35, 0.0, 0.14);
@@ -358,7 +361,8 @@ export function updateRipple(ripple, atm, lightA, lightB, celestial) {
   if (lightA) u.uLightPosA.value.copy(lightA);
   if (lightB) u.uLightPosB.value.copy(lightB);
   u.uLightColorA.value.copy(atm.screenTint);
-  u.uLightPowerA.value = atm.screenLight * 0.95;
+  const spill = THREE.MathUtils.lerp(0.95, 0.18, THREE.MathUtils.smoothstep(atm.night, 0.32, 1));
+  u.uLightPowerA.value = atm.screenLight * spill;
   u.uLightColorB.value.copy(atm.coreTint);
-  u.uLightPowerB.value = atm.coreLight * 0.95;
+  u.uLightPowerB.value = atm.coreLight * spill;
 }

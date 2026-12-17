@@ -1,0 +1,60 @@
+@import "../src/fonts.css";
+*{box-sizing:border-box}
+:root{--accent:#334ee9;--line:#deded9;--ink:#191a22;--mono:500 12px 'IBM Plex Mono',monospace}
+body{margin:auto;padding:0 4vw 32px;max-width:1700px;background:#f8f8f5;color:var(--ink);font:500 15px Satoshi,sans-serif}
+header,.row,.transport,h1,.caption{display:flex;align-items:center;gap:16px}
+header{height:94px}
+h1,h2{margin:0;font:500 31px 'Clash Display',sans-serif;letter-spacing:-.03em}
+h2{font-size:24px}
+.mark{width:24px;height:32px;position:relative;background:var(--accent);border-radius:14px;transform:rotate(12deg)}
+.mark:after{content:'';position:absolute;top:7px;left:6px;border-radius:4px;width:4px;height:9px;background:white;box-shadow:8px 0 white}
+small,legend,.caption,output,select{font:var(--mono)}
+small,legend{text-transform:uppercase;letter-spacing:.09em;color:#636570}
+small{border-left:1px solid #ccc;padding-left:17px}
+button,select{font:inherit;font-size:14px;cursor:pointer;background:white;color:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 13px}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed=true],#play{background:var(--accent);color:white;border-color:transparent}
+header button,.row button{margin-left:auto}
+main{display:grid;grid-template-columns:1fr 365px;gap:22px;min-height:max(690px,calc(100svh - 126px))}
+section,aside{border:1px solid var(--line);background:white;border-radius:20px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;background:radial-gradient(ellipse at 50% 70%,var(--glow,#fafbff),var(--sky,#d6e0fd));color:var(--text,#323951)}
+#stage:before{content:'';position:absolute;inset:0;background:radial-gradient(currentColor .8px,transparent 1px) center/21px 21px;opacity:.16}
+canvas{position:absolute;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+canvas:active{cursor:grabbing}
+.caption{position:absolute;inset:24px 26px auto;justify-content:space-between;pointer-events:none}
+.caption b:before{content:'●';color:currentColor;margin-right:8px}
+#reference{position:absolute;right:4%;bottom:6%;width:26%;aspect-ratio: .695;border-radius:12px;background:white url('/Little%20Pierre/Mascot-stylesheet.jpeg') 6.2% 23.5% / 680% auto no-repeat;box-shadow:0 5px 25px #29397112}
+#stage.split canvas{width:68%}
+#stage.split #reference{bottom:50%;transform:translateY(50%)}
+.transport{padding:16px 22px}
+#play{height:40px;width:40px;flex:none;border-radius:50%;font-weight:bold;padding:0}
+select{font:var(--mono)}
+aside{padding:22px;justify-content:space-between;gap:16px}
+.row button{padding:4px;border:none;color:#535665}
+fieldset{border:none;margin:0;padding:0;min-width:0}
+legend{padding:0 0 9px}
+fieldset div{display:flex;flex-wrap:wrap;gap:5px}
+fieldset button{flex:1;padding:8px 5px;font-size:13px}
+#motion button{flex-basis:22%}
+#light button:before{content:'';display:block;margin:0 auto 6px;width:22px;height:22px;border-radius:50%;background:var(--swatch);border:1px solid #0001}
+label{font-size:14px}
+label output{float:right;color:#555869}
+input{display:block;width:100%;accent-color:var(--accent);cursor:pointer;margin:6px 0 0;min-width:0}
+.transport input{margin:0}
+#time{white-space:nowrap}
+dialog{border:none;border-radius:18px;padding:14px;width:min(95vw,1300px)}
+dialog::backdrop{background:#12192c99}
+dialog img{width:100%;max-height:78vh;object-fit:contain}
+#close{display:block;margin-left:auto}
+#error{position:absolute;top:35%;padding:20px}
+@media(max-width:850px){
+ main{display:flex;flex-direction:column;min-height:0;gap:12px}
+ header{height:72px}small{display:none}h1{font-size:24px;gap:10px}
+ #stage{flex:none;height:clamp(320px,50svh,510px)}
+ .caption{inset:14px 14px auto;font-size:10px}
+ .transport{padding:12px;gap:8px}
+ #time{font-size:10px}
+ aside{padding:16px}
+ header button{font-size:12px;padding:8px}
+}
+

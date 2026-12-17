@@ -370,8 +370,12 @@ export function sampleAtmosphere(t, out = createAtmosphereState()) {
   return out;
 }
 
+const nightFill = new THREE.Color('#8ca8d9');
+
 export function updateLightRig(lights, atm, celestial) {
-  const { sun, ambient, hemi, screen, core } = lights;
+  const { sun, ambient, hemi, screen, core, bounce } = lights;
+  const dark = THREE.MathUtils.smoothstep(atm.night, 0.32, 1);
+  bounce.intensity = dark * 1.15;
 
   if (celestial) {
     sun.position.copy(celestial.celestialDir).multiplyScalar(14);
@@ -382,7 +386,7 @@ export function updateLightRig(lights, atm, celestial) {
   sun.intensity = atm.sunIntensity;
   if (sun.target) sun.target.position.set(0, 0.7, 0);
 
-  ambient.color.copy(atm.ambientColor);
+  ambient.color.copy(atm.ambientColor).lerp(nightFill, dark);
   ambient.intensity = atm.ambientIntensity;
 
   hemi.color.copy(atm.hemiSky);
@@ -390,10 +394,10 @@ export function updateLightRig(lights, atm, celestial) {
   hemi.intensity = atm.hemiIntensity;
 
   screen.color.copy(atm.screenTint);
-  screen.intensity = atm.screenLight;
+  screen.intensity = atm.screenLight * (1 - 0.32 * dark);
 
   core.color.copy(atm.coreTint);
-  core.intensity = atm.coreLight;
+  core.intensity = atm.coreLight * (1 - 0.28 * dark);
 }
 
 export { STOPS as ATMOSPHERE_STOPS };

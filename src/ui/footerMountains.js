@@ -1,6 +1,6 @@
 // Full-bleed color-adapting 8×8 Bayer dithered mountain range built from /footer-mountains.png.
 // Splits the photo's atmospheric depth bands into a distant misty back layer and a
-// closer foreground ridge layer so the oversized `thijnperd` wordmark sits BETWEEN the mountains.
+// closer foreground ridge layer so the oversized Pierre wordmark sits BETWEEN the mountains.
 // Zero animation loop + IntersectionObserver gating so hero scrubbing stays 60fps.
 
 const BAYER8 = (() => {
@@ -235,8 +235,8 @@ function renderMountainPair(backCanvas, frontCanvas, img, cachedField) {
   const bBuf = bImg ? new Uint32Array(bImg.data.buffer) : null;
   const fBuf = fImg ? new Uint32Array(fImg.data.buffer) : null;
 
-  // Depth cutoff separating distant misty peaks (BEHIND `thijnperd`) from
-  // closer dark ridges & foreground peaks (IN FRONT OF `thijnperd`).
+  // Depth cutoff separating distant misty peaks (BEHIND Pierre) from
+  // closer dark ridges & foreground peaks (IN FRONT OF Pierre).
   const FRONT_CUTOFF = 0.46;
   const frontMaxIdx = frontRamp.length - 1;
   const backMaxIdx = backRamp.length - 1;
