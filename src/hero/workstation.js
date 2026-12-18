@@ -1,3 +1,4 @@
+import { builder } from './scenery.js';
 import { makePierre } from '../pierre/pierre.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -940,6 +941,73 @@ function paintDeskSlab(geometry) {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
+// The desk is Pierre's departure pier. All lengths are in desk coordinates,
+// with the tide about one unit below the tabletop.
+function buildPier(desk) {
+  const { add, finish } = builder(desk);
+  const post = '#75422e', rail = '#bc7249', brass = '#da9c54';
+  const blue = '#165365', rope = '#efcb90', red = '#d43e21', white = '#ffefc8';
+  const front = DESK.d / 2;
+  for (const side of [-1, 1]) {
+    const x = side * 1.33;
+    for (const z of [-.68, .68]) {
+      add('round',x,-.66,z,.178,1.34,.178,post);
+      add('round',x,-.88,z,.185,.37,.185,blue);
+      for (let k=0;k<4;k++) add('round',x,-.25-.031*k,z,.2,.027,.2,rope);
+    }
+    add('box',x,-.27,0,.115,.118,1.85,post);
+    add('box',x,-.23,0,.125,.027,1.86,brass);
+    for(const z of [-.68,.68]) add('box',x-side*.26,-.46,z,.79,.098,.09,rail,0,-.8*side);
+  }
+  for(const z of [-.75,.75]){
+    add('box',0,-.135,z,3.04,.178,.14,blue);
+    add('box',0,-.192,z,3.07,.025,.146,brass);
+    for(let i=0;i<11;i++) add('round',-1.42+i*.284,-.125,z+Math.sign(z)*.076,.027,.016,.027,brass,0,0,Math.PI/2);
+  }
+  for(let i=0;i<6;i++)add('box',-1.16+i*.46,-.105,0,.096,.105,1.75,post);
+
+  // The ladder dips below the waterline even at the crest of a wave.
+  for(const x of [.33,.68]){
+    add('box',x,-.55,front+.02,.057,1.37,.066,rail);
+    add('box',x,.115,front+.02,.06,.065,.07,white);
+    for(let i=0;i<3;i++)add('box',x,-.075-.026*i,front+.02,.073,.021,.078,rope);
+  }
+  for(let i=0;i<5;i++)add('box',.505,-.26-i*.188,front+.014,.32,.052,.082,brass);
+  // Four canvas straps, fitted around a painted cork life ring.
+  const ringX = 1.113, ringY = -.24;
+  for(let j=0;j<32;j++){
+    const a=j*Math.PI/16;
+    add('round',ringX+.185*Math.cos(a),ringY+.185*Math.sin(a),front+.023,
+      .076,.044,.076, (j+1)%8<3?white:red,0,a);
+  }
+  // Mooring rope with a shallow catenary under its own weight.
+  for(let i=0;i<24;i++){
+    const u=(i+.5)/24;
+    add('round',-1.35+1.68*u,-.12-.69*u*(1-u),front-.018,.024,.08,.024,rope,0,
+      Math.PI/2 + Math.atan(.41*(2*u-1)));
+  }
+  // A small mast with a signal flag at the far corner.
+  const x = 1.35, z = -.664;
+  add('round',x,.56,z,.039,1.19,.039,post);
+  add('ball',x,1.173,z,.067,.067,.067,brass);
+  for(let i=0;i<12;i++){
+    const a=i/12;
+    add('box',x-.03-i*.032,1.036+.02*Math.sin(a*6),z+.025*Math.sin(a*6),
+      .04,.19*(1-a),.022, i<3?white:red);
+  }
+  add('round',x,.076,z,.078,.164,.078,brass);
+  add('box',x,.77,z,.049,.105,.05,rope);
+  // One harbour light for the last boat back.
+  const lx = -1.445, lz = .638;
+  add('round',lx,.141,lz,.102,.26,.102,post);
+  add('round',lx,.265,lz,.155,.05,.155,blue);
+  add('light',lx,.356,lz,.102,.14,.102,'#ffd27a');
+  for(const side of [-1,1]) add('box',lx+side*.059,.355,lz,.014,.15,.014,blue);
+  add('cone',lx,.457,lz,.196,.1,.196,blue);
+  add('ball',lx,.519,lz,.034,.05,.034,brass);
+  finish();
+}
+
 function createDesk(textures) {
   const desk = new THREE.Group();
 
@@ -963,6 +1031,7 @@ function createDesk(textures) {
   );
   apron.position.y = TOP - DESK.t - 0.032;
   desk.add(apron);
+  buildPier(desk);
 
   const plane = new THREE.PlaneGeometry(1, 1);
   plane.rotateX(-Math.PI / 2);
@@ -1416,7 +1485,7 @@ function createMascotPlush(hitMat) {
 
   // Attach the same rig as the motion lab directly to the desk, in scene units.
   const body = new THREE.Group();
-  body.scale.setScalar(.105);
+  body.scale.setScalar(.143);
   mascot.add(body);
   const pose = makePierre(body);
   const hit = createHitProxy(new THREE.CylinderGeometry(0.115, 0.125, 0.30, 12), hitMat);
@@ -1693,6 +1762,7 @@ export function createWorkstationGroup({
 
   group.add(
     deskParts.desk,
+    blossom(),
     laptopParts.laptop,
     mugParts.mug,
     mascotParts.mascot,
@@ -1901,7 +1971,7 @@ export function updateWorkstation(
     22
   );
 
-  // Smooth levitation & pointer-reactive tilt in wide view; settle completely
+  // Gentle swell and pointer-reactive tilt in wide view. Settle completely
   // rock-steady when zoomed in (deskMotion -> 0) so close-up reading/typing never jitters.
   const calm = THREE.MathUtils.clamp(deskMotion, 0, 1);
   const px = pointer ? pointer.x * calm : 0;
@@ -2244,4 +2314,35 @@ export function disposeWorkstation(workstation) {
   for (const material of materials) material.dispose();
   for (const texture of textures) texture.dispose();
   workstation.terminal.texture.dispose();
+}
+
+// The red blossom on Thijn's windowsill. Batch the petals into one mesh.
+function blossom() {
+  const vase = new THREE.Group();
+  vase.position.set(-1.22, TOP, -.49);
+  const clay = new THREE.MeshStandardMaterial({ color:0x728da0 });
+  const stem = new THREE.MeshStandardMaterial({ color:0x542a24 });
+  const pink = new THREE.MeshStandardMaterial({ color:0xe32d48, roughness:.74 });
+  const pot = new THREE.Mesh(new THREE.LatheGeometry(
+    [[0,0],[.095,0],[.115,.065],[.103,.106],[.049,.135],[.049,.19],[0,.19]].map(p=>new THREE.Vector2(...p)),16),clay);
+  vase.add(pot);
+  const petals=[];
+  for(const branch of [
+    [[0,.17],[-.045,.32],[.02,.46],[-.105,.62],[-.18,.75]],
+    [[-.045,.32],[.155,.39],[.205,.54]],
+    [[.02,.46],[.105,.56],[.09,.67]],
+    [[.02,.46],[-.135,.49],[-.2,.56]]
+  ]){
+    const points=branch.map(([x,y])=>new THREE.Vector3(x,y,.035*Math.sin(x*23)));
+    vase.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),12,.008,5),stem));
+    for (const p of points.slice(1)) {
+      for(let j=0;j<5;j++){
+        const angle=j*Math.PI*.4;
+        petals.push(new THREE.SphereGeometry(.027,7,5).scale(1,1,.58).translate(p.x+.029*Math.cos(angle),p.y+.029*Math.sin(angle),p.z+.013));
+      }
+    }
+  }
+  vase.add(new THREE.Mesh(mergeGeometries(petals),pink));
+  petals.forEach(g=>g.dispose());
+  return vase;
 }

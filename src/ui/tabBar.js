@@ -445,7 +445,7 @@ export function initTabBar() {
 
   // Hero-leave reveal & section scrollspy on `/`
   if (isHome) {
-    const heroEl = document.querySelector('#top');
+    const heroEl = document.querySelector('.hero');
     const syncHeroVisibility = () => {
       if (!heroEl) {
         setBarVisible(true);

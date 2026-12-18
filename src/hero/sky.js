@@ -9,7 +9,40 @@ const DOME_VERTEX = /* glsl */ `
   }
 `;
 
+const RIDGES = /* glsl */ `
+  float peakHash(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.45);
+    return fract(p.x * p.y);
+  }
+
+  float peakNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = peakHash(i);
+    float b = peakHash(i + vec2(1.0, 0.0));
+    float c = peakHash(i + vec2(0.0, 1.0));
+    float d = peakHash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  float ridgeHeight(float azimuth, float k) {
+      float x = 9.0 * azimuth + 13.1 * k;
+      float ridge = (0.13 - k * 0.032) * (0.18 + 0.75 * peakNoise(vec2(x, k))
+        + 0.15 * peakNoise(vec2(x * 4.0, k)) + 0.035 * peakNoise(vec2(x * 23.0, k)));
+      return ridge;
+  }
+  float skyAbove(vec3 position){
+    vec3 dir=normalize(position-cameraPosition);
+    float a=atan(dir.x,-dir.z);
+    float edge=max(ridgeHeight(a,0.),max(ridgeHeight(a,1.),ridgeHeight(a,2.)));
+    return smoothstep(edge-.001,edge+.001,dir.y);
+  }
+`;
+
 const DOME_FRAGMENT = /* glsl */ `
+  ${RIDGES}
   uniform vec3 uTop;
   uniform vec3 uMid;
   uniform vec3 uHorizon;
@@ -73,6 +106,15 @@ const DOME_FRAGMENT = /* glsl */ `
       color = mix(color, litCloud, wisps * cloudMask * uCloudStrength);
     }
 
+    // Layered ridgelines in angular coordinates, fixed as the camera moves.
+    float azimuth = atan(dir.x, -dir.z);
+    for (int layer = 0; layer < 3; layer++) {
+      float k = float(layer);
+      float ridge = ridgeHeight(azimuth,k);
+      float coverage = 1.0 - smoothstep(ridge - 0.001, ridge + 0.001, dir.y);
+      vec3 rock = mix(uTop, vec3(0.012,0.042,0.056), 0.60);
+      color = mix(color, rock, coverage * (0.24 + 0.11*k) * smoothstep(-0.02,0.03,dir.y));
+    }
     gl_FragColor = vec4(color, 1.0);
   }
 `;
@@ -136,6 +178,7 @@ const CELESTIAL_VERTEX = /* glsl */ `
 `;
 
 const SUN_FRAGMENT = /* glsl */ `
+  ${RIDGES}
   uniform vec3 uColor;
   uniform vec3 uCoronaColor;
   uniform float uOpacity;
@@ -147,7 +190,7 @@ const SUN_FRAGMENT = /* glsl */ `
 
   void main() {
     // Clip cleanly behind the sea horizon as the sun sets.
-    float horizonClip = smoothstep(uHorizonY - 0.12, uHorizonY + 0.42, vWorldPos.y);
+    float horizonClip = skyAbove(vWorldPos) * smoothstep(uHorizonY - 0.12, uHorizonY + 0.42, vWorldPos.y);
     if (horizonClip <= 0.001 || uOpacity <= 0.001) discard;
 
     vec2 p = (vUv - 0.5) * 2.0;
@@ -173,6 +216,7 @@ const SUN_FRAGMENT = /* glsl */ `
 `;
 
 const MOON_FRAGMENT = /* glsl */ `
+  ${RIDGES}
   uniform vec3 uLitColor;
   uniform vec3 uShadowColor;
   uniform vec3 uHaloColor;
@@ -201,7 +245,7 @@ const MOON_FRAGMENT = /* glsl */ `
 
   void main() {
     // Clip cleanly behind the sea horizon during moonrise.
-    float horizonClip = smoothstep(uHorizonY - 0.12, uHorizonY + 0.42, vWorldPos.y);
+    float horizonClip = skyAbove(vWorldPos) * smoothstep(uHorizonY - 0.12, uHorizonY + 0.42, vWorldPos.y);
     if (horizonClip <= 0.001 || uOpacity <= 0.001) discard;
 
     vec2 p = (vUv - 0.5) * 2.0;

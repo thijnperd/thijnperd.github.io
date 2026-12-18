@@ -8,3 +8,4 @@ dist/
 .dev-server.pid
 .build.log
 artifacts/
+/.impeccable/
