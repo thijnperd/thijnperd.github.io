@@ -1,3 +1,5 @@
+import { createArchipelago } from './archipelago.js';
+import { createPrint } from './print.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -116,6 +118,7 @@ export class HeroScene {
 
     this.atmosphere = createAtmosphereState();
     this.storyZoom = 0;
+    this.route = 0;
     this.cameraBase = new THREE.Vector3(1.95, 1.95, 5.6);
     this.cameraLook = new THREE.Vector3(-0.75, 1.35, 0);
     this.compact = false;
@@ -162,7 +165,7 @@ export class HeroScene {
 
     this.sound = createHeroSound();
 
-    this.clock = new THREE.Clock();
+    this.lastFrame = 0;
     this._listeners = null;
 
     this._init();
@@ -188,6 +191,15 @@ export class HeroScene {
 
     const sun = new THREE.DirectionalLight('#ffffff', 2.4);
     sun.position.set(-6, 9, 4);
+    this.renderer.shadowMap.enabled=true;
+    this.renderer.shadowMap.type=THREE.PCFShadowMap;
+    sun.castShadow=true;
+    Object.assign(sun.shadow.camera,{left:-12,right:12,bottom:-12,top:12,near:.1,far:36});
+    sun.shadow.camera.updateProjectionMatrix();
+    const shadowSize = this.quality.tier === 'low' ? 512 : 1024;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    sun.shadow.normalBias=.018;
+    sun.shadow.bias=-.0002;
     const ambient = new THREE.AmbientLight('#ffffff', 1);
     const hemi = new THREE.HemisphereLight('#ffffff', '#445544', 0.6);
     const screen = new THREE.PointLight('#ffffff', 0, 8, 2);
@@ -212,6 +224,7 @@ export class HeroScene {
 
     this.ripple = createRipplePlane({ segments: this.quality.rippleSegments });
     this.scene.add(this.ripple.mesh);
+    this.voyage = createArchipelago(this.scene, this.ripple.uniforms,this.renderer);
 
     const maxAnisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.workstation = createWorkstationGroup({
@@ -224,6 +237,7 @@ export class HeroScene {
     });
     this.workstation.interact.reducedMotion = this.reducedMotion;
     this.scene.add(this.workstation.group);
+    this.print = createPrint(this.scene,this.workstation.group);
 
     this.workstation.terminal.texture.anisotropy = maxAnisotropy;
 
@@ -246,8 +260,8 @@ export class HeroScene {
     this.workstation.group.add(this.steamParticles.points);
 
     this.composer = new EffectComposer(this.renderer);
-    this.composer.setPixelRatio(dpr);
-    this.composer.setSize(width, height);
+    // Targets are sized in physical texels by _sizeScene.
+    this.composer.setPixelRatio(1);
 
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.outputPass = new OutputPass();
@@ -321,11 +335,6 @@ export class HeroScene {
     );
     this._camLook.copy(this.cameraLook);
     let fov = this.baseFov;
-    if (this.storyZoom && !this.zoom.part && !this.reducedMotion) {
-      const focus = this.workstation.screenAnchor.getWorldPosition(this._zoomFocus);
-      this._camPos.lerp(focus, this.storyZoom * .42);
-      this._camLook.lerp(focus, this.storyZoom * .64);
-    }
 
     if (zoom > 0.0005 && this.zoom.part) {
       const z = zoom * zoom * (3 - 2 * zoom);
@@ -696,25 +705,25 @@ export class HeroScene {
     }
   };
 
-  _tick = () => {
+  _tick = (now) => {
     if (!this.running) return;
     this._raf = requestAnimationFrame(this._tick);
 
-    const rawDelta = this.clock.getDelta();
+    const rawDelta = Math.max(0, (now - this.lastFrame) / 1000);
+    this.lastFrame = now;
 
-    // Adaptive FPS cap for low-end devices / phones (or after dynamic downgrade).
+    // Input gets the next available frame, even on a capped device. Only
+    // ambient motion (sails, waves etc.) should wait for the idle cadence.
+    const travelling = this.updateVoyage?.(rawDelta);
     const minInterval = this.quality?.minFrameInterval || 0;
-    if (minInterval > 0) {
-      this._frameCarry += rawDelta;
-      if (this._frameCarry < minInterval * 0.92) return;
-    }
-    const stepRaw = minInterval > 0 ? this._frameCarry : rawDelta;
+    this._frameCarry += rawDelta;
+    if (!travelling && this._frameCarry < minInterval * .92) return;
+    const stepRaw = this._frameCarry;
     this._frameCarry = 0;
 
-    // Self-regulating performance guard: if the first 36 frames average > 28ms (< 35fps),
-    // smoothly step down internal DPR and engage a steady 30fps cadence so UI & scrolling stay smooth.
-    if (!this._perfEvaluated && !this.reducedMotion && stepRaw > 0.001 && stepRaw < 0.25) {
-      this._perfTotal += stepRaw;
+    // Measure real frame time, excluding deliberate gaps in capped frames.
+    if (!this._perfEvaluated && !this.reducedMotion && rawDelta > .001 && rawDelta < .25) {
+      this._perfTotal += rawDelta;
       this._perfCount += 1;
       if (this._perfCount >= 36) {
         const avgMs = (this._perfTotal / this._perfCount) * 1000;
@@ -747,22 +756,30 @@ export class HeroScene {
       this.zoom.part === 'notebook' || this.zoom.part === 'laptop' ? this.zoom.amount : 0;
     const deskMotion = Math.max(0, 1 - closeRead * 1.25);
 
+    this.workstation.group.visible = this.storyZoom < .82;
     // Update workstation transforms FIRST so the camera locks to the exact current-frame
     // screen/notebook anchor with zero 1-frame lag or sway jitter when zoomed in.
-    updateWorkstation(
-      this.workstation,
-      motionTime,
-      motionDt,
-      atm.night,
-      atm,
-      this.reducedMotion ? null : this.pointerCurrent,
-      this.celestial.celestialDir.x,
-      deskMotion,
-    );
-    this._closeMomentaryReveals();
-    this.workstation.group.updateMatrixWorld(true);
+    if (this.workstation.group.visible) {
+      updateWorkstation(
+        this.workstation,
+        motionTime,
+        motionDt,
+        atm.night,
+        atm,
+        this.reducedMotion ? null : this.pointerCurrent,
+        this.celestial.celestialDir.x,
+        deskMotion,
+      );
+      this._closeMomentaryReveals();
+      this.workstation.group.updateMatrixWorld(true);
+    }
 
     this._updateCamera(deltaTime);
+    this.voyage(this.camera, motionTime, this.storyZoom, this.route, atm.night);
+    this.scene.fog.density = THREE.MathUtils.lerp(.025 + .033 * atm.night, .008, this.storyZoom);
+    this.ripple.uniforms.uVoyage.value = THREE.MathUtils.smoothstep(this.storyZoom,.4025,.97);
+    this.contactShadow.mesh.visible = this.workstation.group.visible;
+    this.print.update(this.camera,this.storyZoom);
 
     updateCelestialSystem(
       this.celestial,
@@ -791,6 +808,10 @@ export class HeroScene {
     this.lights.notebookRead.intensity =
       this.zoom.part === 'notebook' ? this.zoom.amount * (0.22 + atm.night * 1.65) : 0;
     updateLightRig(this.lights, atm, this.celestial);
+    const {sun}=this.lights;
+    sun.position.x-=8; sun.position.z-=18;
+    sun.target.position.x-=8; sun.target.position.z-=18;
+    this.renderer.shadowMap.autoUpdate=this.storyZoom>.16;
     if (this.workstation.terminal.windowState === 'off') {
       this.lights.screen.intensity = 0;
     } else if (this.workstation.terminal.windowState === 'minimized') {
@@ -800,26 +821,28 @@ export class HeroScene {
     updateRipple(this.ripple, atm, this.screenWorld, this.coreWorld, this.celestial);
     this.ripple.uniforms.uTime.value = motionTime;
 
-    const ringBoost = (this.workstation.anim.ringBoostCurrent - 1) / 7;
-    this.promptParticles.update(motionTime, atm, motionDt, {
-      orbYOffset: this.workstation.orbYOffset,
-      boost: ringBoost,
-    });
-    this.steamParticles.setIntensity(1 + (this.workstation.interact.steamClicks ?? 0) * 0.7);
-    const mouthScale = 0.72 + 0.28 * (1 - (this.workstation.cupEspresso ?? 0));
-    this.steamParticles.update(motionTime, atm, motionDt, { mouthScale });
+    if (this.workstation.group.visible) {
+      const ringBoost = (this.workstation.anim.ringBoostCurrent - 1) / 7;
+      this.promptParticles.update(motionTime, atm, motionDt, {
+        orbYOffset: this.workstation.orbYOffset,
+        boost: ringBoost,
+      });
+      this.steamParticles.setIntensity(1 + (this.workstation.interact.steamClicks ?? 0) * 0.7);
+      const mouthScale = 0.72 + 0.28 * (1 - (this.workstation.cupEspresso ?? 0));
+      this.steamParticles.update(motionTime, atm, motionDt, { mouthScale });
 
-    updateContactShadow(this.contactShadow, atm, this.celestial, this.workstation);
+      updateContactShadow(this.contactShadow, atm, this.celestial, this.workstation);
+    }
 
-    const basePx = (this.narrow ? 1.75 : 1.55) * (this._lastDpr || 1);
-    const closePx = 1.0 * (this._lastDpr || 1);
-    this.ditherPass.uniforms.uPixelSize.value = THREE.MathUtils.lerp(basePx, closePx, closeRead);
-    this.ditherPass.uniforms.uLevels.value = 14.0 + closeRead * 14.0 + atm.night * 6.0;
-    this.ditherPass.uniforms.uStrength.value = 0.8 - closeRead * 0.54;
-    this.ditherPass.uniforms.uEdgePreserve.value = 0.72 + closeRead * 0.24;
-    this.ditherPass.uniforms.uTime.value = motionTime;
+    // Switch grids under the turning postcard. Keep them fixed through
+    // every crossing so the Bayer pattern never crawls during a zoom.
+    if (this.atSea !== (this.storyZoom >= .4025)) this._sizeScene();
+    const ink = this.ditherPass.uniforms;
+    ink.uPixelSize.value = this.atSea ? this.seaPixel : THREE.MathUtils.lerp(this.narrow ? 1.75 : 1.55, 1, closeRead);
+    ink.uLevels.value = (this.atSea ? 10 : 14 + closeRead * 14) + atm.night * 6;
+    ink.uStrength.value = this.atSea ? .94 : .8 - closeRead * .54;
+    ink.uEdgePreserve.value = this.atSea ? 0 : .72 + closeRead * .24;
     this.composer.render(deltaTime);
-
     this._publishTime(atm);
   };
 
@@ -1000,6 +1023,7 @@ export class HeroScene {
   }
 
   _onPointerMove = (event) => {
+    if (this.storyZoom > .33 || !this.isVisible) return;
     const canvas = this.renderer.domElement;
     const rect = canvas.getBoundingClientRect();
     const now = performance.now();
@@ -1395,15 +1419,12 @@ export class HeroScene {
     this._lastDpr = dpr;
 
     const narrow = width < 760;
-    const compact = narrow || height > width * 1.05;
+    const compact = height >= width;
     this.compact = compact;
     this.narrow = narrow;
     this._syncZoomAllowed();
 
-    this.renderer.setPixelRatio(dpr);
-    this.renderer.setSize(width, height, false);
-    this.composer.setPixelRatio(dpr);
-    this.composer.setSize(width, height);
+    this._sizeScene();
 
     this.camera.aspect = width / height;
     this.baseFov = compact ? 42 : 38;
@@ -1411,23 +1432,38 @@ export class HeroScene {
     this.camera.updateProjectionMatrix();
 
     if (compact) {
-      this.cameraBase.set(1.85, 2.75, 10.8);
-      this.cameraLook.set(0.05, 0.25, 0);
+      this.cameraBase.set(1.65, 2.56, Math.max(8.35, 4.78 / this.camera.aspect));
+      this.cameraLook.set(-.04, -.14, 0);
       this.parallaxStrength = 0.1;
     } else {
-      this.cameraBase.set(1.95, 1.95, 5.6);
-      this.cameraLook.set(-0.75, 1.35, 0);
+      // Leave the left two fifths clear for the name on squarer displays.
+      const fit = THREE.MathUtils.clamp((1.68 - width / height) / .56, 0, 1);
+      this.cameraBase.set(2.12, 2.21, 5.95 + fit * 2.5);
+      this.cameraLook.set(-1.32 - fit * .48, 1.02, 0);
       this.parallaxStrength = 0.26;
     }
-
-    updateDitherUniforms(this.ditherPass, width, height, dpr);
-    this.ditherPass.uniforms.uPixelSize.value = (narrow ? 1.75 : 1.55) * dpr;
 
     this.promptParticles.setPixelRatio(dpr);
     this.steamParticles.setPixelRatio(dpr);
     setStarfieldPixelRatio(this.starfield, dpr);
 
     this._updateCamera(0);
+  }
+
+  _sizeScene() {
+    const { width, height, _lastDpr: dpr } = this;
+    this.atSea = this.storyZoom >= .4025;
+    this.seaPixel = this.compact ? 2 : THREE.MathUtils.clamp(Math.round(height / 260), 3, 5);
+    const scale = this.atSea ? 1 / this.seaPixel : dpr;
+    const cols = Math.max(1, Math.round(width * scale));
+    const rows = Math.max(1, Math.round(height * scale));
+    // A linear lookup at the centre of four texels gives a single clean
+    // colour per printed pixel, without losing thin spars and clock hands.
+    const samples = this.atSea && cols * rows * 4 <= width * height * dpr * dpr * 1.2 ? 2 : 1;
+    this.renderer.setDrawingBufferSize(cols, rows, 1);
+    this.renderer.domElement.style.imageRendering = this.atSea ? 'pixelated' : 'auto';
+    this.composer.setSize(cols * samples, rows * samples);
+    updateDitherUniforms(this.ditherPass, width, height);
   }
 
   _bind() {
@@ -1530,7 +1566,7 @@ export class HeroScene {
   _resume() {
     if (this.running || this.disposed) return;
     this.running = true;
-    this.clock.getDelta();
+    this.lastFrame = performance.now();
     this._raf = requestAnimationFrame(this._tick);
   }
 
@@ -1614,7 +1650,7 @@ export class HeroScene {
       const list = Array.isArray(object.material) ? object.material : [object.material];
       for (const material of list) {
         materials.add(material);
-        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) {
+        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'lightMap', 'emissiveMap']) {
           if (material[key]) textures.add(material[key]);
         }
       }
@@ -1629,7 +1665,11 @@ export class HeroScene {
     }
     if (this.bookNav) this.bookNav.hidden = true;
 
+    this.ditherPass.dispose();
+    this.outputPass.dispose();
     this.composer.dispose();
+    this.voyage.dispose();
+    this.lights.sun.shadow.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
 

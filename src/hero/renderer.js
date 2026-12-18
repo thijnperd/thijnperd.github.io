@@ -26,10 +26,10 @@ export function detectRenderQuality(renderer) {
   if (isSoftware || coarse || narrow || cores <= 4 || mem <= 4) {
     return {
       tier: 'low',
-      maxDpr: isSoftware ? 0.85 : 1.0,
+      maxDpr: isSoftware ? 0.64 : 1.0,
       rippleSegments: isSoftware ? 36 : 56,
       steamCount: 44,
-      minFrameInterval: 1 / 30,
+      minFrameInterval: isSoftware ? 1 / 12 : 1 / 30,
     };
   }
 
@@ -39,7 +39,7 @@ export function detectRenderQuality(renderer) {
       maxDpr: 1.25,
       rippleSegments: 84,
       steamCount: 68,
-      minFrameInterval: 0,
+      minFrameInterval: 1 / 30,
     };
   }
 

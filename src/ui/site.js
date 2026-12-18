@@ -4,7 +4,7 @@ import { initTabBar } from './tabBar.js';
 import { initPageTransition } from './pageTransition.js';
 import { initFooterMountains } from './footerMountains.js';
 import { initDitherMascots } from './ditherMascots.js';
-import { initWorkCarousel } from './workCarousel.js';
+import { mountWorkshop } from '../workshop.js';
 
 export function initSite() {
   // Use the same primary destinations on article, case study and home routes.
@@ -36,7 +36,7 @@ export function initSite() {
   const destroyTabBar = initTabBar();
   const destroyFooterMountains = initFooterMountains();
   const destroyDitherMascots = initDitherMascots();
-  const destroyWorkCarousel = initWorkCarousel();
+  mountWorkshop(controller.signal);
   initPageTransition();
 
   return () => {
@@ -44,6 +44,5 @@ export function initSite() {
     destroyTabBar();
     destroyFooterMountains();
     destroyDitherMascots();
-    destroyWorkCarousel();
   };
 }

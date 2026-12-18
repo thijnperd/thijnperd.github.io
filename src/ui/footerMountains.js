@@ -287,6 +287,55 @@ export function initFooterMountains() {
   const horizons = [...document.querySelectorAll('[data-footer-horizon]')];
   if (horizons.length === 0) return () => {};
 
+  const media = gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    for (const trigger of horizons) {
+      const pierre = trigger.querySelector('.footer-horizon__pierre');
+      const parallax = gsap.timeline({
+        scrollTrigger: {
+          trigger, start: 'top bottom', end: 'bottom bottom',
+          scrub: .28, invalidateOnRefresh: true,
+        },
+      });
+      parallax.from(trigger.querySelector('[data-footer-mountains-back]'),
+        { yPercent: 14, ease: 'none', duration: 1 }, 0)
+        .from(trigger.querySelector('[data-footer-mountains-front]'),
+          { yPercent: 5, ease: 'none', duration: 1 }, 0);
+
+      if (pierre) {
+        gsap.fromTo(
+          pierre,
+          { yPercent: 118, rotation: -7, scale: 0.92, transformOrigin: '50% 100%' },
+          {
+            yPercent: -4,
+            rotation: 0,
+            scale: 1,
+            duration: 0.85,
+            ease: 'back.out(1.45)',
+            scrollTrigger: {
+              trigger,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      }
+    }
+  });
+
+  let refreshTimer = 0;
+  const bodyRo = 'ResizeObserver' in window
+    ? new ResizeObserver(() => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = 0;
+        ScrollTrigger.refresh();
+      }, 120);
+    })
+    : null;
+  if (bodyRo && document.body) bodyRo.observe(document.body);
+
   const entries = horizons.map((el) => ({
     el,
     back: el.querySelector('[data-footer-mountains-back]'),
@@ -366,6 +415,9 @@ export function initFooterMountains() {
   });
 
   return () => {
+    media.revert();
+    if (bodyRo) bodyRo.disconnect();
+    if (refreshTimer) clearTimeout(refreshTimer);
     if (themeTimer) clearTimeout(themeTimer);
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     window.removeEventListener('thijnperd:themechange', onTheme);
@@ -374,3 +426,8 @@ export function initFooterMountains() {
     else window.removeEventListener('resize', onResize);
   };
 }
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+

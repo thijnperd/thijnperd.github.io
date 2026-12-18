@@ -1,3 +1,4 @@
+@import "./workshop.css";
 @import "./fonts.css";
 
 /* Thijn Köhne — portfolio */
@@ -3016,6 +3017,7 @@ html[data-phase="dawn"] .ts__end--bottom {
   translate: -50% 0;
   z-index: 1;
   pointer-events: none;
+  will-change: transform;
   filter: drop-shadow(0 0 2rem rgba(89,153,255,.15));
 }
 

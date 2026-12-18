@@ -1,3 +1,4 @@
+import { exhibition, ending } from '../src/workshop-copy.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { TRANSLATIONS } from '../src/ui/translations.js';
@@ -207,10 +208,16 @@ function localizeLinks(html, lang) {
   return html;
 }
 
+function renderWorkshop(html, lang) {
+  return html.replace(/<!-- exhibits -->[\s\S]*?<!-- \/exhibits -->/, '<!-- exhibits -->\n'+exhibition(lang).trimEnd().replace(/[ \t]+$/gm,'')+'\n<!-- /exhibits -->')
+    .replace(/<!-- ending -->[\s\S]*?<!-- \/ending -->/, '<!-- ending -->\n'+ending(lang)+'\n<!-- /ending -->');
+}
+writeIfChanged('index.html', renderWorkshop(readFileSync('index.html','utf8'),'en'));
 const report = [];
 for (const lang of LANGS) {
   for (const page of PAGES) {
     let html = normalizeEol(readFileSync(page.source, 'utf8'));
+    if (!page.path) html = renderWorkshop(html, lang);
     html = translateContent(html, lang);
     html = localizeHead(html, lang, page);
     html = localizeLinks(html, lang);

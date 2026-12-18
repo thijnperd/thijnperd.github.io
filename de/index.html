@@ -148,7 +148,8 @@
     </div>
 
     <main id="main" tabindex="-1">
-      <section class="hero" id="top">
+      <div class="passage" id="top">
+      <section class="hero">
         <div class="hero__canvas" data-hero-canvas aria-hidden="true"></div>
         <div class="hero__scrim" aria-hidden="true"></div>
 
@@ -227,11 +228,11 @@
               >
             </h1>
 
-            <p class="hero__tagline" data-i18n="home.tagline">Softwareentwickler in den Niederlanden für Local-first Desktop- und Webtools rund um Grafik, Notizen, Planung und Recherche.</p>
+            <p class="hero__tagline" data-i18n="home.tagline">Ich entwickle lokale Werkzeuge zum Lernen, Schreiben und Gestalten. Jede Insel begann mit einer Frage.</p>
 
             <div class="hero__actions">
               <a class="btn btn--primary" href="#work">
-                <span data-i18n="home.ctaWork">Ausgewählte Projekte</span>
+                <span data-i18n="home.ctaWork">Mit Pierre lossegeln</span>
                 <svg class="btn__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
                   <path d="M3.5 10h12M11 5.5l4.5 4.5-4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -308,470 +309,107 @@
         <div class="hero__dial" data-time-slider></div>
       </section>
 
-      <section class="section" id="work" tabindex="-1">
-        <div class="section__grid">
-          <header class="section__head">
-            <h2 class="section__title" id="work-title" data-i18n="home.workTitle">Ausgewählte Projekte</h2>
-            <div class="section__aside">
-              <p class="section__note" data-i18n-html="home.workNoteHtml">Fünf Projekte für Native, Desktop, Browser und Terminal. Quellcode und Releases liegen auf <a href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
-              <div class="light-switch" role="group" data-i18n-attr="aria-label:phase.lightGroup" aria-label="Tageszeit">
-                <button type="button" data-phase-set="dawn" aria-pressed="false" data-i18n="phase.dawn">Morgengrauen</button>
-                <button type="button" data-phase-set="day" aria-pressed="true" data-i18n="phase.day">Tageslicht</button>
-                <button type="button" data-phase-set="dusk" aria-pressed="false" data-i18n="phase.dusk">Dämmerung</button>
-                <button type="button" data-phase-set="night" aria-pressed="false" data-i18n="phase.night">Mitternacht</button>
-              </div>
-              <div class="work-time-slider" data-time-slider-horizontal></div>
-            </div>
-          </header>
+      <section class="exhibition" id="work" tabindex="-1">
+<!-- exhibits -->
+<h2 class="visually-hidden" id="work-title">Ausgewählte Projekte</h2>
+  <div class="sea-chart">
+    <nav class="waters" aria-label="Inselkarte">
+      <a class="port" href="#island-dither-studio"><span>Dither Studio</span></a>
+      <a class="port" href="#island-hilt"><span>Hilt</span></a>
+      <a class="port" href="#island-cortex"><span>Cortex</span></a>
+      <a class="port" href="#island-w3plan"><span>W3Plan</span></a>
+      <a class="port" href="#island-papersplease"><span>PapersPlease</span></a>
+    </nav>
+    <a class="depart" href="#island-dither-studio">Little Pierre folgen ↓</a>
+  </div>
+  <article id="island-dither-studio" class="island" tabindex="-1" aria-labelledby="name-dither-studio">
+    <div class="logbook">
+      <a class="logbook__map" href="#work">↑ Inselkarte</a>
+      <h3 id="name-dither-studio">Dither Studio</h3>
+      <p>Wie wenige Farben braucht ein Sonnenuntergang? Ich baute eine Druckwerkstatt im Browser, um offline Muster auf Fotos und Filmen auszuprobieren, Bild für Bild.</p>
+      <a class="logbook__study" href="/de/work/dither-studio/">
+        <img src="/work/dither-720.jpg" alt="Dither-Studio-Editor mit einem geditherten Kunstwerk auf dunkler Arbeitsfläche und Steuerung für Algorithmus, Palette und Effekte im linken Bereich." loading="lazy" decoding="async">
+        <span>Fallstudie lesen →</span>
+      </a>
+      <div class="destinations">
+        <a href="https://thijnperd.github.io/dither-studio/" target="_blank" rel="noopener">Öffnen Dither Studio ↗</a>
+        <a href="https://github.com/thijnperd/dither-studio" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <a class="logbook__next" href="#island-hilt">Hilt ↓</a>
+    </div>
+  </article>
+  <article id="island-hilt" class="island" tabindex="-1" aria-labelledby="name-hilt">
+    <div class="logbook">
+      <a class="logbook__map" href="#work">↑ Inselkarte</a>
+      <h3 id="name-hilt">Hilt</h3>
+      <p>Warum schrieb ich meine Notizen auf Lernkarten ab? Yannis Raijmakers und ich bauten einen Lernort, an dem ich von der Karte direkt zur Textstelle zurückfinde.</p>
+      <a class="logbook__study" href="/de/work/hilt/">
+        <img src="/work/hilt-720.webp" alt="Hilt v3 Today-Ansicht unter macOS mit der Vier-Bereiche-Seitenleiste, der 14-Tage-Budgetleiste, dem täglichen FSRS-Wiederholungsblock, Lernaufgaben und dem Posteingang." loading="lazy" decoding="async">
+        <span>Fallstudie lesen →</span>
+      </a>
+      <div class="destinations">
 
-          <div
-            class="work-carousel"
-            data-work-carousel
-            role="region"
-            data-i18n-attr="aria-label:home.carouselAria;aria-roledescription:home.carouselRole"
-            aria-label="Horizontales Karussell mit ausgewählten Projekten"
-            aria-roledescription="Karussell"
-          >
-            <div class="work-carousel__scroller" data-carousel-scroller tabindex="0" data-i18n-attr="aria-label:home.carouselAria" aria-label="Horizontales Karussell mit ausgewählten Projekten">
-              <div class="work-carousel__track">
-                <div class="work-carousel__snaps" aria-hidden="true">
-                  <div class="work-carousel__snap"></div>
-                  <div class="work-carousel__snap"></div>
-                  <div class="work-carousel__snap"></div>
-                  <div class="work-carousel__snap"></div>
-                  <div class="work-carousel__snap work-carousel__snap--end"></div>
-                </div>
+        <a href="https://github.com/hilt-get-a-grip-on-studying/hiltapp" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <a class="logbook__next" href="#island-cortex">Cortex ↓</a>
+    </div>
+  </article>
+  <article id="island-cortex" class="island" tabindex="-1" aria-labelledby="name-cortex">
+    <div class="logbook">
+      <a class="logbook__map" href="#work">↑ Inselkarte</a>
+      <h3 id="name-cortex">Cortex</h3>
+      <p>Meine Notizen passten in Ordner. Die Verbindungen dazwischen nicht. Ich entwickelte sechs Ansichten für dieselben Markdown-Dateien, von der Zeitleiste bis zur 3D-Karte.</p>
+      <a class="logbook__study" href="/de/work/cortex/">
+        <img src="/work/cortex-720.webp" alt="Cortex Brain-Ansicht mit einem 332-Notizen-Vault als 3D-Kortexoberfläche mit Ordnerclustern und Wikilink-Bahnen." loading="lazy" decoding="async">
+        <span>Fallstudie lesen →</span>
+      </a>
+      <div class="destinations">
+        <a href="https://thijnperd.github.io/obsidian-cortex/" target="_blank" rel="noopener">Öffnen Cortex ↗</a>
+        <a href="https://github.com/thijnperd/obsidian-cortex" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <a class="logbook__next" href="#island-w3plan">W3Plan ↓</a>
+    </div>
+  </article>
+  <article id="island-w3plan" class="island" tabindex="-1" aria-labelledby="name-w3plan">
+    <div class="logbook">
+      <a class="logbook__map" href="#work">↑ Inselkarte</a>
+      <h3 id="name-w3plan">W3Plan</h3>
+      <p>Unsere Schule hatte schon 643 Prüfungseinträge veröffentlicht. Warum sollten wir sie alle abtippen? Billie, Yannis und ich begannen mit einem Planer, der den Schulkalender gleich mitbringt.</p>
+      <a class="logbook__study" href="/de/work/w3plan/">
+        <img src="/work/w3plan-720.webp" alt="W3Plan Wochenkalender mit geplanten Schultests, Lernblöcken nach Fach und anstehenden Testkarten in der linken Seitenleiste." loading="lazy" decoding="async">
+        <span>Fallstudie lesen →</span>
+      </a>
+      <div class="destinations">
+        <a href="https://yannis-raijmakers.github.io/W3Plan-desktop/" target="_blank" rel="noopener">Öffnen W3Plan ↗</a>
+        <a href="https://github.com/Yannis-Raijmakers/W3Plan-desktop" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <a class="logbook__next" href="#island-papersplease">PapersPlease ↓</a>
+    </div>
+  </article>
+  <article id="island-papersplease" class="island" tabindex="-1" aria-labelledby="name-papersplease">
+    <div class="logbook">
+      <a class="logbook__map" href="#work">↑ Inselkarte</a>
+      <h3 id="name-papersplease">PapersPlease</h3>
+      <p>Ein Artikel kann alle Suchbegriffe enthalten und trotzdem an meiner Frage vorbeigehen. Mein Terminalwerkzeug liest Titel und Abstracts aus fünf Quellen und erklärt die Auswahl.</p>
+      <a class="logbook__study" href="/de/work/papersplease/">
+        <img src="/work/papers-720.webp" alt="PapersPlease Terminal-UI mit sechs relevanten Forschungsarbeiten, Relevanzwerten, Open-Access- und Sci-Hub-Links sowie dem Abstract-Detailbereich." loading="lazy" decoding="async">
+        <span>Fallstudie lesen →</span>
+      </a>
+      <div class="destinations">
 
-                <div class="work-carousel__stage" data-carousel-stage>
-                  <figure class="work-slide is-active" data-carousel-slide data-side="center" data-abs-depth="0">
-                    <a
-                      class="work-slide__link"
-                      href="https://thijnperd.github.io/dither-studio/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-i18n-attr="aria-label:home.ditherOpenAria"
-                      aria-label="Dither Studio Web-App öffnen"
-                    >
-                      <picture>
-                        <img
-                          src="/work/dither.jpg"
-                          srcset="/work/dither-720.jpg 720w, /work/dither.jpg 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                          width="1440"
-                          height="900"
-                          alt="Dither-Studio-Editor mit einem geditherten Kunstwerk auf dunkler Arbeitsfläche und Steuerung für Algorithmus, Palette und Effekte im linken Bereich."
-                          data-i18n-attr="alt:home.slideDitherAlt"
-                          loading="lazy"
-                          decoding="async"
-                          fetchpriority="low"
-                        />
-                      </picture>
-                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                      <span class="work-slide__label" aria-hidden="true">01 · Dither Studio</span>
-                    </a>
-                  </figure>
-
-                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="1">
-                    <a
-                      class="work-slide__link"
-                      href="/de/work/hilt/"
-                      data-i18n-attr="aria-label:home.hiltOpenAria"
-                      aria-label="Hilt-Fallstudie öffnen"
-                    >
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcset="/work/hilt-720.webp 720w, /work/hilt.webp 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                        />
-                        <img
-                          src="/work/hilt.jpg"
-                          srcset="/work/hilt-720.jpg 720w, /work/hilt.jpg 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                          width="1440"
-                          height="900"
-                          alt="Hilt v3 Today-Ansicht unter macOS mit der Vier-Bereiche-Seitenleiste, der 14-Tage-Budgetleiste, dem täglichen FSRS-Wiederholungsblock, Lernaufgaben und dem Posteingang."
-                          data-i18n-attr="alt:home.slideHiltAlt"
-                          loading="lazy"
-                          decoding="async"
-                          fetchpriority="low"
-                        />
-                      </picture>
-                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                      <span class="work-slide__label" aria-hidden="true">02 · Hilt</span>
-                    </a>
-                  </figure>
-
-                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="2">
-                    <a
-                      class="work-slide__link"
-                      href="https://thijnperd.github.io/obsidian-cortex/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-i18n-attr="aria-label:home.cortexOpenAria"
-                      aria-label="Cortex Live-Demo öffnen"
-                    >
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcset="/work/cortex-720.webp 720w, /work/cortex.webp 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                        />
-                        <img
-                          src="/work/cortex.jpg"
-                          srcset="/work/cortex-720.jpg 720w, /work/cortex.jpg 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                          width="1440"
-                          height="900"
-                          alt="Cortex Brain-Ansicht mit einem 332-Notizen-Vault als 3D-Kortexoberfläche mit Ordnerclustern und Wikilink-Bahnen."
-                          data-i18n-attr="alt:home.slideCortexAlt"
-                          loading="lazy"
-                          decoding="async"
-                          fetchpriority="low"
-                        />
-                      </picture>
-                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                      <span class="work-slide__label" aria-hidden="true">03 · Cortex</span>
-                    </a>
-                  </figure>
-
-                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="2">
-                    <a
-                      class="work-slide__link"
-                      href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-i18n-attr="aria-label:home.w3planOpenAria"
-                      aria-label="W3Plan-Rundgang öffnen"
-                    >
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcset="/work/w3plan-720.webp 720w, /work/w3plan.webp 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                        />
-                        <img
-                          src="/work/w3plan.jpg"
-                          srcset="/work/w3plan-720.jpg 720w, /work/w3plan.jpg 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                          width="1440"
-                          height="900"
-                          alt="W3Plan Wochenkalender mit geplanten Schultests, Lernblöcken nach Fach und anstehenden Testkarten in der linken Seitenleiste."
-                          data-i18n-attr="alt:home.slideW3planAlt"
-                          loading="lazy"
-                          decoding="async"
-                          fetchpriority="low"
-                        />
-                      </picture>
-                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                      <span class="work-slide__label" aria-hidden="true">04 · W3Plan</span>
-                    </a>
-                  </figure>
-
-                  <figure class="work-slide" data-carousel-slide data-side="right" data-abs-depth="2">
-                    <a
-                      class="work-slide__link"
-                      href="https://github.com/thijnperd/PapersPlease"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-i18n-attr="aria-label:home.papersOpenAria"
-                      aria-label="PapersPlease auf GitHub öffnen"
-                    >
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcset="/work/papers-720.webp 720w, /work/papers.webp 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                        />
-                        <img
-                          src="/work/papers.jpg"
-                          srcset="/work/papers-720.jpg 720w, /work/papers.jpg 1440w"
-                          sizes="(max-width: 960px) 84vw, 680px"
-                          width="1440"
-                          height="900"
-                          alt="PapersPlease Terminal-UI mit sechs relevanten Forschungsarbeiten, Relevanzwerten, Open-Access- und Sci-Hub-Links sowie dem Abstract-Detailbereich."
-                          data-i18n-attr="alt:home.slidePapersAlt"
-                          loading="lazy"
-                          decoding="async"
-                          fetchpriority="low"
-                        />
-                      </picture>
-                      <span class="work-slide__dither-mid" aria-hidden="true"></span>
-                      <span class="work-slide__dither-deep" aria-hidden="true"></span>
-                      <span class="work-slide__label" aria-hidden="true">05 · PapersPlease</span>
-                    </a>
-                  </figure>
-                </div>
-              </div>
-            </div>
-
-            <div class="work-carousel__info">
-              <div class="work-carousel__controls">
-                <div class="work-carousel__nav-wrap">
-                  <div class="work-carousel__nav" role="group" data-i18n-attr="aria-label:home.carouselControlsAria" aria-label="Projektsteuerung">
-                    <button
-                      class="work-carousel__arrow"
-                      type="button"
-                      data-carousel-prev
-                      data-i18n-attr="aria-label:home.carouselPrevAria"
-                      aria-label="Vorheriges Projekt"
-                    >
-                      <span aria-hidden="true">←</span>
-                    </button>
-                    <span class="work-carousel__count" data-carousel-count aria-live="polite">01 / 05</span>
-                    <button
-                      class="work-carousel__arrow"
-                      type="button"
-                      data-carousel-next
-                      data-i18n-attr="aria-label:home.carouselNextAria"
-                      aria-label="Nächstes Projekt"
-                    >
-                      <span aria-hidden="true">→</span>
-                    </button>
-                  </div>
-                  <canvas
-                    class="mascot-cameo mascot-cameo--lean"
-                    data-dither-mascot="lean"
-                    data-width="72"
-                    data-height="90"
-                    aria-hidden="true"
-                  ></canvas>
-                </div>
-
-                <div class="work-carousel__tabs" role="group" data-i18n-attr="aria-label:home.carouselTabsAria" aria-label="Projekt auswählen">
-                  <button type="button" class="work-carousel__tab is-active" data-carousel-tab aria-pressed="true">
-                    <span>01</span> Dither Studio
-                  </button>
-                  <button type="button" class="work-carousel__tab" data-carousel-tab aria-pressed="false">
-                    <span>02</span> Hilt
-                  </button>
-                  <button type="button" class="work-carousel__tab" data-carousel-tab aria-pressed="false">
-                    <span>03</span> Cortex
-                  </button>
-                  <button type="button" class="work-carousel__tab" data-carousel-tab aria-pressed="false">
-                    <span>04</span> W3Plan
-                  </button>
-                  <button type="button" class="work-carousel__tab" data-carousel-tab aria-pressed="false">
-                    <span>05</span> PapersPlease
-                  </button>
-                </div>
-              </div>
-
-              <div class="work-carousel__panels">
-                <article class="project-panel is-active" data-carousel-panel>
-                  <div class="project-panel__main">
-                    <div class="project__eyebrow">
-                      <span class="project__index" aria-hidden="true">01</span>
-                      <span class="project__kind" data-i18n="home.kindWebDesktop">Web &amp; Desktop</span>
-                    </div>
-                    <div class="project__head">
-                      <h3>
-                        <a
-                          href="https://thijnperd.github.io/dither-studio/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >Dither Studio</a
-                        >
-                      </h3>
-                    </div>
-                    <p class="project__desc" data-i18n="home.ditherDesc">Eine Offline-Dithering-Presse für Bilder, Video und Textraster mit eigenen Paletten, Objektebenen im Desktop-Build und fein abstimmbaren Pipelines direkt aus dem Ordner.</p>
-                    <div class="project__links">
-                      <a href="/de/work/dither-studio/" data-track="case-dither-studio"
-                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                      >
-                      <a
-                        href="https://thijnperd.github.io/dither-studio/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span data-i18n="home.linkWebApp">Web-App</span> <span class="visually-hidden" data-i18n="home.linkForDither">für Dither Studio</span
-                        ><span aria-hidden="true">↗</span>
-                      </a>
-                      <a
-                        href="https://thijnperd.github.io/Dither-studio_publicity/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span data-i18n="home.linkLaunchFilm">Launch-Film</span> <span class="visually-hidden" data-i18n="home.linkForDither">für Dither Studio</span
-                        ><span aria-hidden="true">↗</span>
-                      </a>
-                      <a
-                        href="https://github.com/thijnperd/dither-studio"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        GitHub <span class="visually-hidden" data-i18n="home.linkRepoDither">Repository für Dither Studio</span
-                        ><span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
-                  </div>
-                  <div class="project__why">
-                    <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
-                    <p data-i18n="home.ditherWhy">Gebaut, weil die meisten Dithering-Tools Cloud-Uploads verlangen oder Raster nur als Filter behandeln—hier wird Dithering zur sofortigen Offline-Druckpresse für lokale Dateien.</p>
-                  </div>
-                </article>
-
-                <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project-panel__main">
-                    <div class="project__eyebrow">
-                      <span class="project__index" aria-hidden="true">02</span>
-                      <span class="project__kind" data-i18n="home.kindNativeLocal">Native &amp; Lokal-first</span>
-                    </div>
-                    <div class="project__head">
-                      <h3>
-                        <a href="/de/work/hilt/">Hilt</a>
-                      </h3>
-                    </div>
-                    <p class="project__desc" data-i18n="home.hiltDesc">Ein lokaler Lern-Workspace für Notizen, Quellen, adaptive FSRS-Karteikarten und kalenderbasierte Planung—gemeinsam mit Yannis Raijmakers auf einem reinen Rust-Kern für SwiftUI und Dioxus gebaut.</p>
-                    <div class="project__links">
-                      <a href="/de/work/hilt/" data-track="case-hilt"
-                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                      >
-                    </div>
-                  </div>
-                  <div class="project__why">
-                    <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
-                    <p data-i18n="home.hiltWhy">Gebaut, um nicht mehr fünf getrennte Lern-Apps zusammenzukleben—Notizen, Quellen, adaptives FSRS-Lernen und Tagesplanung laufen synchron auf einem lokalen Rust-Kern.</p>
-                  </div>
-                </article>
-
-                <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project-panel__main">
-                    <div class="project__eyebrow">
-                      <span class="project__index" aria-hidden="true">03</span>
-                      <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
-                    </div>
-                    <div class="project__head">
-                      <h3>
-                        <a
-                          href="https://thijnperd.github.io/obsidian-cortex/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >Cortex</a
-                        >
-                      </h3>
-                    </div>
-                    <p class="project__desc" data-i18n="home.cortexDesc">Verwandelt einen Markdown-Ordner in sechs Ansichten — Graph, Gehirn, Zeitstrahl, Atlas, Bento und Entscheidungen — samt Begründungspfad.</p>
-                    <div class="project__links">
-                      <a href="/de/work/cortex/" data-track="case-cortex"
-                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                      >
-                      <a
-                        href="https://thijnperd.github.io/obsidian-cortex/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span data-i18n="home.linkLiveDemo">Live-Demo</span> <span class="visually-hidden" data-i18n="home.linkForCortex">für Cortex</span
-                        ><span aria-hidden="true">↗</span>
-                      </a>
-                      <a
-                        href="https://github.com/thijnperd/obsidian-cortex"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        GitHub <span class="visually-hidden" data-i18n="home.linkRepoCortex">Repository für Cortex</span
-                        ><span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
-                  </div>
-                  <div class="project__why">
-                    <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
-                    <p data-i18n="home.cortexWhy">Gebaut, weil große Notizsammlungen Ordnerstrukturen sprengen—so werden hunderte verknüpfte Markdown-Dateien visuell greifbar, ganz ohne Datenbank oder Cloud-Konto.</p>
-                  </div>
-                </article>
-
-                <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project-panel__main">
-                    <div class="project__eyebrow">
-                      <span class="project__index" aria-hidden="true">04</span>
-                      <span class="project__kind" data-i18n="home.kindDesktopWeb">Desktop &amp; Web</span>
-                    </div>
-                    <div class="project__head">
-                      <h3>
-                        <a
-                          href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >W3Plan</a
-                        >
-                      </h3>
-                    </div>
-                    <p class="project__desc" data-i18n="home.w3planDesc">Ein Lern- und Klausurenplaner für Oberstufenschüler am Were Di Drie—begonnen als Basis-App, die wir zu dritt mit Yannis Raijmakers und Billie entwickelten, und danach von Yannis und mir weiter ausgebaut. Verbindet Schul-PTA-Termine, Wochenstunden, Checklisten und Notenrechner.</p>
-                    <div class="project__links">
-                      <a href="/de/work/w3plan/" data-track="case-w3plan"
-                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                      >
-                      <a
-                        href="https://yannis-raijmakers.github.io/W3Plan-desktop/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span data-i18n="home.linkWalkthrough">Walkthrough</span> <span class="visually-hidden" data-i18n="home.linkForW3plan">für W3Plan</span
-                        ><span aria-hidden="true">↗</span>
-                      </a>
-                      <a
-                        href="https://github.com/Yannis-Raijmakers/W3Plan-desktop"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span data-i18n="home.linkInstallersRepo">Installer-Repo</span> <span class="visually-hidden" data-i18n="home.linkForW3plan">für W3Plan</span><span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
-                  </div>
-                  <div class="project__why">
-                    <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
-                    <p data-i18n="home.w3planWhy">Gebaut, weil allgemeine Planer mit einer leeren Woche starten—durch den vorab geladenen echten PTA-Prüfungskalender von Were Di Drie konnten Mitschüler sofort Lernblöcke planen.</p>
-                  </div>
-                </article>
-
-                <article class="project-panel" data-carousel-panel hidden>
-                  <div class="project-panel__main">
-                    <div class="project__eyebrow">
-                      <span class="project__index" aria-hidden="true">05</span>
-                      <span class="project__kind" data-i18n="home.kindCliTuiMcp">CLI, TUI &amp; MCP</span>
-                    </div>
-                    <div class="project__head">
-                      <h3>
-                        <a
-                          href="https://github.com/thijnperd/PapersPlease"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >PapersPlease</a
-                        >
-                      </h3>
-                    </div>
-                    <p class="project__desc" data-i18n="home.papersDesc">Ein Literatur-Crawler für Suchanfragen und Coding-Agents. Durchsucht akademische APIs, trennt anhand von Titel und Abstract relevante Studien von Randtreffern und prüft Open-Access-Links.</p>
-                    <div class="project__links">
-                      <a href="/de/work/papersplease/" data-track="case-papersplease"
-                        ><span data-i18n="home.linkCaseStudy">Fallstudie</span> <span aria-hidden="true">→</span></a
-                      >
-                      <a
-                        href="https://github.com/thijnperd/PapersPlease"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        GitHub <span class="visually-hidden" data-i18n="home.linkRepoPapers">Repository für PapersPlease</span
-                        ><span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
-                  </div>
-                  <div class="project__why">
-                    <span class="project__why-label" data-i18n="home.whyLabel">Warum</span>
-                    <p data-i18n="home.papersWhy">Gebaut, weil Stichwortsuche Rauschen statt Antworten liefert—Titel und Abstracts werden automatisch vorgeprüft, damit nur wirklich passende Studien übrig bleiben.</p>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </div>
-
+        <a href="https://github.com/thijnperd/papersplease" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <a class="logbook__next" href="#experiments">Weitere Experimente ↓</a>
+    </div>
+  </article>
+<!-- /exhibits -->
+      </section>
+      </div>
+      <section class="section" id="experiments"><div class="section__grid">
           <div class="archive" aria-labelledby="archive-title">
             <header class="archive__head">
               <div class="archive__title-group">
-                <h3 id="archive-title" data-i18n="home.archiveTitle">Weitere Tools &amp; Experimente</h3>
+                <h3 id="archive-title" data-i18n="home.archiveTitle">Die Schreibtischschublade</h3>
                 <p data-i18n="home.archiveSub">Kleinere Hilfsprogramme, Hardware-Brücken und Browser-Experimente auf GitHub.</p>
               </div>
               <canvas
@@ -782,8 +420,12 @@
                 aria-hidden="true"
               ></canvas>
             </header>
-            <ul class="archive__list">
+            <ul class="archive__list drawer-grid">
               <li class="archive__row">
+                <div class="drawer-specimen" aria-hidden="true">
+                  <span class="drawer-specimen__idx">01 · FLOW FIELD</span>
+                  <canvas class="drawer-flow" data-drawer-flow width="220" height="86"></canvas>
+                </div>
                 <div class="archive__info">
                   <span class="archive__name">coding-etc</span>
                   <span class="archive__desc" data-i18n="home.archCodingDesc">Eigenständige Browser-Simulationen, Spiele und generative Kunst ohne Abhängigkeiten.</span>
@@ -794,16 +436,19 @@
                 </div>
               </li>
               <li class="archive__row">
-                <div class="archive__info">
-                  <span class="archive__name">WhiteNoiseFields</span>
-                  <span class="archive__desc" data-i18n="home.archWhiteNoiseDesc">Interaktives Perlin-Noise-Strömungsfeld mit generativen Tone.js-Akkorden.</span>
+                <div class="drawer-specimen" aria-hidden="true">
+                  <span class="drawer-specimen__idx">02 · HARDWARE BRIDGE</span>
+                  <svg viewBox="0 0 220 86" class="drawer-svg">
+                    <rect x="10" y="12" width="76" height="62" rx="4" fill="none" stroke="currentColor" stroke-opacity=".35" />
+                    <rect x="20" y="22" width="56" height="36" rx="2" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".55" />
+                    <path d="M36 48 L48 31 L60 48 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M86 43 H130" stroke="currentColor" stroke-dasharray="3 3" stroke-opacity=".6" />
+                    <circle cx="108" cy="43" r="3" fill="currentColor" />
+                    <rect x="130" y="18" width="80" height="50" rx="5" fill="none" stroke="currentColor" stroke-opacity=".45" />
+                    <text x="170" y="39" text-anchor="middle" font-size="8" fill="currentColor" opacity=".8">PI ZERO 2 W</text>
+                    <text x="170" y="53" text-anchor="middle" font-size="7.5" fill="currentColor" opacity=".6">215°C · 60°C</text>
+                  </svg>
                 </div>
-                <div class="archive__links">
-                  <a href="https://thijnperd.github.io/WhiteNoiseFields/" target="_blank" rel="noopener noreferrer" data-i18n="home.archLive">Live ↗</a>
-                  <a href="https://github.com/thijnperd/WhiteNoiseFields" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                </div>
-              </li>
-              <li class="archive__row">
                 <div class="archive__info">
                   <span class="archive__name">PiZero-Elegoo_connector</span>
                   <span class="archive__desc" data-i18n="home.archPiZeroDesc">Raspberry-Pi-Zero-2-W-Brücke und Web-Dashboard für den Elegoo Centauri Carbon.</span>
@@ -813,6 +458,18 @@
                 </div>
               </li>
               <li class="archive__row">
+                <div class="drawer-specimen" aria-hidden="true">
+                  <span class="drawer-specimen__idx">03 · IOS SCRIPTABLE</span>
+                  <svg viewBox="0 0 220 86" class="drawer-svg">
+                    <rect x="34" y="10" width="152" height="66" rx="11" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".4" />
+                    <circle cx="52" cy="26" r="5" fill="currentColor" fill-opacity=".35" />
+                    <line x1="64" y1="24" x2="128" y2="24" stroke="currentColor" stroke-width="2" stroke-opacity=".7" />
+                    <line x1="64" y1="31" x2="104" y2="31" stroke="currentColor" stroke-width="1.5" stroke-opacity=".4" />
+                    <line x1="47" y1="45" x2="170" y2="45" stroke="currentColor" stroke-width="1.5" stroke-opacity=".45" />
+                    <line x1="47" y1="54" x2="154" y2="54" stroke="currentColor" stroke-width="1.5" stroke-opacity=".35" />
+                    <line x1="47" y1="63" x2="124" y2="63" stroke="currentColor" stroke-width="1.5" stroke-opacity=".28" />
+                  </svg>
+                </div>
                 <div class="archive__info">
                   <span class="archive__name">Dagtekst-Widget</span>
                   <span class="archive__desc" data-i18n="home.archDagtekstDesc">Visueller Baukasten für eigene iOS-Scriptable-Tagestext-Widgets.</span>
@@ -823,6 +480,17 @@
                 </div>
               </li>
               <li class="archive__row">
+                <div class="drawer-specimen" aria-hidden="true">
+                  <span class="drawer-specimen__idx">04 · 1842 — 2011</span>
+                  <svg viewBox="0 0 220 86" class="drawer-svg">
+                    <path d="M18 58 Q 52 24, 92 46 T 165 36 T 204 52" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" />
+                    <line x1="20" y1="70" x2="200" y2="70" stroke="currentColor" stroke-opacity=".35" />
+                    <circle cx="32" cy="70" r="3" fill="currentColor" /><circle cx="78" cy="70" r="3" fill="currentColor" />
+                    <circle cx="136" cy="70" r="3" fill="currentColor" /><circle cx="188" cy="70" r="3" fill="currentColor" />
+                    <text x="32" y="22" font-size="7.5" fill="currentColor" opacity=".65">1842</text>
+                    <text x="176" y="22" font-size="7.5" fill="currentColor" opacity=".65">2011</text>
+                  </svg>
+                </div>
                 <div class="archive__info">
                   <span class="archive__name">Chinanimatie</span>
                   <span class="archive__desc" data-i18n="home.archChinaDesc">Interaktive Zeitleistenkarte des modernen China (1842–2011) mit Yannis Raijmakers.</span>
@@ -833,6 +501,20 @@
                 </div>
               </li>
               <li class="archive__row">
+                <div class="drawer-specimen" aria-hidden="true">
+                  <span class="drawer-specimen__idx">05 · BERT + IMDB</span>
+                  <svg viewBox="0 0 220 86" class="drawer-svg">
+                    <line x1="26" y1="68" x2="196" y2="68" stroke="currentColor" stroke-opacity=".3" />
+                    <line x1="26" y1="16" x2="26" y2="68" stroke="currentColor" stroke-opacity=".3" />
+                    <line x1="30" y1="62" x2="190" y2="20" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 2" />
+                    <circle cx="48" cy="57" r="2.6" fill="currentColor" opacity=".7" />
+                    <circle cx="74" cy="46" r="2.6" fill="currentColor" opacity=".7" />
+                    <circle cx="102" cy="45" r="2.6" fill="currentColor" opacity=".7" />
+                    <circle cx="130" cy="34" r="2.6" fill="currentColor" opacity=".7" />
+                    <circle cx="158" cy="31" r="2.6" fill="currentColor" opacity=".7" />
+                    <circle cx="180" cy="22" r="2.6" fill="currentColor" opacity=".7" />
+                  </svg>
+                </div>
                 <div class="archive__info">
                   <span class="archive__name">Imdb_ML</span>
                   <span class="archive__desc" data-i18n="home.archImdbDesc">Bewertungsprognose für Filme auf Basis von IMDb-Metadaten und BERT-Embeddings.</span>
@@ -849,7 +531,7 @@
       <section class="section" id="about" tabindex="-1">
         <div class="section__grid">
           <div class="section__title-row">
-            <h2 class="section__title" id="about-title" data-i18n="home.aboutTitle">Über mich</h2>
+            <h2 class="section__title" id="about-title" data-i18n="home.aboutTitle">Hinter dem Schreibtisch</h2>
             <canvas
               class="mascot-cameo mascot-cameo--about"
               data-dither-mascot="hello"
@@ -860,6 +542,34 @@
               aria-hidden="true"
             ></canvas>
           </div>
+
+          <figure class="desk-reveal" data-desk-reveal>
+            <div class="desk-reveal__head">
+              <span class="desk-reveal__title" data-i18n="home.deskRevealTitle">Der Schreibtisch, gedithert</span>
+              <span class="desk-reveal__tag">8×8 Bayer</span>
+            </div>
+            <div class="desk-reveal__frame">
+              <canvas
+                class="desk-reveal__dither"
+                data-desk-dither
+                width="176"
+                height="70"
+                role="img"
+                data-i18n-attr="aria-label:home.deskDitherAlt"
+                aria-label="Grob Bayer-geditherte Silhouette von Thijns Schreibtisch mit Pflaumenblüte, Notizbuch, Laptop und 3D-Drucker"
+              ></canvas>
+              <button type="button" class="desk-pin" style="left: 17%; top: 36%" data-pin="1" aria-label="1">1</button>
+              <button type="button" class="desk-pin" style="left: 25%; top: 61%" data-pin="2" aria-label="2">2</button>
+              <button type="button" class="desk-pin" style="left: 42%; top: 58%" data-pin="3" aria-label="3">3</button>
+              <button type="button" class="desk-pin" style="left: 78%; top: 52%" data-pin="4" aria-label="4">4</button>
+            </div>
+            <ol class="desk-reveal__legend">
+              <li data-pin-item="1"><span class="desk-reveal__num">1</span> <span data-i18n="home.deskPin1">Pflaumenblüte — links auf dem 3D-Schreibtisch oben</span></li>
+              <li data-pin-item="2"><span class="desk-reveal__num">2</span> <span data-i18n="home.deskPin2">Schwarzes Notizbuch — wurde zum interaktiven Skizzenbuch</span></li>
+              <li data-pin-item="3"><span class="desk-reveal__num">3</span> <span data-i18n="home.deskPin3">Laptop — hier entstehen die Local-first-Tools</span></li>
+              <li data-pin-item="4"><span class="desk-reveal__num">4</span> <span data-i18n="home.deskPin4">Elegoo Centauri Carbon — über PiZero verbunden &amp; druckt Little Pierre</span></li>
+            </ol>
+          </figure>
 
           <div class="about">
             <figure class="about__portrait">
@@ -880,8 +590,8 @@
             </figure>
 
             <div class="about__text">
-              <p class="lede" data-i18n="home.aboutLede">Ich bin Thijn Köhne, Schüler und Softwareentwickler in den Niederlanden. Meist baue ich Werkzeuge für mich und Mitschüler: Offline-Bildeditoren, schnelle visuelle Browser für Klartext-Notizen, Schulplaner und Kommandozeilentools.</p>
-              <p data-i18n="home.aboutP2">Ich bevorzuge Software, die lokal bleibt, sofort startet und Daten in offenen Formaten speichert, die man ohne Konto sichern und prüfen kann.</p>
+              <p class="lede" data-i18n="home.aboutLede">Ich begann mit Scratch und schrieb mein erstes Spiel in Python. Ein Kurs in generativer Kunst mit p5.js veränderte meinen Blick auf Code.</p>
+              <p data-i18n="home.aboutP2">Dither Studio und W3Plan lösten meine eigenen Probleme. Jetzt arbeite ich daran, den Kern von Hilt plattformübergreifend zu nutzen. Sonst treffe ich Freunde, spiele Magic und schalte manchmal den 3D-Drucker ein. Ein Freund nannte mich Pierre. So kam der kleine Blaue zu seinem Namen.</p>
               <p data-i18n-html="home.aboutP3Html">Ich schreibe auch darüber, wie diese Tools entstehen: <a href="/de/writing/dithering-the-hero/">der Dither-Pass dieser Seite</a>, <a href="/de/writing/little-pierre/">das Design von Little Pierre</a>, das Ausliefern eines <a href="/de/writing/school-planner-distribution/">Schulplaners</a> und warum <a href="/de/writing/plain-files/">einfache Dateien Konten schlagen</a>. Fallstudien stehen unter <a href="/de/#work">Projekte</a>; Artikel unter <a href="/de/writing/">Artikel</a>.</p>
             </div>
 
@@ -896,7 +606,7 @@
               </div>
               <div class="facts__row">
                 <dt data-i18n="home.factNowDt">Aktuell</dt>
-                <dd data-i18n="home.factNowDd">Local-first-Tools bauen und technische Notizen festhalten</dd>
+                <dd data-i18n="home.factNowDd">Hilt, sprachübergreifende Entwicklung und SEO</dd>
               </div>
               <div class="facts__row">
                 <dt data-i18n="home.factProjectsDt">Projekte</dt>
@@ -915,61 +625,47 @@
         </div>
       </section>
 
-      <section class="section" id="skills">
-        <div class="section__grid">
-          <header class="section__head section__head--mascot">
-            <h2 class="section__title" id="skills-title" data-i18n="home.skillsTitle">Stack</h2>
-            <div class="section__aside-row">
-              <p class="section__note" data-i18n="home.skillsNote">Sprachen und Technologien aus den fünf oben gezeigten Projekten.</p>
-              <canvas
-                class="mascot-cameo mascot-cameo--laptop"
-                data-dither-mascot="laptop"
-                data-width="130"
-                data-height="150"
-                aria-hidden="true"
-              ></canvas>
-            </div>
-          </header>
-
-          <div class="skills">
-            <div class="skill">
-              <h3 data-i18n="home.skillsCatLang">Sprachen</h3>
-              <ul>
-                <li data-i18n="home.skillsLangItems.0">JavaScript &amp; TypeScript</li>
-                <li data-i18n="home.skillsLangItems.1">Python</li>
-                <li data-i18n="home.skillsLangItems.2">Rust</li>
-                <li data-i18n="home.skillsLangItems.3">HTML &amp; CSS</li>
-                <li data-i18n="home.skillsLangItems.4">GLSL</li>
-              </ul>
-            </div>
-            <div class="skill">
-              <h3 data-i18n="home.skillsCatGfx">Grafik &amp; UI</h3>
-              <ul>
-                <li data-i18n="home.skillsGfxItems.0">Three.js &amp; WebGL2</li>
-                <li data-i18n="home.skillsGfxItems.1">Canvas 2D</li>
-                <li data-i18n="home.skillsGfxItems.2">Eigene Shader &amp; Dithering</li>
-                <li data-i18n="home.skillsGfxItems.3">React</li>
-                <li data-i18n="home.skillsGfxItems.4">HTML- &amp; CSS-Layout</li>
-              </ul>
-            </div>
-            <div class="skill">
-              <h3 data-i18n="home.skillsCatSys">Desktop &amp; Systeme</h3>
-              <ul>
-                <li data-i18n="home.skillsSysItems.0">Electron</li>
-                <li data-i18n="home.skillsSysItems.1">Node &amp; Vite</li>
-                <li data-i18n="home.skillsSysItems.2">CLI- &amp; TUI-Apps</li>
-                <li data-i18n="home.skillsSysItems.3">MCP-Server</li>
-              </ul>
+      <section id="skills">
+<!-- ending -->
+<div class="bench">
+    <div class="keepsake" id="pierre-stl">
+      <div class="keepsake__pierre">
+        <h2>Druck dir Little Pierre.</h2>
+        <p>Ziehen zum Drehen, zwischen glatter Ansicht und 8 × 8-Bayer-Dither wechseln oder die druckfertige STL-Datei laden.</p>
+        <div class="pierre-stage">
+          <canvas data-pierre-turntable width="360" height="290" aria-label="Interaktive 3D-Drehscheibe von Little Pierre"></canvas>
+          <div class="pierre-stage__controls">
+            <span>Ziehen zum Drehen</span>
+            <div role="group" aria-label="Darstellungsmodus">
+              <button type="button" data-pierre-mode="smooth" aria-pressed="true">Glatt</button>
+              <button type="button" data-pierre-mode="bayer">Bayer 8×8</button>
             </div>
           </div>
         </div>
-      </section>
+        <a download href="/Little%20Pierre/3D/Little-Pierre-Sitting-v3.stl">Little Pierre · STL ↓ 29 MB</a>
+      </div>
 
+      <div class="keepsake__takehome">
+        <h3>Nimm die Werkstatt mit nach Hause.</h3>
+        <div class="postcard">
+          <img loading="lazy" src="/postcard.png" alt="" />
+          <img loading="lazy" src="/Little%20Pierre/mascot-sleeping.png" alt="Little Pierre" />
+        </div>
+        <ul class="workshop-manifest" data-workshop-manifest></ul>
+        <div class="keepsake__actions">
+          <button type="button" class="btn btn--primary" data-workshop-download>Dateien mit nach Hause nehmen ↓</button>
+          <span class="keepsake__status" data-workshop-status aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- /ending -->
+      </section>
       <section class="contact" id="contact" tabindex="-1">
         <div class="contact__inner">
           <h2 class="contact__title" id="contact-title" data-i18n="home.contactTitle">Kontakt aufnehmen</h2>
 
-          <p class="contact__note" data-i18n="home.contactNote">Für Fragen, Zusammenarbeit oder Fehlerberichte erreichst du mich auf GitHub oder LinkedIn.</p>
+          <p class="contact__note" data-i18n="home.contactNote">Hat dich etwas hier auf eine Idee gebracht? Erzähl mir davon.</p>
 
           <div class="contact__links">
             <a
@@ -1006,6 +702,12 @@
                 <path d="M5.5 14.5 14.5 5.5M6.5 5.5h8v8" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </a>
+          </div>
+
+          <div class="contact__actions">
+            <button type="button" class="btn btn--primary" data-workshop-download data-i18n="home.takeHomeBtn">Dateien mit nach Hause nehmen ↓</button>
+            <button type="button" class="btn btn--ghost" data-back-morning data-i18n="home.backMorningBtn">Zurück zum Morgen ↑</button>
+            <span class="contact__status" data-workshop-status aria-live="polite"></span>
           </div>
         </div>
       </section>

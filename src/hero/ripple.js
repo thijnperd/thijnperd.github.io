@@ -89,6 +89,11 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uDeep;
+  uniform float uVoyage;
+  uniform vec2 uPorts[5];
+  uniform vec4 uHull;
+  uniform float uWake;
+  uniform vec3 uTide;
   uniform vec3 uShallow;
   uniform vec3 uSky;
   uniform vec3 uSkyMid;
@@ -166,8 +171,7 @@ const fragmentShader = /* glsl */ `
     return base + lightColor * atten * (0.09 + diffuse * 0.24 + specBroad * 1.45 + specSharp * 2.6);
   }
 
-  void main() {
-    vec2 xz = vWorldPosition.xz;
+  vec3 pierWater(vec2 xz) {
     vec3 viewDir = normalize(cameraPosition - vWorldPosition);
     vec3 baseNormal = normalize(vNormal);
 
@@ -254,10 +258,69 @@ const fragmentShader = /* glsl */ `
     color = localGlow(color, uLightPosA, uLightColorA, uLightPowerA, normal, viewDir);
     color = localGlow(color, uLightPosB, uLightColorB, uLightPowerB, normal, viewDir);
 
+    // Break the reflection around the four pilings of the departure pier.
+    if (uVoyage < .1) {
+      vec2 pilings = abs(xz + normal.xz*.19) - vec2(1.33,.68);
+      float radius = length(pilings);
+      float contact = 1. - smoothstep(.08,.27,radius);
+      float rings = .5+.5*cos(radius*43.-uTime*2.7+normal.z*9.);
+      float ripple = smoothstep(.7,1.,rings)*(1.-smoothstep(.17,.53,radius));
+      color *= 1.-contact*.44;
+      color += vec3(.32,.54,.51)*ripple*(.56-.4*uNight);
+    }
+
     // Manual FogExp2 matching THREE.FogExp2 so the sea dissolves cleanly into the horizon.
     float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vViewDepth * vViewDepth);
     color = mix(color, uFogColor, clamp(fogFactor, 0.0, 0.985));
+    return color;
+  }
 
+  vec3 islandWater(vec2 xz) {
+    float shore = 100.0;
+    float shade = 0.0;
+    for(int port=0;port<5;port++) {
+      vec2 delta = xz-uPorts[port];
+      vec2 q = vec2(dot(delta,vec2(.921,-.389)),dot(delta,vec2(.389,.921)));
+      q.y *= 1.215;
+      shore = min(shore, length(q));
+      shade = max(shade, 1.0-smoothstep(1.7,2.52,length(q+vec2(.38,-.54))));
+    }
+    vec2 p = vec2(dot(xz,vec2(.921,-.389)), dot(xz,vec2(.389,.921)));
+    float swell = sin(p.y*6.0+sin(p.x*1.6)+uTime*.68);
+    float wind = sin(p.x*2.35+sin(p.y*13.0)+uTime*.53);
+    float chop = sin(p.y*26.0 + wind*1.4 - uTime*1.82);
+    float edge = shore + .045*chop + .08*wind + .06*swell;
+    float shoal = 1.0-smoothstep(1.86,3.54,edge);
+    vec3 deep = mix(vec3(.009,.097,.14),vec3(.023,.22,.238),.5+.32*sin(p.x*.62+p.y*.4)+.06*swell+.08*chop);
+    vec3 ocean = mix(deep,vec3(.047,.45,.395),shoal) * uTide;
+    ocean *= 1.0-.52*shade;
+    float foam = 1.0-smoothstep(.02,.085,abs(edge-2.25-.09*sin(uTime*1.3)));
+    ocean += vec3(.55,.79,.64)*foam*(.65+.35*wind);
+    float sparkle = smoothstep(2.42,2.98,swell+wind+chop);
+    ocean += vec3(1.,.75,.39)*sparkle*.65;
+    // Wake and contact shadow in the cutter's frame, from bow to stern.
+    vec2 rel = xz - uHull.xy;
+    float aft = dot(rel, uHull.zw);
+    float beam = abs(dot(rel, vec2(-uHull.w, uHull.z)));
+    float hull = length(vec2(aft,beam*2.15));
+    ocean *= .6 + .4*smoothstep(.35,1.05,hull);
+    float crest = beam - .24 - .26*aft + .035*chop;
+    float trail = (1.-smoothstep(.0,.088,abs(crest))) * smoothstep(-.73,.14,aft);
+    float spray = .55+.24*wind+.2*swell;
+    ocean += vec3(.55,.88,.79)*spray*trail*(1.-smoothstep(.39,1.+2.65*uWake,aft));
+    ocean *= mix(vec3(1.),vec3(.16,.27,.46),uNight);
+    return ocean;
+  }
+
+  void main() {
+    // At sea, skip all pier reflections, interactive ripples and local
+    // lighting. Only the short transition needs both water shaders.
+    vec2 xz = vWorldPosition.xz;
+    float blend = smoothstep(.02, .96, uVoyage);
+    vec3 color;
+    if (blend >= 1.) color = islandWater(xz);
+    else if (blend <= 0.) color = pierWater(xz);
+    else color = mix(pierWater(xz), islandWater(xz), blend);
     gl_FragColor = vec4(color, 1.0);
   }
 `;
@@ -292,6 +355,11 @@ export function createRipplePlane({ segments = 190, size = 260 } = {}) {
     uOrigin: { value: new THREE.Vector3(0, 0, 0) },
     uImpulses: { value: impulses },
     uDeep: { value: new THREE.Color('#0b3a33') },
+    uPorts: { value: Array.from({length:5},()=>new THREE.Vector2()) },
+    uVoyage: { value: 0 },
+    uHull: { value: new THREE.Vector4() },
+    uWake: { value: 0 },
+    uTide: { value: new THREE.Vector3(1,1,1) },
     uShallow: { value: new THREE.Color('#68bda4') },
     uSky: { value: new THREE.Color('#dcebe4') },
     uSkyMid: { value: new THREE.Color('#a9d3c3') },

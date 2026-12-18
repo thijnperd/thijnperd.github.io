@@ -12,7 +12,6 @@ export const DitherShader = {
     uStrength: { value: 0.82 },
     uEdgePreserve: { value: 0.72 },
     uVignette: { value: 0.11 },
-    uTime: { value: 0 },
   },
 
   vertexShader: /* glsl */ `
@@ -31,7 +30,6 @@ export const DitherShader = {
     uniform float uStrength;
     uniform float uEdgePreserve;
     uniform float uVignette;
-    uniform float uTime;
     varying vec2 vUv;
 
     // Compact recursive Bayer construction (2×2 → 4×4 → 8×8) without arrays.
@@ -59,8 +57,10 @@ export const DitherShader = {
       vec2 centred = vUv - 0.5;
       color *= 1.0 - uVignette * dot(centred, centred) * 1.35;
 
-      // Zero-centred 8×8 Bayer threshold matrix on a stable device-pixel cell grid.
-      vec2 block = floor(gl_FragCoord.xy / max(uPixelSize, 1.0));
+      // Express the Bayer cells in CSS pixels. At sea the drawing buffer
+      // has exactly one sample per cell, independent of display density.
+      vec2 cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5));
+      vec2 block = floor(vUv * cells);
       float threshold = (bayer8(block) + (0.5 / 64.0)) - 0.5;
 
       float effStrength = uStrength * (1.0 - detailMask * 0.85);
@@ -82,11 +82,6 @@ export function createDitherPass() {
 /**
  * Keeps the ordered Bayer dot grid visually consistent across 1080p, 4K retina and phones.
  */
-export function updateDitherUniforms(pass, width, height, dpr) {
-  pass.uniforms.uResolution.value.set(width * dpr, height * dpr);
-  pass.uniforms.uPixelSize.value = 1.6 * dpr;
-}
-
-export function setDitherPixelSize(pass, cssPixels, dpr) {
-  pass.uniforms.uPixelSize.value = cssPixels * dpr;
+export function updateDitherUniforms(pass, width, height) {
+  pass.uniforms.uResolution.value.set(width, height);
 }
