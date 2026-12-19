@@ -76,7 +76,7 @@ status: daily-use
 
 My notes outgrew their folders.
 
-Cortex reads an existing Markdown vault in place and renders six views over one parsed model—graph, brain, timeline, atlas, and more—without locking notes into a proprietary database.
+Cortex reads an existing Markdown vault in place and turns it into a Notes studio, PDF sources, a book shelf and eight views over one parsed model—Brain, Galaxy, Orbits, Timeline, Atlas, Library and Decisions—without locking notes into a proprietary database.
 
 - Delete the application and every Markdown file remains readable where you left it.
 - Built around the principles in [[Local-first software]] and related to [[PapersPlease]].

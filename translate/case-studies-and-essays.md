@@ -171,13 +171,13 @@ Return the file as it is (same markers) and it gets wired into the matching page
 **Cortex**
 
 [h1] Cortex
-[lede] A local-first browser that reads a folder of Markdown in place and shows six different views of the same notes. No database, no import, no account.
+[lede] A local-first studio that reads a folder of Markdown in place: rich notes, linked PDF sources, a book shelf, and eight views of the same vault. No database, no import, no account.
 [spec · Role] Independent project
 [spec · Stack] Rust, axum, WebGL2
-[spec · Status] Windows desktop app, static web demo
+[spec · Status] Windows & macOS desktop apps, static web demo
 [outcome] A 500-note vault with 5,000 links.
-[alt] Cortex Brain view showing a 332-note vault rendered as a 3D cortical surface with folder clusters and wikilink tracts.
-[caption] The Brain view: a 332-note vault folded into a cortical surface, with folders as clusters and wikilinks as tracts between them.
+[alt] Cortex Brain view showing a 332-note demo vault rendered as a 3D cortical surface with folder clusters and wikilink tracts.
+[caption] The Brain view: a 332-note demo vault folded into a cortical surface, with folders as clusters and wikilinks as tracts between them.
 
 ### Section 1 — "Notes outgrow folders"
 [h2] Notes outgrow folders
@@ -187,46 +187,56 @@ Return the file as it is (same markers) and it gets wired into the matching page
 ### Section 2 — "Read in place, build once"
 [h2] Read in place, build once
 [p] Cortex points at a vault and parses it directly: Markdown files, frontmatter, wikilinks. That becomes one in-memory model for the session. There is no database to migrate and no index to rebuild — the folder is the source of truth.
-[p] Layout is deterministic. The same vault produces the same map, which matters more than it sounds: a map that reshuffles every launch is a screensaver, not a way to remember where something lives. The stress-test vault is 5,523 notes across 41 folders, with 24,151 links.
-[alt] Cortex Graph view showing the 5,523-note, 24,151-link vault across 41 folders rendered live in WebGL2.
-[caption] The Graph view on the 5,523-note, 24,151-link stress-test vault (41 folders), rendered live in WebGL2.
+[p] Layout is deterministic. The same vault produces the same map, which matters more than it sounds: a map that reshuffles every launch is a screensaver, not a way to remember where something lives. The stress-test vault is 5,636 notes across 41 folders, with 24,655 links.
+[alt] Cortex Galaxy view showing the 332-note demo vault as folder clusters with local links and labels.
+[caption] The Galaxy view on the 332-note demo vault — switch between Classic, Rho Network and Quasar looks, or step into Orbits.
 
-### Section 3 — "Six views, one model"
-[h2] Six views, one model
-[p] Graph, brain, timeline, atlas, bento and decisions are projections of the same parsed vault, not six separate tools:
-[li] Graph — what links to what, without the folder tree in the way.
+### Section 3 — "A studio beside the map"
+[h2] A studio beside the map
+[p] The Notes studio is a workspace over the same Markdown files: a folder tree, tabs and a live title above the note, with a selection bubble, slash commands, properties, tags and wikilink autocomplete. Live, Source, Read and Split share one file and auto-save back to disk.
+[p] PDFs dropped into the vault open as read-only sources with page navigation and passage marks that become citations such as `[[Book.pdf#page=12|Book, p. 12]]`. The Library adds a book shelf with reading filters, page counts and progress, all kept in plain frontmatter.
+[alt] Cortex Notes studio showing a live editor with a title, properties, formatting toolbar, wikilinks and a folder tree.
+[caption] The Notes studio: a live title, properties, formatting toolbar and wikilinks over plain Markdown, with the folder tree in reach.
+
+### Section 4 — "Eight views, one model"
+[h2] Eight views, one model
+[p] Brain, Galaxy, Orbits, Timeline, Atlas, Library and Decisions are projections of the same parsed vault, with the Notes studio as the writing desk beside them:
+[li] Notes studio — Live, Source, Read and Split editing over plain Markdown, with properties, tags, PDF marks and wikilinks.
 [li] Brain — the vault as a folded surface, folders as regions.
+[li] Galaxy — what links to what, without the folder tree in the way; Classic, Rho Network and Quasar looks.
+[li] Orbits — a planetary reading of the same clusters and links.
 [li] Timeline — when the notes were written, and what clusters in time.
 [li] Atlas — folders as countries, notes as places, links as roads, on a map that grows the same way every time.
-[li] Bento — every folder as a box, sized by how much of the vault it holds, with its strongest notes inside.
+[li] Library — every folder as a box, sized by how much of the vault it holds, with its strongest notes inside and a shelf for books and PDF sources.
 [li] Decisions — the reasoning trail behind a choice, kept next to the choice.
-[alt] Cortex Atlas view rendering the 5,523-note vault as a cartographic map of 41 labeled folder countries connected by routes.
-[caption] The Atlas view over the same 5,523-note vault — folders laid out deterministically as 41 countries, notes as places, and links as routes.
-[alt] Cortex Bento view showing every folder sized proportionally, with Journal at 20%, Research at 3%, and Systems at 2% alongside top notes.
-[caption] The Bento view sizing each folder proportionally (Journal 20%, Research 3%, Systems 2%) with its strongest notes surfaced inside.
+[p] The Rho Network look turns Galaxy into a black-and-white tracking instrument: a wireframe graticule globe at the core, silver particle rings for each folder, monochrome stars and a scan-grid backdrop. Classic and Quasar stay one click away.
+[alt] Cortex Galaxy view in the Rho Network look: a monochrome wireframe globe at the centre of silver orbital rings.
+[caption] The Rho Network look: a black-and-white digital observatory with a wireframe graticule globe at its core.
+[alt] Cortex Atlas view rendering the 332-note demo vault as a cartographic map of labelled folder countries connected by routes.
+[caption] The Atlas view over the same 332-note vault — folders laid out deterministically as countries, notes as places, and links as routes.
+[alt] Cortex Library view showing every folder sized proportionally, with Journal at 73%, Ideas at 6%, and Research at 6% alongside top notes.
+[caption] The Library view sizing each folder by its share of the vault (Journal 73%, Ideas 6%, Research 6%) with its strongest notes surfaced inside.
 [p] The decisions view is the one that changes how the vault gets used. A note that records a decision is only useful if the alternatives and the reason survive with it, and that is a data-shape problem before it is a visual one.
-[alt] Cortex Decisions board beside an open YAML-frontmatter decision trail showing status, confidence, superseded notes, and load-bearing assumptions.
-[caption] The Decisions board beside an open YAML-frontmatter decision trail showing status, confidence, superseded notes, and load-bearing assumptions.
+[alt] Cortex Decisions board grouped by status with confidence meters, review dates, and clickable source tags.
+[caption] The Decisions board grouped by frontmatter status, with confidence meters, review-due flags, and sources kept one click away.
 
-### Section 4 — "Rust, WebGL2, and a local server"
+### Section 5 — "Rust, WebGL2, and a local server"
 [h2] Rust, WebGL2, and a local server
-[p] The Rust core does the expensive part: scanning, parsing, link resolution and layout. An axum server exposes that to a hand-written WebGL2 interface, which is what makes thousands of nodes interactive rather than a static image. The app is a local server opened in your browser, bound to loopback by default, and the Windows build wraps it in an installer.
+[p] The Rust core does the expensive part: scanning, parsing, link resolution and layout. An axum server exposes that to a hand-written WebGL2 interface, which is what makes thousands of nodes interactive rather than a static image. The app runs as a local server bound to loopback by default, wrapped in native Windows and macOS windows and an installer.
 [code] left as is
 [p] The GitHub Pages build is a static export of a seeded vault, so the views can be tried without installing anything.
 
-### Section 5 — "What local-only costs"
+### Section 6 — "What local-only costs"
 [h2] What local-only costs
-[p] The installer is Windows-only, there is no mobile app, and there is no sync between machines: iCloud, Dropbox, Syncthing or git have to do that job. Those are real limits. They are also the reason the app opens in a second and never asks for an account, and the reason a vault can be moved, backed up or versioned like any other folder. The wider case, across all five projects, is in Plain files, no accounts.
+[p] There is no mobile app and no sync between machines: iCloud, Dropbox, Syncthing or git have to do that job. Windows and macOS get a native window and tray; Linux serves the same binary to your browser. Those are real limits. They are also the reason the app opens in a second and never asks for an account, and the reason a vault can be moved, backed up or versioned like any other folder. The wider case, across all five projects, is in Plain files, no accounts.
 
-### Section 6 — "Try it"
+### Section 7 — "Try it"
 [h2] Try it
-[p] Open the live demo to move through the six views with the sample vault, or read the source.
+[p] Open the live demo to move through the eight views with the sample vault, or read the source.
 
 ### Pager titles
 [pager] Hilt
 [pager] W3Plan
-
----
 
 ## `work/w3plan/index.html`
 

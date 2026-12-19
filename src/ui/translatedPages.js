@@ -11,7 +11,7 @@ export const TRANSLATED_PAGES = {
     },
     "/work/cortex/": {
       "title": "Cortex",
-      "description": "Een local-first browser die een map met Markdown ter plekke leest en zes verschillende weergaven van dezelfde notities toont. Geen database, geen import, geen account."
+      "description": "Een local-first studio die een map met Markdown ter plekke leest: rijke notities, gelinkte PDF-bronnen, een boekenplank en acht weergaven van dezelfde kluis. Geen database, geen import, geen account."
     },
     "/work/w3plan/": {
       "title": "W3Plan",
@@ -49,7 +49,7 @@ export const TRANSLATED_PAGES = {
     },
     "/work/cortex/": {
       "title": "Cortex",
-      "description": "Ein Local-first-Browser, der einen Ordner mit Markdown direkt an Ort und Stelle liest und sechs verschiedene Ansichten derselben Notizen zeigt. Keine Datenbank, kein Import, kein Account."
+      "description": "Ein Local-first-Studio, das einen Ordner mit Markdown direkt an Ort und Stelle liest: reichhaltige Notizen, verknüpfte PDF-Quellen, ein Bücherregal und acht Ansichten desselben Vaults. Keine Datenbank, kein Import, kein Account."
     },
     "/work/w3plan/": {
       "title": "W3Plan",

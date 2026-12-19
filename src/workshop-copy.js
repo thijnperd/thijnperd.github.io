@@ -25,9 +25,9 @@ export function stories(t) {
       'Warum schrieb ich meine Notizen auf Lernkarten ab? Yannis Raijmakers und ich bauten einen Lernort, an dem ich von der Karte direkt zur Textstelle zurückfinde.',
     ),
     t(
-      'My notes fit in folders. The connections between them didn’t. I built six ways to explore the same Markdown files, from a timeline to a 3D map.',
-      'Mijn notities pasten in mappen. De verbanden ertussen niet. Ik maakte zes weergaven voor dezelfde Markdown-bestanden, van een tijdlijn tot een 3D-kaart.',
-      'Meine Notizen passten in Ordner. Die Verbindungen dazwischen nicht. Ich entwickelte sechs Ansichten für dieselben Markdown-Dateien, von der Zeitleiste bis zur 3D-Karte.',
+      'My notes fit in folders. The connections between them didn’t. I built eight ways to read and explore the same Markdown files, from a live writing studio to a monochrome observatory.',
+      'Mijn notities pasten in mappen. De verbanden ertussen niet. Ik maakte acht manieren om dezelfde Markdown-bestanden te lezen en te verkennen, van een live schrijfstudio tot een monochroom observatorium.',
+      'Meine Notizen passten in Ordner. Die Verbindungen dazwischen nicht. Ich entwickelte acht Wege, dieselben Markdown-Dateien zu lesen und zu erkunden, von einem Live-Schreibstudio bis zu einem monochromen Observatorium.',
     ),
     t(
       'Our school had already published 643 assessment entries. Why did every student have to type them in again? Billie, Yannis and I started a planner that opens with the school calendar ready.',

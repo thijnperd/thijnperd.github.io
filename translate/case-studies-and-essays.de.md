@@ -144,13 +144,13 @@ Language: de
 **Cortex**
 
 [h1] Cortex
-[lede] Ein Local-first-Browser, der einen Ordner mit Markdown direkt an Ort und Stelle liest und sechs verschiedene Ansichten derselben Notizen zeigt. Keine Datenbank, kein Import, kein Account.
+[lede] Ein Local-first-Studio, das einen Ordner mit Markdown direkt an Ort und Stelle liest: reichhaltige Notizen, verknüpfte PDF-Quellen, ein Bücherregal und acht Ansichten desselben Vaults. Keine Datenbank, kein Import, kein Account.
 [spec · Role] Eigenständiges Projekt
 [spec · Stack] Rust, axum, WebGL2
-[spec · Status] Windows-Desktop-App, statische Web-Demo
+[spec · Status] Windows- und macOS-Desktop-Apps, statische Web-Demo
 [outcome] Ein Vault mit 500 Notizen und 5,000 Links.
-[alt] Die Brain-Ansicht von Cortex mit einem 332-Notizen-Vault als 3D-Kortexoberfläche mit Ordnerclustern und Wikilink-Bahnen.
-[caption] Die Brain-Ansicht: ein 332-Notizen-Vault, gefaltet zu einer Kortexoberfläche, mit Ordnern als Clustern und Wikilinks als Bahnen dazwischen.
+[alt] Die Brain-Ansicht von Cortex mit einem 332-Notizen-Demo-Vault als 3D-Kortexoberfläche mit Ordnerclustern und Wikilink-Bahnen.
+[caption] Die Brain-Ansicht: ein 332-Notizen-Demo-Vault, gefaltet zu einer Kortexoberfläche, mit Ordnern als Clustern und Wikilinks als Bahnen dazwischen.
 
 ### Section 1 — "Notizen wachsen über Ordner hinaus"
 [h2] Notizen wachsen über Ordner hinaus
@@ -160,46 +160,56 @@ Language: de
 ### Section 2 — "Direkt lesen, einmal aufbauen"
 [h2] Direkt lesen, einmal aufbauen
 [p] Cortex zeigt auf einen Vault und parst ihn direkt: Markdown-Dateien, Frontmatter, Wikilinks. Daraus entsteht ein einziges In-Memory-Modell für die Sitzung. Es gibt keine Datenbank zu migrieren und keinen Index neu aufzubauen – der Ordner selbst ist die Quelle der Wahrheit.
-[p] Das Layout ist deterministisch. Derselbe Vault erzeugt dieselbe Karte, und das ist wichtiger, als es klingt: Eine Karte, die bei jedem Start neu würfelt, ist ein Bildschirmschoner, keine Hilfe, um sich zu merken, wo etwas liegt. Der Stresstest-Vault umfasst 5,523 Notizen in 41 Ordnern mit 24,151 Links.
-[alt] Die Graph-Ansicht von Cortex mit dem 5,523-Notizen- und 24,151-Links-Vault über 41 Ordner, live gerendert in WebGL2.
-[caption] Die Graph-Ansicht des Stresstest-Vaults mit 5,523 Notizen und 24,151 Links (41 Ordner), live gerendert in WebGL2.
+[p] Das Layout ist deterministisch. Derselbe Vault erzeugt dieselbe Karte, und das ist wichtiger, als es klingt: Eine Karte, die bei jedem Start neu würfelt, ist ein Bildschirmschoner, keine Hilfe, um sich zu merken, wo etwas liegt. Der Stresstest-Vault umfasst 5,636 Notizen in 41 Ordnern mit 24,655 Links.
+[alt] Die Galaxy-Ansicht von Cortex mit dem 332-Notizen-Demo-Vault als Ordnercluster mit lokalen Links und Beschriftungen.
+[caption] Die Galaxy-Ansicht auf dem 332-Notizen-Demo-Vault – wechsle zwischen den Looks Classic, Rho Network und Quasar oder steige in Orbits um.
 
-### Section 3 — "Sechs Ansichten, ein Modell"
-[h2] Sechs Ansichten, ein Modell
-[p] Graph, Brain, Timeline, Atlas, Bento und Decisions sind Projektionen desselben geparsten Vaults, keine sechs getrennten Werkzeuge:
-[li] Graph – was womit verlinkt ist, ohne dass der Ordnerbaum im Weg steht.
+### Section 3 — "Ein Studio neben der Karte"
+[h2] Ein Studio neben der Karte
+[p] Das Notizstudio ist eine Werkstatt für dieselben Markdown-Dateien: ein Ordnerbaum, Tabs und ein Live-Titel über der Notiz, mit Auswahlblase, Slash-Befehlen, Eigenschaften, Tags und Wikilink-Autovervollständigung. Live, Source, Read und Split teilen eine Datei und speichern automatisch zurück auf die Festplatte.
+[p] In den Vault gezogene PDFs öffnen als schreibgeschützte Quellen mit Seitennavigation und Markierungen, die zu Zitaten wie `[[Book.pdf#page=12|Book, p. 12]]` werden. Die Library ergänzt ein Bücherregal mit Lesefiltern, Seitenzahlen und Fortschritt, alles in einfachem Frontmatter gespeichert.
+[alt] Das Notizstudio von Cortex mit Live-Editor, Titel, Eigenschaften, Formatierungsleiste, Wikilinks und einem Ordnerbaum.
+[caption] Das Notizstudio: ein Live-Titel, Eigenschaften, Formatierungsleiste und Wikilinks über einfachem Markdown, mit dem Ordnerbaum in Reichweite.
+
+### Section 4 — "Acht Ansichten, ein Modell"
+[h2] Acht Ansichten, ein Modell
+[p] Brain, Galaxy, Orbits, Timeline, Atlas, Library und Decisions sind Projektionen desselben geparsten Vaults, mit dem Notizstudio als Schreibtisch daneben:
+[li] Notizstudio – Live-, Source-, Read- und Split-Bearbeitung von einfachem Markdown, mit Eigenschaften, Tags, PDF-Markierungen und Wikilinks.
 [li] Brain – der Vault als gefaltete Oberfläche, Ordner als Regionen.
+[li] Galaxy – was womit verlinkt ist, ohne dass der Ordnerbaum im Weg steht; Looks Classic, Rho Network und Quasar.
+[li] Orbits – eine planetarische Lesart derselben Cluster und Links.
 [li] Timeline – wann die Notizen geschrieben wurden und was sich zeitlich ballt.
 [li] Atlas – Ordner als Länder, Notizen als Orte, Links als Straßen auf einer Karte, die jedes Mal auf dieselbe Weise wächst.
-[li] Bento – jeder Ordner als Kachel, skaliert nach seinem Anteil am Vault, mit den stärksten Notizen darin.
+[li] Library – jeder Ordner als Kachel, skaliert nach seinem Anteil am Vault, mit den stärksten Notizen darin und einem Regal für Bücher und PDF-Quellen.
 [li] Decisions – die Begründungsspur hinter einer Entscheidung, direkt neben der Entscheidung aufbewahrt.
-[alt] Die Atlas-Ansicht von Cortex, die den 5,523-Notizen-Vault als kartografische Karte aus 41 beschrifteten Ordner-Ländern mit Verbindungsrouten darstellt.
-[caption] Die Atlas-Ansicht desselben 5,523-Notizen-Vaults – Ordner deterministisch als 41 Länder angelegt, Notizen als Orte und Links als Routen.
-[alt] Die Bento-Ansicht von Cortex, in der jeder Ordner proportional skaliert ist, mit Journal bei 20%, Research bei 3% und Systems bei 2% neben den wichtigsten Notizen.
-[caption] Die Bento-Ansicht skaliert jeden Ordner proportional (Journal 20%, Research 3%, Systems 2%) und hebt die stärksten Notizen darin hervor.
+[p] Der Look Rho Network macht aus Galaxy ein Schwarz-Weiß-Beobachtungsinstrument: ein Drahtgitter-Graticule-Globus im Kern, silberne Partikelringe für jeden Ordner, monochrome Sterne und ein Scanraster als Hintergrund. Classic und Quasar bleiben einen Klick entfernt.
+[alt] Die Galaxy-Ansicht von Cortex im Look Rho Network: ein monochromer Drahtgitter-Globus im Zentrum silberner Orbitalringe.
+[caption] Der Look Rho Network: ein schwarz-weißes digitales Observatorium mit einem Drahtgitter-Graticule-Globus als Kern.
+[alt] Die Atlas-Ansicht von Cortex, die den 332-Notizen-Demo-Vault als kartografische Karte aus beschrifteten Ordner-Ländern mit Verbindungsrouten darstellt.
+[caption] Die Atlas-Ansicht desselben 332-Notizen-Vaults – Ordner deterministisch als Länder angelegt, Notizen als Orte und Links als Routen.
+[alt] Die Library-Ansicht von Cortex, in der jeder Ordner proportional skaliert ist, mit Journal bei 73%, Ideas bei 6% und Research bei 6% neben den wichtigsten Notizen.
+[caption] Die Library-Ansicht skaliert jeden Ordner proportional (Journal 73%, Ideas 6%, Research 6%) und hebt die stärksten Notizen darin hervor.
 [p] Die Decisions-Ansicht ist diejenige, die verändert, wie der Vault genutzt wird. Eine Notiz, die eine Entscheidung festhält, nützt nur etwas, wenn die Alternativen und die Begründung mit ihr überleben – und das ist zunächst ein Datenstrukturproblem, bevor es ein visuelles Problem ist.
-[alt] Das Decisions-Board von Cortex neben einer geöffneten Entscheidungsdokumentation mit YAML-Frontmatter, die Status, Sicherheit, abgelöste Notizen und tragende Annahmen zeigt.
-[caption] Das Decisions-Board neben einer geöffneten Entscheidungsdokumentation mit YAML-Frontmatter, einschließlich Status, Sicherheit, abgelösten Notizen und tragenden Annahmen.
+[alt] Das Decisions-Board von Cortex, gruppiert nach Status, mit Konfidenzmetern, Prüfdaten und anklickbaren Quell-Tags.
+[caption] Das Decisions-Board gruppiert nach Frontmatter-Status, mit Konfidenzmetern, Markierungen für fällige Prüfungen und Quellen mit einem Klick entfernt.
 
-### Section 4 — "Rust, WebGL2 und ein lokaler Server"
+### Section 5 — "Rust, WebGL2 und ein lokaler Server"
 [h2] Rust, WebGL2 und ein lokaler Server
-[p] Der Rust-Kern übernimmt die rechenintensive Arbeit: Scannen, Parsen, Linkauflösung und Layout. Ein axum-Server stellt das einer handgeschriebenen WebGL2-Oberfläche bereit, wodurch Tausende Knoten interaktiv bleiben statt ein starres Bild zu sein. Die App ist ein lokaler Server, der im Browser geöffnet wird, standardmäßig an Loopback gebunden, und der Windows-Build verpackt ihn in einen Installer.
+[p] Der Rust-Kern übernimmt die rechenintensive Arbeit: Scannen, Parsen, Linkauflösung und Layout. Ein axum-Server stellt das einer handgeschriebenen WebGL2-Oberfläche bereit, wodurch Tausende Knoten interaktiv bleiben statt ein starres Bild zu sein. Die App läuft als lokaler Server, standardmäßig an Loopback gebunden, verpackt in native Windows- und macOS-Fenster samt Installer.
 [code] left as is
 [p] Der GitHub-Pages-Build ist ein statischer Export eines vorbereiteten Vaults, sodass sich die Ansichten ohne Installation ausprobieren lassen.
 
-### Section 5 — "Was rein lokal kostet"
+### Section 6 — "Was rein lokal kostet"
 [h2] Was rein lokal kostet
-[p] Der Installer ist nur für Windows verfügbar, es gibt keine mobile App und keine Synchronisation zwischen Geräten: Diesen Job müssen iCloud, Dropbox, Syncthing oder git übernehmen. Das sind echte Grenzen. Sie sind aber auch der Grund, warum die App in einer Sekunde startet, nie nach einem Account fragt und ein Vault wie jeder andere Ordner verschoben, gesichert oder versioniert werden kann. Das größere Bild über alle fünf Projekte hinweg steht in Einfache Dateien, keine Accounts.
+[p] Es gibt keine mobile App und keine Synchronisation zwischen Geräten: Diesen Job müssen iCloud, Dropbox, Syncthing oder git übernehmen. Windows und macOS bekommen ein natives Fenster samt Tray; Linux liefert dieselbe Binary an den Browser. Das sind echte Grenzen. Sie sind aber auch der Grund, warum die App in einer Sekunde startet, nie nach einem Account fragt und ein Vault wie jeder andere Ordner verschoben, gesichert oder versioniert werden kann. Das größere Bild über alle fünf Projekte hinweg steht in Einfache Dateien, keine Accounts.
 
-### Section 6 — "Ausprobieren"
+### Section 7 — "Ausprobieren"
 [h2] Ausprobieren
-[p] Öffne die Live-Demo, um dich mit dem Beispiel-Vault durch die sechs Ansichten zu bewegen, oder lies den Quellcode.
+[p] Öffne die Live-Demo, um dich mit dem Beispiel-Vault durch die acht Ansichten zu bewegen, oder lies den Quellcode.
 
 ### Pager titles
 [pager] Hilt
 [pager] W3Plan
-
----
 
 ## `work/w3plan/index.html`
 

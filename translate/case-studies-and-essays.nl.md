@@ -144,13 +144,13 @@ Language: nl
 **Cortex**
 
 [h1] Cortex
-[lede] Een local-first browser die een map met Markdown ter plekke leest en zes verschillende weergaven van dezelfde notities toont. Geen database, geen import, geen account.
+[lede] Een local-first studio die een map met Markdown ter plekke leest: rijke notities, gelinkte PDF-bronnen, een boekenplank en acht weergaven van dezelfde kluis. Geen database, geen import, geen account.
 [spec · Role] Onafhankelijk project
 [spec · Stack] Rust, axum, WebGL2
-[spec · Status] Windows-desktop-app, statische webdemo
+[spec · Status] Windows- en macOS-desktopapps, statische webdemo
 [outcome] Een kluis van 500 notities met 5,000 links.
-[alt] De Brain-weergave van Cortex met een kluis van 332 notities weergegeven als een 3D-hersenschors met mapclusters en wikilink-banen.
-[caption] De Brain-weergave: een kluis van 332 notities gevouwen tot een hersenschors, met mappen als clusters en wikilinks als banen ertussen.
+[alt] De Brain-weergave van Cortex met een demo-kluis van 332 notities weergegeven als een 3D-hersenschors met mapclusters en wikilink-banen.
+[caption] De Brain-weergave: een demo-kluis van 332 notities gevouwen tot een hersenschors, met mappen als clusters en wikilinks als banen ertussen.
 
 ### Section 1 — "Notities ontgroeien mappen"
 [h2] Notities ontgroeien mappen
@@ -160,46 +160,56 @@ Language: nl
 ### Section 2 — "Ter plekke lezen, één keer opbouwen"
 [h2] Ter plekke lezen, één keer opbouwen
 [p] Cortex wijst naar een kluis en parset die rechtstreeks: Markdown-bestanden, frontmatter, wikilinks. Dat vormt één in-memory model voor de sessie. Er is geen database om te migreren en geen index om opnieuw op te bouwen — de map is de bron van waarheid.
-[p] De lay-out is deterministisch. Dezelfde kluis levert dezelfde kaart op, en dat is belangrijker dan het klinkt: een kaart die bij elke start opnieuw schudt is een screensaver, geen manier om te onthouden waar iets ligt. De stresstest-kluis bevat 5,523 notities verspreid over 41 mappen, met 24,151 links.
-[alt] De Graph-weergave van Cortex met de kluis van 5,523 notities en 24,151 links over 41 mappen, live gerenderd in WebGL2.
-[caption] De Graph-weergave van de stresstest-kluis met 5,523 notities en 24,151 links (41 mappen), live gerenderd in WebGL2.
+[p] De lay-out is deterministisch. Dezelfde kluis levert dezelfde kaart op, en dat is belangrijker dan het klinkt: een kaart die bij elke start opnieuw schudt is een screensaver, geen manier om te onthouden waar iets ligt. De stresstest-kluis bevat 5,636 notities verspreid over 41 mappen, met 24,655 links.
+[alt] De Galaxy-weergave van Cortex met de demo-kluis van 332 notities als mapclusters met lokale links en labels.
+[caption] De Galaxy-weergave van de demo-kluis van 332 notities — wissel tussen de looks Classic, Rho Network en Quasar, of stap over naar Orbits.
 
-### Section 3 — "Zes weergaven, één model"
-[h2] Zes weergaven, één model
-[p] Graph, brain, timeline, atlas, bento en decisions zijn projecties van dezelfde geparste kluis, geen zes losse tools:
-[li] Graph — wat waarnaar linkt, zonder de mappenboom in de weg.
-[li] Brain — de kluis als een gevouwen oppervlak, met mappen als regio's.
+### Section 3 — "Een studio naast de kaart"
+[h2] Een studio naast de kaart
+[p] De Notitiestudio is een werkruimte over dezelfde Markdown-bestanden: een mappenboom, tabbladen en een live titel boven de notitie, met een selectiebubbel, slash-opdrachten, eigenschappen, tags en wikilink-autocomplete. Live, Source, Read en Split delen één bestand en slaan automatisch terug op schijf op.
+[p] PDF's die je in de kluis sleept, openen als alleen-lezen bronnen met paginanavigatie en markeringen die citaten worden zoals `[[Book.pdf#page=12|Book, p. 12]]`. De Library voegt een boekenplank toe met leesfilters, paginatellingen en voortgang, allemaal bewaard in gewone frontmatter.
+[alt] De Notitiestudio van Cortex met een live editor, titel, eigenschappen, opmaakbalk, wikilinks en een mappenboom.
+[caption] De Notitiestudio: een live titel, eigenschappen, opmaakbalk en wikilinks boven gewone Markdown, met de mappenboom binnen handbereik.
+
+### Section 4 — "Acht weergaven, één model"
+[h2] Acht weergaven, één model
+[p] Brain, Galaxy, Orbits, Timeline, Atlas, Library en Decisions zijn projecties van dezelfde geparste kluis, met de Notitiestudio als schrijftafel ernaast:
+[li] Notitiestudio — Live, Source, Read en Split bewerken van gewone Markdown, met eigenschappen, tags, PDF-markeringen en wikilinks.
+[li] Brain — de kluis als een gevouwen oppervlak, mappen als regio's.
+[li] Galaxy — wat waarnaar linkt, zonder de mappenboom in de weg; looks Classic, Rho Network en Quasar.
+[li] Orbits — een planetair beeld van dezelfde clusters en links.
 [li] Timeline — wanneer de notities zijn geschreven en wat zich in de tijd groepeert.
 [li] Atlas — mappen als landen, notities als plaatsen, links als wegen, op een kaart die elke keer op dezelfde manier groeit.
-[li] Bento — elke map als een vak, geschaald naar het aandeel in de kluis, met de sterkste notities erin.
+[li] Library — elke map als een vak, geschaald naar hoeveel van de kluis hij bevat, met de sterkste notities erin en een plank voor boeken en PDF-bronnen.
 [li] Decisions — het redeneerspoor achter een keuze, bewaard naast de keuze zelf.
-[alt] De Atlas-weergave van Cortex waarin de kluis van 5,523 notities wordt getekend als een landkaart met 41 gelabelde maplanden verbonden door routes.
-[caption] De Atlas-weergave van dezelfde kluis van 5,523 notities — mappen deterministisch neergelegd als 41 landen, notities als plaatsen en links als routes.
-[alt] De Bento-weergave van Cortex waarin elke map naar verhouding is geschaald, met Journal op 20%, Research op 3% en Systems op 2% naast de belangrijkste notities.
-[caption] De Bento-weergave die elke map naar verhouding schaalt (Journal 20%, Research 3%, Systems 2%) en de sterkste notities naar voren haalt.
+[p] De Rho Network-look maakt van Galaxy een zwart-wit volginstrument: een draadmodel-graticulebol in het midden, zilveren deeltjesringen per map, monochrome sterren en een scanraster als achtergrond. Classic en Quasar blijven één klik weg.
+[alt] De Galaxy-weergave van Cortex in de Rho Network-look: een monochrome draadmodelbol in het midden van zilveren orbitale ringen.
+[caption] De Rho Network-look: een zwart-wit digitaal observatorium met een draadmodel-graticulebol als kern.
+[alt] De Atlas-weergave van Cortex waarin de demo-kluis van 332 notities wordt getekend als een landkaart met gelabelde maplanden verbonden door routes.
+[caption] De Atlas-weergave van dezelfde kluis van 332 notities — mappen deterministisch neergelegd als landen, notities als plaatsen en links als routes.
+[alt] De Library-weergave van Cortex waarin elke map naar verhouding is geschaald, met Journal op 73%, Ideas op 6% en Research op 6% naast de belangrijkste notities.
+[caption] De Library-weergave die elke map schaalt naar zijn aandeel in de kluis (Journal 73%, Ideas 6%, Research 6%) en de sterkste notities naar voren haalt.
 [p] De decisions-weergave is de weergave die verandert hoe je de kluis gebruikt. Een notitie die een besluit vastlegt is alleen nuttig als de alternatieven en de reden mee bewaard blijven, en dat is eerst een datastructuurprobleem voordat het een visueel probleem is.
-[alt] Het Decisions-bord van Cortex naast een geopend beslisspoor met YAML-frontmatter dat status, vertrouwen, vervangen notities en dragende aannames toont.
-[caption] Het Decisions-bord naast een geopend beslisspoor met YAML-frontmatter, met status, vertrouwen, vervangen notities en dragende aannames.
+[alt] Het Decisions-bord van Cortex gegroepeerd op status, met vertrouwensmeters, controledata en aanklikbare brontags.
+[caption] Het Decisions-bord gegroepeerd op frontmatter-status, met vertrouwensmeters, markeringen voor geplande controle en bronnen binnen één klik.
 
-### Section 4 — "Rust, WebGL2 en een lokale server"
+### Section 5 — "Rust, WebGL2 en een lokale server"
 [h2] Rust, WebGL2 en een lokale server
-[p] De Rust-kern doet het zware werk: scannen, parsen, links oplossen en de lay-out berekenen. Een axum-server stelt dat beschikbaar aan een handgeschreven WebGL2-interface, waardoor duizenden knooppunten interactief blijven in plaats van een statisch plaatje. De app is een lokale server die opent in je browser, standaard gebonden aan loopback, en de Windows-build verpakt het geheel in een installer.
+[p] De Rust-kern doet het zware werk: scannen, parsen, links oplossen en de lay-out berekenen. Een axum-server stelt dat beschikbaar aan een handgeschreven WebGL2-interface, waardoor duizenden knooppunten interactief blijven in plaats van een statisch plaatje. De app draait als lokale server die standaard aan loopback is gebonden, verpakt in native Windows- en macOS-vensters en een installer.
 [code] left as is
 [p] De GitHub Pages-build is een statische export van een gevulde voorbeeldkluis, zodat je de weergaven kunt uitproberen zonder iets te installeren.
 
-### Section 5 — "Wat lokaal werken kost"
+### Section 6 — "Wat lokaal werken kost"
 [h2] Wat lokaal werken kost
-[p] De installer is alleen voor Windows, er is geen mobiele app en er is geen synchronisatie tussen machines: daarvoor heb je iCloud, Dropbox, Syncthing of git nodig. Dat zijn echte beperkingen. Het is ook de reden dat de app binnen een seconde opent, nooit om een account vraagt en dat een kluis verplaatst, geback-upt of geversioneerd kan worden zoals elke andere map. Het bredere verhaal, over alle vijf de projecten heen, staat in Platte bestanden, geen accounts.
+[p] Er is geen mobiele app en er is geen synchronisatie tussen machines: daarvoor heb je iCloud, Dropbox, Syncthing of git nodig. Windows en macOS krijgen een native venster en systeemvak; Linux serveert dezelfde binary aan je browser. Dat zijn echte beperkingen. Het is ook de reden dat de app binnen een seconde opent, nooit om een account vraagt en dat een kluis verplaatst, geback-upt of geversioneerd kan worden zoals elke andere map. Het bredere verhaal, over alle vijf de projecten heen, staat in Platte bestanden, geen accounts.
 
-### Section 6 — "Probeer het"
+### Section 7 — "Probeer het"
 [h2] Probeer het
-[p] Open de live demo om met de voorbeeldkluis door de zes weergaven te bewegen, of bekijk de broncode.
+[p] Open de live demo om met de voorbeeldkluis door de acht weergaven te bewegen, of bekijk de broncode.
 
 ### Pager titles
 [pager] Hilt
 [pager] W3Plan
-
----
 
 ## `work/w3plan/index.html`
 
