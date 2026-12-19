@@ -15,6 +15,7 @@ const ESSAYS = [
   'writing/the-dots-came-first/index.html',
   'writing/why-dither-works/index.html',
   'writing/the-forgetting-curve/index.html',
+  'writing/cortex-makes-you-look-smart/index.html',
 ];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

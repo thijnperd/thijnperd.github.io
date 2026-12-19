@@ -49,6 +49,7 @@ export default defineConfig({
         writingDots: page('./writing/the-dots-came-first/index.html'),
         writingWhyDither: page('./writing/why-dither-works/index.html'),
         writingForgetting: page('./writing/the-forgetting-curve/index.html'),
+        writingLookSmart: page('./writing/cortex-makes-you-look-smart/index.html'),
         colophon: page('./colophon/index.html'),
         cv: page('./cv/index.html'),
         nlHome: page('./nl/index.html'),

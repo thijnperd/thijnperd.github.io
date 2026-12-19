@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en" data-phase="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Cortex makes you look smart · Thijn Köhne</title>
+    <meta
+      name="description"
+      content="Cortex turns a Markdown folder into a 3D brain, a galaxy and an atlas. What research says about laptops, brands and busyness as status signals, and why the look should be backed by the notes."
+    />
+    <link rel="canonical" href="https://thijnperd.github.io/writing/cortex-makes-you-look-smart/" />
+    <link rel="alternate" type="application/rss+xml" title="Thijn Köhne — writing" href="/writing/feed.xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Thijn Köhne" />
+    <meta property="og:title" content="Cortex makes you look smart" />
+    <meta
+      property="og:description"
+      content="Cortex turns a Markdown folder into a 3D brain, a galaxy and an atlas. What research says about laptops, brands and busyness as status signals, and why the look should be backed by the notes."
+    />
+    <meta property="og:url" content="https://thijnperd.github.io/writing/cortex-makes-you-look-smart/" />
+    <meta property="og:image" content="https://thijnperd.github.io/og/writing-cortex-makes-you-look-smart.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cortex makes you look smart" />
+    <meta
+      name="twitter:description"
+      content="Cortex turns a Markdown folder into a 3D brain, a galaxy and an atlas. What research says about laptops, brands and busyness as status signals, and why the look should be backed by the notes."
+    />
+    <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-cortex-makes-you-look-smart.jpg" />
+    <meta name="theme-color" content="#e4e6e1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Cortex makes you look smart",
+        "description": "A halftone asks the eye to finish the picture. Vision science explains why that works, why blue noise looks like paper, and why a fixed grid can be a style instead of a flaw.",
+        "url": "https://thijnperd.github.io/writing/cortex-makes-you-look-smart/",
+        "mainEntityOfPage": "https://thijnperd.github.io/writing/cortex-makes-you-look-smart/",
+        "datePublished": "2026-12-19",
+        "dateModified": "2026-12-19",
+        "inLanguage": "en",
+        "image": "https://thijnperd.github.io/og/writing-cortex-makes-you-look-smart.jpg",
+        "author": {
+          "@type": "Person",
+          "name": "Thijn Köhne",
+          "url": "https://thijnperd.github.io/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="wide-page">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+    <header class="page-bar page-bar--wide">
+      <div class="page-bar__inner">
+        <div class="page-bar__left">
+          <a
+            class="page-bar__brand"
+            href="/"
+            data-i18n-attr="aria-label:ui.homeAria"
+            aria-label="Thijn Köhne, home"
+          >
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <rect class="brand-mark__bg" width="32" height="32" />
+                <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+                <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+                <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+              </svg>
+            </span>
+            <span class="page-bar__name">thijnperd</span>
+          </a>
+          <button
+            class="phase-btn"
+            type="button"
+            data-phase-cycle
+            aria-label="Cycle time of day, currently Daylight"
+          >
+            <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <circle cx="8" cy="8" r="2.8" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            </span>
+            <span class="phase-btn__clock" data-sky-clock>12:00</span>
+            <span class="phase-btn__sep" aria-hidden="true">·</span>
+            <span class="phase-btn__label" data-status-text>Daylight</span>
+          </button>
+        </div>
+        <div class="page-bar__right">
+          <nav class="page-nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Primary">
+            <a href="/#work" data-i18n="ui.navWork">Work</a>
+            <a href="/writing/" aria-current="page" data-i18n="ui.navWriting">Writing</a>
+            <a href="/cv/" data-i18n="ui.navCv">CV</a>
+            <a href="/colophon/" data-hide-mobile data-i18n="ui.navColophon">Colophon</a>
+          </nav>
+          <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
+            <button type="button" data-lang-pick="en" aria-pressed="true">EN</button>
+            <button type="button" data-lang-pick="nl" aria-pressed="false">NL</button>
+            <button type="button" data-lang-pick="de" aria-pressed="false">DE</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main" id="main" tabindex="-1">
+      <div class="case-shell">
+        <article>
+          <header class="case-hero">
+            <div class="case-hero__eyebrow">
+              <nav class="crumb" aria-label="Breadcrumb" data-i18n-attr="aria-label:article.breadcrumb">
+                <a href="/writing/" data-i18n="article.crumbWriting">Writing</a><span aria-hidden="true">/</span><span>Knowledge tools</span>
+              </nav>
+              <span class="project__kind">Essay</span>
+            </div>
+
+            <div class="case-hero__grid">
+              <div class="case-hero__intro">
+                <h1 class="case-hero__title">Cortex makes you look smart</h1>
+                <p class="case-hero__lede">
+                  Cortex turns a folder of Markdown notes into a folded 3D brain, a galaxy and an
+                  atlas. Open it on a laptop in a café and someone will assume you are doing
+                  something difficult. The look is not the hard part to explain. The question is
+                  whether it is true.
+                </p>
+              </div>
+
+              <div class="case-hero__aside">
+                <div class="case-spec">
+                  <dl class="case-spec__list">
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.published">Published</dt>
+                      <dd>19 Dec 2026</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.reading">Reading</dt>
+                      <dd>17 minutes</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.topics">Topics</dt>
+                      <dd>Knowledge tools, status signals, maps</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.projects">Projects</dt>
+                      <dd><a href="/work/cortex/">Cortex</a></dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+
+            <p class="article__lang-note" data-en-only-note data-i18n="article.enOnlyEssay" hidden></p>
+          </header>
+
+          <div class="case-sections">
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">The Starbucks test</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Put a laptop on a café table and you have already said something. The object has
+                  a logo, the screen has a glow, and the person behind it has a posture. From two
+                  tables away, that is the whole message. Nobody can read the window. They can only
+                  see that someone is busy with something that looks like work.
+                </p>
+                <p>
+                  The internet has a word for the version where the look runs ahead of the
+                  substance: larping. LARP stands for live action role-playing: people in costume,
+                  in a field, following rules they agreed on. Online it is a verb and usually an
+                  insult — larping as a founder, larping as a researcher, larping as a programmer.
+                  The accusation is not that the person is playing. It is that the playing is the
+                  whole activity.
+                </p>
+                <p>
+                  <a href="/work/cortex/">Cortex</a>, my local-first notes tool, turns a folder of
+                  Markdown into a folded 3D brain, a galaxy, an atlas and a few more views. Open it
+                  on a laptop in public and it does the thing this essay is about: it makes you
+                  look smart. That is not an accident of the design. The Brain view is a brain. The
+                  Galaxy view drops the folder tree, and in its Rho Network look becomes a
+                  monochrome tracking instrument with a wireframe globe and silver orbital rings.
+                  It is the kind of screen that makes a stranger lean over.
+                </p>
+                <p>
+                  So the honest question is not whether a laptop can make you look clever. Of
+                  course it can. The question is what that look is made of, whether it survives
+                  contact with another person, and whether a tool can look impressive and still be
+                  honest. I built Cortex, so I have a bias. I also read the research, and the
+                  research is less flattering than the screen.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">The laptop as an alibi</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Erving Goffman described everyday interaction in 1959 as a performance: people
+                  present themselves and their activity, and the people around them read whatever
+                  cues they can see. It is a theory of social life, not an experiment, but it maps
+                  onto a café table with uncomfortable accuracy. The screen is a curtain. The
+                  laptop is the prop.
+                </p>
+                <p>
+                  From a distance, the prop works because people read it as work. Tomas Lindroth
+                  studied university students and their laptops in 2012 and called the laptop an
+                  alibi: an object that frames the person behind it as working, even though an
+                  observer cannot tell whether that person is working or doing something else. The
+                  screen hides the content and shows only the posture of attention.
+                </p>
+                <p>
+                  The audience matters more than the cue. Nora Murphy tested people who tried to
+                  manage an impression of intelligence. They came across as more intelligent to
+                  judges who watched a video of them, but not to their actual interaction partners.
+                  A café is closer to a video than to a conversation. Strangers get the glance. The
+                  people who talk to you, ask what you are working on and read your notes get the
+                  real signal.
+                </p>
+                <p>
+                  The café itself is a documented workplace. Ramon Oldenburg and Dennis Brissett
+                  proposed the idea of the third place in 1982: a social setting outside home and
+                  work. Observers in six Boston cafés later found chain cafés being used as
+                  private-feeling places to work and read. Laetitia Mimoun and Adèle Gruen went
+                  further in 2021, following 38 London sites and interviewing 27 customer-workers.
+                  Some of those customers treated cafés as places that helped them focus and as
+                  part of their professional identity, and some cafés adapted to them. All of that
+                  is qualitative evidence about what people do and say. None of it shows that café
+                  work is objectively more productive, and none of it tests whether a laptop makes
+                  you look smarter.
+                </p>
+                <p>
+                  The coffee shop does not change the brain. It changes the audience. That is the
+                  part worth thinking about.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What the laptop itself says</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  The brand on the lid carries an image. Jeffrey Nevid and Amy Pastva surveyed 108
+                  college students who had bought a Mac or a PC and tested for Big Five personality
+                  differences. They found none. What they did find was a reputation: students rated
+                  Macs as more stylish, cool, youthful and exciting, and PCs as more affordable and
+                  good for gaming. The Mac's cool image is real. The idea that Mac owners are a
+                  different kind of person did not show up in the data.
+                </p>
+                <p>
+                  Visible cues do move judgments of competence. DongWon Oh, Eldar Shafir and
+                  Alexander Todorov showed people the same faces in clothing rated as richer or
+                  poorer. The faces dressed as richer were judged more competent, even on brief
+                  viewing and even when participants were told to ignore the clothes. That is
+                  causal evidence for a status cue. The measured thing is perceived competence, not
+                  ability.
+                </p>
+                <p>
+                  Brands work in a similar direction in small doses. Bob Fennis and Ad Th. H. Pruyn
+                  gave 314 participants descriptions of a person linked to a brand with a certain
+                  personality. A more competence-linked brand produced a more competent impression.
+                  The effect depended on context and on how much time the observer had to form a
+                  judgment.
+                </p>
+                <p>
+                  There is a condition on all of it. Silvia Bellezza, Francesca Gino and Anat Keinan
+                  showed that deliberate nonconformity — red sneakers at a formal event, that sort
+                  of thing — can raise perceived status and competence. The effect vanished when
+                  the observer did not know the setting, when the nonconformity looked
+                  unintentional, or when there was no shared norm to break. A code needs a reader.
+                  A screen full of nodes is only legible to someone who knows what a vault of
+                  linked notes is. Everyone else sees a dark rectangle.
+                </p>
+                <p>
+                  That is the limit of the café trick. There is no study showing that typing on a
+                  laptop makes a stranger judge you as a genius. The evidence is a set of separate
+                  findings — clothing, brands, nonconformity, busyness — that all point the same
+                  way without ever testing that exact scene. It is inference, not a result.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Busy looks like a virtue</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Busyness is its own status symbol. Silvia Bellezza, Neeru Paharia and Anat Keinan
+                  asked people in 2017 to rate fictional targets who worked long hours or who had
+                  plenty of leisure. In their US samples the busy target came out higher in
+                  perceived status and wealth. Part of the reason was human capital: busyness reads
+                  as competence and ambition. Part of it was scarcity: the busy person seems in
+                  demand. Two limits matter. The effect was strongest among people who believed
+                  effort pays off, and it reversed in a sample from Italy.
+                </p>
+                <p>
+                  L. C. Holthoff and C. Scheiben replicated the basic result in Germany in 2019,
+                  with a twist. Targets who displayed leisure — travel, culture, dining out — were
+                  rated even higher in status than targets who were merely busy. Busyness is not a
+                  universal trump card. In that German sample, the relaxed life won.
+                </p>
+                <p>
+                  The workplace has its own version. Kimberly Elsbach, Daniel Cable and John
+                  Sherman studied passive face time: simply being seen at work. Being visible
+                  during normal hours produced judgments of dependability; being visible outside
+                  normal hours produced judgments of commitment. The inferences were spontaneous.
+                  Observers did not have to be asked to make them. "Productivity theater" is not a
+                  term from the peer-reviewed literature; the closest research is this work on face
+                  time and presenteeism. The common finding is that visible effort buys judgments
+                  about character, not evidence of skill.
+                </p>
+                <p>
+                  So a laptop in a café can buy you the benefit of the doubt. It cannot buy the
+                  benefit of the proof. Anyone who knows enough to read your screen can check in
+                  one question.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What Cortex shows</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Cortex reads a folder of Markdown files in place. There is no import, no
+                  database and no account: the Rust core scans the folder, parses notes,
+                  frontmatter and wikilinks, resolves the links and computes a layout. An axum
+                  server hands that model to a hand-written WebGL2 interface. The same local server
+                  runs inside the Windows and macOS apps, and a static export of a seeded vault
+                  runs on the web.
+                </p>
+                <p>
+                  Eight views share one parsed vault: the Notes studio, Brain, Galaxy, Orbits,
+                  Timeline, Atlas, Library and Decisions. Brain folds the vault into a cortical
+                  surface with folders as regions. Galaxy drops the folder tree and shows what
+                  links to what, with Classic, Rho Network and Quasar looks. Rho Network turns the
+                  whole thing into a black-and-white tracking instrument: a wireframe graticule
+                  globe at the centre, silver particle rings for the folders, monochrome stars and
+                  a scan-grid backdrop. Atlas treats folders as countries, notes as places and
+                  links as roads. Library sizes each folder by how much of the vault it holds.
+                  Decisions keeps the reasoning trail, confidence and review dates next to a
+                  choice.
+                </p>
+                <p>
+                  The numbers are small and real. The demo vault has 332 notes. The stress test is
+                  5,636 notes across 41 folders with 24,655 links. My own vault, the one I use
+                  every day, holds around 500 notes and 5,000 links. On screen those numbers become
+                  a dense object with structure: clusters, bridges, outliers, an empty corner. That
+                  is why it reads as an instrument. An instrument implies that something is being
+                  measured, and something is: the notes, the links and the dates.
+                </p>
+
+                <figure class="article__figure">
+                  <img
+                    src="/work/cortex.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Cortex Brain view showing a 332-note demo vault rendered as a 3D cortical surface with folder clusters and wikilink tracts."
+                  />
+                  <figcaption>
+                    The Brain view on the 332-note demo vault: folders as clusters, wikilinks as
+                    tracts, folded into a cortical surface. The shape is computed from the files,
+                    not drawn by hand.
+                  </figcaption>
+                </figure>
+
+                <div class="case-gallery">
+                  <figure class="article__figure">
+                    <img
+                      src="/work/cortex-rho.webp"
+                      width="1440"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Cortex Galaxy view in the Rho Network look: a monochrome wireframe globe at the centre of silver orbital rings."
+                    />
+                    <figcaption>
+                      The Rho Network look: the same links, dressed as a monochrome tracking
+                      instrument. This is the view that makes people ask what program it is.
+                    </figcaption>
+                  </figure>
+                  <figure class="article__figure">
+                    <img
+                      src="/work/cortex-atlas.webp"
+                      width="1440"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Cortex Atlas view rendering the 332-note demo vault as a cartographic map of labelled folder countries connected by routes."
+                    />
+                    <figcaption>
+                      Atlas: folders as countries, notes as places, links as roads. Every launch
+                      draws the same map from the same vault.
+                    </figcaption>
+                  </figure>
+                </div>
+
+                <p>
+                  None of those views is a template. The map cannot be denser than the vault. A
+                  folder with three notes gives three lonely points, and an empty vault gives an
+                  empty sky. A costume can be put on over nothing. A map of your notes cannot. That
+                  is the first design rule.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">The look has to survive a click</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  The second rule is that the layout is deterministic. The same vault produces the
+                  same map every time, on every machine. A map that reshuffles on each launch looks
+                  alive and is useless: it is a screensaver, not a place. A stable map becomes a
+                  place you can remember, the way you remember where a street is in your own town.
+                  It is not a memory palace in the method-of-loci sense, but it comes from the same
+                  instinct. Position is easier to recall than a search result.
+                </p>
+                <p>
+                  The third rule is that every mark points back to the work. A node is a note. A
+                  link is a wikilink that exists in the Markdown. A PDF dropped into the vault opens
+                  as a read-only source with page navigation, and a passage mark becomes a
+                  citation like <code>[[Book.pdf#page=12|Book, p. 12]]</code> in the note. The
+                  Library keeps reading progress and page counts in plain frontmatter. The Decisions
+                  board shows the alternatives behind a choice, a confidence meter, review dates
+                  and source tags, all of it readable as text in any editor.
+                </p>
+
+                <figure class="article__figure">
+                  <img
+                    src="/work/cortex-decisions.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Cortex Decisions board grouped by status with confidence meters, review dates, and clickable source tags."
+                  />
+                  <figcaption>
+                    Decisions: the reasoning trail behind a choice, with confidence and review
+                    dates, kept in the note's own frontmatter and one click from its source.
+                  </figcaption>
+                </figure>
+
+                <p>
+                  So the test of the look is not how it feels from two tables away. It is what
+                  happens when someone asks "show me" and you click. Either the note opens, the
+                  link resolves and the source is there, or the whole thing is set dressing. Cortex
+                  passes that test only because the map is built from the folder. Delete the app
+                  and the notes stay exactly where they were, and so does the evidence that you
+                  did the reading.
+                </p>
+                <p>
+                  That makes Cortex an anti-larp tool by construction, and also a very good piece
+                  of larp. The two are not opposites. The costume works only because the work is
+                  real, and the work is easier to keep doing because the costume makes it visible.
+                  The question is which way the causality runs on a given day.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">The audience that can catch you</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  The dangerous audience is not the stranger. It is you. In nine experiments,
+                  Matthew Fisher, Mariel Goddu and Frank Keil found that searching the internet for
+                  explanations inflated people's estimates of their own knowledge, and that the
+                  inflation spilled over to topics they had not searched for at all. A tool that
+                  shows you a large, intricate picture of your own notes can produce a milder
+                  version of that feeling: the map is impressive, so the knowledge feels
+                  impressive.
+                </p>
+                <p>
+                  A related line of work shows how objects can rub off on the self. Ji Kyung Park
+                  and Deborah Roedder John found that people who carried a brand-associated bag or
+                  used an MIT pen for six weeks shifted their self-perceptions toward the brand's
+                  image, but only the people who believed personality is relatively fixed. The
+                  people who saw personality as changeable did not show the effect. The evidence
+                  for the strong version of "act as if" is weak. Adam and Galinsky's 2012 enclothed
+                  cognition study, in which a lab coat improved attention, failed a preregistered
+                  direct replication by Burns and colleagues in 2019; a meta-analysis led by the
+                  originators with outside co-authors reports small-to-moderate effects and
+                  underpowered studies. Power posing followed a similar path. The 2010 result on
+                  hormones and risk tolerance did not replicate in a 200-sample study by Ranehill
+                  and colleagues, and a 2022 meta-analysis by Körner and colleagues found small
+                  effects on felt power and behavior but none on physiology.
+                </p>
+                <p>
+                  That is not an argument against tools. It is an argument against confusing a tool
+                  with the self. Andy Clark and David Chalmers argued in 1998 that external objects
+                  can be part of a cognitive system: a notebook can be part of remembering without
+                  that being cheating. Jiajie Zhang and Donald Norman showed in 1994 that how
+                  information is distributed between a person and an external representation
+                  changes how hard a task is. Offloading is real cognition. But there is a
+                  difference between using a map and mistaking the map for the territory. The first
+                  is thinking with a tool. The second is admiring a picture of yourself thinking.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">The map is not the memory</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  What do maps and notes actually do for learning? The evidence is positive but
+                  limited. John Nesbit and Olusola Adesope's 2006 meta-analysis pooled 67 effect
+                  sizes from 55 studies with 5,818 participants and found that concept and
+                  knowledge maps were associated with better retention than comparison conditions.
+                  Effects ranged from small to large and varied a lot with how the maps were used.
+                  A map is a decent study aid, not a universal advantage.
+                </p>
+                <p>
+                  Retrieval beats recognition. Henry Roediger and Jeffrey Karpicke reviewed the
+                  testing effect in 2006, and Karpicke's 2011 study with Janell Blunt showed that
+                  practising recall produced better long-term learning than elaborative studying
+                  with concept mapping. Spacing works too: Nicholas Cepeda and colleagues pooled
+                  839 assessments from 317 experiments and found that the best gap between study
+                  sessions grows with the retention interval. That is why Hilt schedules reviews
+                  with FSRS, which I wrote about in
+                  <a href="/writing/the-forgetting-curve/">The forgetting curve is not a schedule</a>.
+                </p>
+                <p>
+                  Spatial structure has its own evidence. The method of loci — placing items along
+                  a familiar route — works: a 2021 meta-analysis by Ciara Twomey and Meike
+                  Kroneisen across 13 randomised trials put the effect at g = 0.65, with a high risk
+                  of bias in most trials. Martin Dresler and colleagues trained novices for 40 days
+                  at 30 minutes a day and saw recall of 72-word lists rise from 26 to 62 words,
+                  still elevated four months later. Later work suggests that the active ingredient
+                  may not be space as such: temporal or body-based scaffolds can do about as well.
+                </p>
+                <p>
+                  So be precise about Cortex. The Brain view is not a memory palace, and it does
+                  not put your notes inside your head. It is an index and a working surface. It
+                  helps you find what you already wrote and notice what you never linked. It makes
+                  a folder of Markdown legible at a glance, which is a modest and useful thing.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What the look is worth</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Does Cortex make you look smart? Yes. It makes a laptop look like an observatory,
+                  a vault look like a brain, and a folder of text files look like a map of
+                  someone's head. That is the honest answer, and the design earns it by showing
+                  only what is in the files. The look is a receipt, not a costume hung in the
+                  closet.
+                </p>
+                <p>
+                  But the look only survives where someone can read it. A stranger in a café sees a
+                  glowing rectangle and a posture. A friend, an employer, a collaborator or an
+                  examiner sees the screen, asks a question, and within a click knows whether there
+                  are notes behind the nodes. The café gives you a first impression. The vault is
+                  what your second impression is made of.
+                </p>
+                <p>
+                  The word larping will keep following tools like this, and it should. The moment
+                  the map becomes more fun than the notes, the role-play is the activity. The way
+                  out is not to hide the views or make the app ugly. It is to keep the map chained
+                  to the work: same vault, same map, every node a note, every note a link back to a
+                  source, every decision next to its reason. Then looking smart is not a claim the
+                  screen makes up about you. It is an invitation to check, and the check passes.
+                </p>
+                <p>
+                  I built Cortex because notes outgrow folders, and because a deterministic map is
+                  a better way to remember where something lives. It also looks cool. I am fine
+                  with that. It will not make you smart. It can make the smart part of you visible
+                  and hard to miss, which is a different and more honest thing to sell.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Sources</h2>
+              </div>
+              <div class="case-section__content">
+                <ul>
+                  <li>Erving Goffman, <em>The Presentation of Self in Everyday Life</em>, Doubleday, 1959.</li>
+                  <li><a href="https://doi.org/10.18261/ISSN1891-943X-2012-02-04" target="_blank" rel="noopener noreferrer">Tomas Lindroth, "The Laptop as an Alibi: Use Patterns of Unfocused Interaction," Nordic Journal of Digital Literacy 7(2), 132–143, 2012</a></li>
+                  <li><a href="https://pubmed.ncbi.nlm.nih.gov/17312315/" target="_blank" rel="noopener noreferrer">Nora A. Murphy, "Appearing Smart: The Impression Management of Intelligence, Person Perception Accuracy, and Behavior in Social Interaction," Personality and Social Psychology Bulletin 33(3), 325–339, 2007</a></li>
+                  <li><a href="https://doi.org/10.1007/BF00986754" target="_blank" rel="noopener noreferrer">Ramon Oldenburg and Dennis Brissett, "The Third Place," Qualitative Sociology 5, 265–284, 1982</a></li>
+                  <li><a href="https://doi.org/10.11114/ijsss.v1i2.200" target="_blank" rel="noopener noreferrer">Rachael A. Woldoff, Dawn Marie Lozzi and Lisa M. Dilks, "The Social Transformation of Coffee Houses: The Emergence of Chain Establishments and the Private Nature of Usage," International Journal of Social Science Studies 1(2), 205–218, 2013</a></li>
+                  <li><a href="https://doi.org/10.1177/10946705211014278" target="_blank" rel="noopener noreferrer">Laetitia Mimoun and Adèle Gruen, "Customer Work Practices and the Productive Third Place," Journal of Service Research 24(4), 563–581, 2021</a></li>
+                  <li><a href="https://doi.org/10.1002/mar.20672" target="_blank" rel="noopener noreferrer">Jeffrey S. Nevid and Amy Pastva, "'I'm a Mac' versus 'I'm a PC': Personality Differences between Mac and PC Users in a College Sample," Psychology &amp; Marketing 31(1), 31–37, 2014</a></li>
+                  <li><a href="https://doi.org/10.1038/s41562-019-0782-4" target="_blank" rel="noopener noreferrer">DongWon Oh, Eldar Shafir and Alexander Todorov, "Economic status cues from clothes affect perceived competence from faces," Nature Human Behaviour 4(3), 287–293, 2020</a></li>
+                  <li><a href="https://doi.org/10.1016/j.jbusres.2006.06.013" target="_blank" rel="noopener noreferrer">Bob M. Fennis and Ad Th. H. Pruyn, "You are what you wear: Brand personality influences on consumer impression formation," Journal of Business Research 60(6), 634–639, 2007</a></li>
+                  <li><a href="https://doi.org/10.1086/674870" target="_blank" rel="noopener noreferrer">Silvia Bellezza, Francesca Gino and Anat Keinan, "The Red Sneakers Effect: Inferring Status and Competence from Signals of Nonconformity," Journal of Consumer Research 41(1), 35–54, 2014</a></li>
+                  <li><a href="https://doi.org/10.1093/jcr/ucw076" target="_blank" rel="noopener noreferrer">Silvia Bellezza, Neeru Paharia and Anat Keinan, "Conspicuous Consumption of Time: When Busyness and Lack of Leisure Time Become a Status Symbol," Journal of Consumer Research 44(1), 118–138, 2017</a></li>
+                  <li><a href="https://doi.org/10.1561/107.00000055" target="_blank" rel="noopener noreferrer">L. C. Holthoff and C. Scheiben, "Conspicuous Consumption of Time: A Replication," Journal of Marketing Behavior 3(4), 355–362, 2019</a></li>
+                  <li><a href="https://doi.org/10.1177/0018726709353139" target="_blank" rel="noopener noreferrer">Kimberly D. Elsbach, Daniel M. Cable and John W. Sherman, "How passive 'face time' affects perceptions of employees: Evidence of spontaneous trait inference," Human Relations 63(6), 735–757, 2010</a></li>
+                  <li><a href="https://doi.org/10.1086/655807" target="_blank" rel="noopener noreferrer">Ji Kyung Park and Deborah Roedder John, "Got to Get You into My Life: Do Brand Personalities Rub Off on Consumers?" Journal of Consumer Research 37(4), 655–669, 2010</a></li>
+                  <li><a href="https://doi.org/10.1037/xge0000070" target="_blank" rel="noopener noreferrer">Matthew Fisher, Mariel K. Goddu and Frank C. Keil, "Searching for explanations: How the Internet inflates estimates of internal knowledge," Journal of Experimental Psychology: General 144(3), 674–687, 2015</a></li>
+                  <li><a href="https://doi.org/10.1016/j.jesp.2012.02.008" target="_blank" rel="noopener noreferrer">Hajo Adam and Adam D. Galinsky, "Enclothed cognition," Journal of Experimental Social Psychology 48(4), 918–925, 2012</a></li>
+                  <li><a href="https://doi.org/10.1016/j.jesp.2018.10.001" target="_blank" rel="noopener noreferrer">D. M. Burns, E. L. Fox, M. Greenstein, G. R. Olbricht and D. Montgomery, "An old task in new clothes: A preregistered direct replication attempt of enclothed cognition effects on Stroop performance," Journal of Experimental Social Psychology 83, 150–156, 2019</a></li>
+                  <li><a href="https://doi.org/10.1177/01461672231182478" target="_blank" rel="noopener noreferrer">C. B. Horton, H. Adam and A. D. Galinsky, "Evaluating the Evidence for Enclothed Cognition: Z-Curve and Meta-Analyses," Personality and Social Psychology Bulletin, 2025</a></li>
+                  <li><a href="https://pubmed.ncbi.nlm.nih.gov/20855902/" target="_blank" rel="noopener noreferrer">D. R. Carney, A. J. C. Cuddy and A. J. Yap, "Power Posing: Brief Nonverbal Displays Affect Neuroendocrine Levels and Risk Tolerance," Psychological Science 21(10), 1363–1368, 2010</a></li>
+                  <li><a href="https://doi.org/10.1177/0956797614553946" target="_blank" rel="noopener noreferrer">E. Ranehill, A. Dreber, M. Johannesson, S. Leiberg, S. Sul and R. A. Weber, "Assessing the Robustness of Power Posing: No Effect on Hormones and Risk Tolerance in a Large Sample of Men and Women," Psychological Science 26(5), 653–656, 2015</a></li>
+                  <li><a href="https://doi.org/10.1037/bul0000356" target="_blank" rel="noopener noreferrer">R. Körner, L. Röseler, A. Schütz and B. J. Bushman, "Dominance and prestige: Meta-analytic review of experimentally induced body position effects on behavioral, self-report, and physiological dependent variables," Psychological Bulletin 148(1–2), 67–85, 2022</a></li>
+                  <li><a href="https://doi.org/10.1093/analys/58.1.7" target="_blank" rel="noopener noreferrer">Andy Clark and David Chalmers, "The Extended Mind," Analysis 58(1), 7–19, 1998</a></li>
+                  <li><a href="https://doi.org/10.1016/0364-0213(94)90021-3" target="_blank" rel="noopener noreferrer">Jiajie Zhang and Donald A. Norman, "Representations in distributed cognitive tasks," Cognitive Science 18(1), 87–122, 1994</a></li>
+                  <li><a href="https://doi.org/10.3102/00346543076003413" target="_blank" rel="noopener noreferrer">John C. Nesbit and Olusola O. Adesope, "Learning With Concept and Knowledge Maps: A Meta-Analysis," Review of Educational Research 76(3), 413–448, 2006</a></li>
+                  <li><a href="https://doi.org/10.1111/j.1745-6916.2006.00012.x" target="_blank" rel="noopener noreferrer">Henry L. Roediger III and Jeffrey D. Karpicke, "The Power of Testing Memory: Basic Research and Implications for Educational Practice," Perspectives on Psychological Science 1(3), 181–210, 2006</a></li>
+                  <li><a href="https://doi.org/10.1126/science.1199327" target="_blank" rel="noopener noreferrer">Jeffrey D. Karpicke and Janell R. Blunt, "Retrieval Practice Produces More Learning than Elaborative Studying with Concept Mapping," Science 331(6018), 772–775, 2011</a></li>
+                  <li><a href="https://doi.org/10.1037/0033-2909.132.3.354" target="_blank" rel="noopener noreferrer">Nicholas J. Cepeda, Harold Pashler, Edward Vul, John T. Wixted and Doug Rohrer, "Distributed practice in verbal recall tasks: A review and quantitative synthesis," Psychological Bulletin 132(3), 354–380, 2006</a></li>
+                  <li><a href="https://doi.org/10.1177/1747021821993457" target="_blank" rel="noopener noreferrer">Ciara Twomey and Meike Kroneisen, "The effectiveness of the loci method as a mnemonic device: Meta-analysis," Quarterly Journal of Experimental Psychology, 2021</a></li>
+                  <li><a href="https://doi.org/10.1016/j.neuron.2017.02.003" target="_blank" rel="noopener noreferrer">Martin Dresler, William R. Shirer, Boris N. Konrad, Nils C. J. Müller, Isabella C. Wagner, Guillén Fernández, Michael Czisch and Michael D. Greicius, "Mnemonic Training Reshapes Brain Networks to Support Superior Memory," Neuron 93(5), 1227–1235.e6, 2017</a></li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <nav class="case-pager" aria-label="Article pagination" data-i18n-attr="aria-label:article.articlePager">
+            <a class="case-pager__card" href="/writing/the-forgetting-curve/">
+              <span class="case-pager__dir">← <span data-i18n="article.prevProject">Previous</span></span>
+              <span class="case-pager__title">The forgetting curve is not a schedule</span>
+            </a>
+            <a class="case-pager__card case-pager__card--next" href="/writing/school-planner-distribution/">
+              <span class="case-pager__dir"><span data-i18n="article.nextProject">Next</span> →</span>
+              <span class="case-pager__title">A school planner is a distribution problem</span>
+            </a>
+          </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      <div class="page-footer__inner">
+        <p>© <span data-year>2026</span> Thijn Köhne</p>
+        <p>
+          <a href="/writing/" data-i18n="ui.writing">Writing</a> · <a href="/cv/" data-i18n="ui.cv">CV</a> ·
+          <a href="/colophon/" data-i18n="ui.colophon">Colophon</a> · <a href="/writing/feed.xml">RSS</a> ·
+          <a href="/" data-i18n="ui.home">Home</a>
+        </p>
+      </div>
+    </footer>
+    <nav class="mobile-tabbar" data-tabbar data-i18n-attr="aria-label:ui.navMobile" aria-label="Mobile navigation">
+      <div class="tabbar__track" data-tabbar-track>
+        <ul class="tabbar__list tabbar__list--base">
+          <li>
+            <a class="tabbar__item" href="/#work" data-tab-id="work">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWork">Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/writing/" data-tab-id="writing" aria-current="page">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                <path d="M9 13h6" />
+                <path d="M9 17h6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWriting">Writing</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/cv/" data-tab-id="cv">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M15 8h2" />
+                <path d="M15 12h2" />
+                <path d="M7 16h10" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navCvTab">CV</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#about" data-tab-id="about">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navAbout">About</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#contact" data-tab-id="contact">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9 -6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navContact">Contact</span>
+            </a>
+          </li>
+        </ul>
+        <div class="tabbar__indicator" data-tabbar-indicator aria-hidden="true"></div>
+      </div>
+    </nav>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

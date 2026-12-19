@@ -382,7 +382,7 @@ Language: nl
 [p] Dat is de les die het waard is om te onthouden: begin bij een tool rond een instelling met de data en de installatie. De kalender is het laatste dat je oppoetst, niet het eerste. W3Plan is op zijn best wanneer de schooldata er al staat en de leerling alleen nog hoeft te beslissen wat er met de week gebeurt.
 
 ### Pager titles
-[pager] De vergeetcurve is geen schema
+[pager] Cortex laat je slim lijken
 [pager] De hero is geditherd, niet vervaagd
 
 ---

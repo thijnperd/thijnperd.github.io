@@ -409,7 +409,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] That is the lesson worth keeping: for a tool built around an institution, start with the data and the install. The calendar is the last thing to polish, not the first. W3Plan is at its best when the school's data is already there and the student only has to decide what to do with the week.
 
 ### Pager titles
-[pager] The forgetting curve is not a schedule
+[pager] Cortex makes you look smart
 [pager] The hero is dithered, not blurred
 
 ---

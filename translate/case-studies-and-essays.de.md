@@ -382,7 +382,7 @@ Language: de
 [p] Das ist die Lehre, die sich lohnt zu behalten: Bei einem Werkzeug rund um eine Institution sollte man mit den Daten und der Installation beginnen. Der Kalender ist das Letzte, was man poliert, nicht das Erste. W3Plan ist dann am besten, wenn die Schuldaten schon da sind und man nur noch entscheiden muss, was man mit der Woche macht.
 
 ### Pager titles
-[pager] Die Vergessenskurve ist kein Zeitplan
+[pager] Cortex lässt dich klug aussehen
 [pager] Der Hero ist gedithert, nicht weichgezeichnet
 
 ---
