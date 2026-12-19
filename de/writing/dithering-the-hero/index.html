@@ -6,7 +6,7 @@
     <title>Der Hero ist gedithert, nicht weichgezeichnet · Thijn Köhne</title>
     <meta
       name="description"
-      content="Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro…"
+      content="Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass am Schreibtisch auf vierzehn…"
     />
     <link rel="canonical" href="https://thijnperd.github.io/de/writing/dithering-the-hero/" />
     <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/writing/dithering-the-hero/" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="Der Hero ist gedithert, nicht weichgezeichnet · Thijn Köhne" />
     <meta
       property="og:description"
-      content="Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro…"
+      content="Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass am Schreibtisch auf vierzehn…"
     />
     <meta property="og:url" content="https://thijnperd.github.io/de/writing/dithering-the-hero/" />
     <meta property="og:locale" content="de_DE" />
@@ -33,7 +33,7 @@
     <meta name="twitter:title" content="Der Hero ist gedithert, nicht weichgezeichnet · Thijn Köhne" />
     <meta
       name="twitter:description"
-      content="Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro…"
+      content="Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass am Schreibtisch auf vierzehn…"
     />
     <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-dithering.jpg" />
     <meta name="theme-color" content="#e4e6e1" />
@@ -61,11 +61,11 @@
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": "Der Hero ist gedithert, nicht weichgezeichnet · Thijn Köhne",
-        "description": "Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro…",
+        "description": "Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass am Schreibtisch auf vierzehn…",
         "url": "https://thijnperd.github.io/de/writing/dithering-the-hero/",
         "mainEntityOfPage": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "datePublished": "2026-11-27",
-        "dateModified": "2026-12-16",
+        "dateModified": "2026-12-19",
         "inLanguage": "de",
         "image": "https://thijnperd.github.io/og/writing-dithering.jpg",
         "author": {
@@ -146,7 +146,7 @@
             <div class="case-hero__grid">
               <div class="case-hero__intro">
                 <h1 class="case-hero__title">Der Hero ist gedithert, nicht weichgezeichnet</h1>
-                <p class="case-hero__lede">Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro Kanal quantisiert wird. Dieser eine Pass macht den größten Teil des Looks aus.</p>
+                <p class="case-hero__lede">Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass am Schreibtisch auf vierzehn Basisstufen pro Kanal quantisiert wird und auf See auf zehn Stufen auf einem groben Druckraster. Dieser eine Pass macht den größten Teil des Looks aus.</p>
               </div>
 
               <div class="case-hero__aside">
@@ -158,7 +158,7 @@
                     </div>
                     <div class="case-spec__row">
                       <dt data-i18n="article.reading">Reading</dt>
-                      <dd>8 Minuten</dd>
+                      <dd>9 Minuten</dd>
                     </div>
                     <div class="case-spec__row">
                       <dt data-i18n="article.topics">Topics</dt>
@@ -194,7 +194,7 @@
               <div class="case-section__content">
                 <p>Ein weicher Farbverlauf gehört zu den schwierigsten Dingen auf einem 8-Bit-Display. Geht man langsam genug durch einen Himmel, reihen sich die Rundungsfehler zu sichtbaren Bändern auf. Die übliche Lösung ist Rauschen, das Banding gegen Körnung eintauscht.</p>
                 <p>Dithering geht diesen Tausch absichtlich ein. Man reduziert die Palette auf eine bewusst kleine Zahl von Stufen und entscheidet dann anhand von Helligkeit und Schwellenmuster, welche Stufe jedes Pixel bekommt. Aus der Ferne mittelt das Auge das Muster wieder zu einem Tonwert; aus der Nähe ist es eine Textur. Diese Textur ist der Sinn der Sache, kein Nebeneffekt.</p>
-                <p>Der Hero nutzt vierzehn Basisstufen — an kontrastreichen Kanten erweitert auf rund einunddreißig. Grob genug, damit Himmel und Wasser eine deutliche Rastertextur zeigen, und scharf genug, damit Holz, Terminaltext und Little Pierre klar lesbar bleiben.</p>
+                <p>Am Schreibtisch nutzt der Hero tagsüber vierzehn Basisstufen, die um Mitternacht auf zwanzig steigen und an kontrastreichen Kanten auf rund einunddreißig anwachsen. Beim Hineinzoomen in Notizbuch oder Laptop steigt die Stufenzahl auf achtundzwanzig und die Blöcke schrumpfen in Richtung eines CSS-Pixels. Grob genug, damit Himmel und Wasser eine deutliche Rastertextur zeigen, und scharf genug, damit Holz, Terminaltext und Little Pierre klar lesbar bleiben.</p>
               </div>
             </section>
 
@@ -227,23 +227,27 @@ float lC = luma(color);
 float edge = abs(dFdx(lC)) + abs(dFdy(lC));
 float detailMask = smoothstep(0.06, 0.28, edge) * uEdgePreserve;
 
-vec2 block = floor(gl_FragCoord.xy / max(uPixelSize, 1.0));
+vec2 centred = vUv - 0.5;
+color *= 1.0 - uVignette * dot(centred, centred) * 1.35;
+
+vec2 cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5));
+vec2 block = floor(vUv * cells);
 float threshold = (bayer8(block) + (0.5 / 64.0)) - 0.5;
 float effStrength = uStrength * (1.0 - detailMask * 0.85);
 float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
 vec3 quantized = floor(color * effLevels + threshold * effStrength + 0.5) / effLevels;
 vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
-                <p>Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen <code>detailMask</code> aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen.</p>
+                <p>Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen <code>detailMask</code> aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen. Eine leichte Vignette dunkelt die Ecken vor der Quantisierung leicht ab, sodass sie in sauberem Halbton münden statt abzuschneiden.</p>
                 <figure class="article__figure">
                   <img
                     src="/writing/hero-dither-detail.webp"
                     width="1440"
                     height="620"
-                    alt="Detailausschnitte in 2×-Pixelvergrößerung aus dem Mitternachts-Hero: links das 8×8-Bayer-Muster über Mond und Nachthimmel, rechts Laptop-Terminaltext und Little-Pierre-Figur, geschützt durch die Ableitungskantenmaske."
+                    alt="Detailausschnitte in 2×-Pixelvergrößerung aus dem Hero: links das 8×8-Bayer-Muster über Abendhimmel und Bergen, rechts Laptop-Terminaltext und Little-Pierre-Figur im Mitternachtsbild, geschützt durch die Ableitungskantenmaske."
                     loading="lazy"
                     decoding="async"
                   />
-                  <figcaption>2×-Nearest-Neighbour-Ausschnitte aus dem Mitternachtsbild. Links: offene Himmels- und Wasserverläufe bekommen die volle 8×8-Bayer-Matrix. Rechts: kontrastreiche Terminalglyphen und Silhouetten lösen <code>detailMask</code> aus und bleiben scharf.</figcaption>
+                  <figcaption>2×-Nearest-Neighbour-Ausschnitte. Links: offene Himmels- und Bergverläufe in der Abenddämmerung bekommen die volle 8×8-Bayer-Matrix. Rechts: im Mitternachtsbild lösen kontrastreiche Terminalglyphen und Silhouetten <code>detailMask</code> aus und bleiben scharf.</figcaption>
                 </figure>
               </div>
             </section>
@@ -253,8 +257,29 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <h2 class="case-section__title">Das Raster ist 1,55 bis 1,75 CSS-Pixel breit</h2>
               </div>
               <div class="case-section__content">
-                <p>Die Bayer-Zellgröße wird in Gerätepixeln gesetzt und mit dem Pixelverhältnis des Renderers skaliert, weil auch <code>gl_FragCoord</code> in Gerätepixeln misst. Ohne diese Skalierung würde derselbe Shader auf einem Retina-Display ein halb so breites Raster erzeugen und das Dithering fast verschwinden.</p>
-                <p>Die Zelle liegt auf breiten Bildschirmen bei <code>1.55 × dpr</code> und auf schmalen bei <code>1.75 × dpr</code>, während der Renderer das Pixelverhältnis nach Hardware-Stufe begrenzt — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs. So bleibt das Halbtonraster vom Smartphone bis zum 4K-Monitor fein und konsistent.</p>
+                <p>Der Pass verwendet <code>gl_FragCoord</code> nicht mehr. <code>uResolution</code> enthält die Canvasgröße in CSS-Pixeln, und der Shader teilt sie durch <code>uPixelSize</code>, um eine ganze Zahl von Zellen in Breite und Höhe zu erhalten: <code>cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5))</code>. Jedes Fragment ordnet sein <code>vUv</code> diesem Zellenraster zu. Da die Zelle in CSS-Pixeln statt in Gerätepixeln definiert ist, behält das Muster seine Breite vom Smartphone bis zum 4K-Monitor, ohne je mit dem Pixelverhältnis skaliert zu werden.</p>
+                <p>Am Schreibtisch liegt <code>uPixelSize</code> auf breiten Bildschirmen bei 1,55 CSS-Pixeln und auf schmalen bei 1,75. Der Composer rendert weiterhin in physischer Auflösung: Der Renderer begrenzt sein Pixelverhältnis nach Hardware-Stufe — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs — und die Ziele des Composers erhalten explizit die Größe dieses Puffers, mit <code>setPixelRatio(1)</code>. Beim Hineinzoomen in Notizbuch oder Laptop wandert die Zelle in Richtung eines CSS-Pixels, die Stufenzahl steigt von 14 auf 28 und die Dither-Stärke sinkt von 0,8 auf 0,26, damit die gelesene Seite sauber bleibt.</p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Auf See wird das Raster zum Druckbild</h2>
+              </div>
+              <div class="case-section__content">
+                <p>Scrollt man am Schreibtisch vorbei, ist der Hero kein Schreibtisch mehr. Eine Karte entfaltet sich, die Kamera zieht sich zu einem Kutter zurück, der Little Pierre zwischen fünf Hafeninseln fährt — eine pro Projekt, gebaut aus instanzierten Quadern, Kegeln und Felsen in <code>src/hero/archipelago.js</code> — und der Dither-Pass bekommt eine neue Aufgabe. Sobald die Geschichte <code>storyZoom</code> 0.4025 überschreitet, verkleinert <code>_sizeScene()</code> den Zeichenpuffer auf ein Sample pro gedrucktem Pixel: ein Raster aus 2 CSS-Pixeln auf Hochformat-Bildschirmen und 3 bis 5 Pixeln auf breiten Bildschirmen, gewählt aus der Viewporthöhe mit <code>round(height / 260)</code> und zwischen 3 und 5 begrenzt.</p>
+                <p>Auf See erhält <code>uPixelSize</code> genau diese Zahl, sodass jede Bayer-Zelle auf genau einem gerenderten Pixel landet. <code>uLevels</code> sinkt auf 10 und steigt um Mitternacht auf 16; <code>uStrength</code> steigt auf 0.94; Kantenerhalt ist abgeschaltet. Das Canvas nutzt <code>image-rendering: pixelated</code>, und wenn das Fill-Rate-Budget es erlaubt, rendert der Composer den winzigen Puffer zuerst in doppelter Größe, damit der Pass sauberere Farbproben erhält als ein Texel pro Zelle. Das Ergebnis ist keine weiche Szene mit einem Muster darüber: Es ist eine gedruckte Karte, mit einem 4×4-Bayer-Sonnenuntergang, der auf einer Leine auf der ersten Insel trocknet, einer harten Pixelkante und einer Postkarte, die vom Schreibtisch zur Kamera rollt, während der Steg schrumpft (<code>src/hero/print.js</code>). Der Rasterwechsel geschieht einmal, wenn die Geschichte die Schwelle überschreitet, sodass das Bayer-Muster nie kriecht, während die Kamera reist.</p>
+                <figure class="article__figure">
+                  <img
+                    src="/writing/hero-at-sea.webp"
+                    width="1440"
+                    height="900"
+                    alt="Die Startseite auf See bei Tageslicht: die Insel von Dither Studio auf einem runden Kai mit einer Druckwerkstatt mit rotem Dach, Wasserrad und Posterleine, Little Pierre auf dem Kutter am Anleger und die geditherte See als grobes Druckraster neben Projekttitel und Links."
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>Auf See bei Tageslicht (12:00): Die Kamera hat den Schreibtisch verlassen, das Pixelraster ist auf 3 CSS-Pixel gewachsen, und See, Insel und Boot wirken wie eine grob gedruckte Karte statt wie eine weiche 3D-Szene.</figcaption>
+                </figure>
               </div>
             </section>
 
@@ -272,11 +297,11 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                       src="/writing/hero-dawn.webp"
                       width="1440"
                       height="900"
-                      alt="Die Startseite im Morgengrauen: ein schieferblauer bis rosenroter geditherter Himmel, beerenroter UI-Akzent, Porzellan-Espressotasse und morgendlich getönter Little Pierre auf dem schwebenden Schreibtisch."
+                      alt="Die Startseite im Morgengrauen: ein rosenroter geditherter Himmel über Bergsilhouetten, beerenroter UI-Akzent, Porzellan-Espressotasse und Little Pierre auf dem schwebenden Schreibtisch."
                       loading="lazy"
                       decoding="async"
                     />
-                    <figcaption>Morgengrauen (06:36): tiefer Rosé-Himmel, beerenroter Typografie-Akzent, Morgenespresso und ein passender Dämmerungsverlauf auf Little Pierre.</figcaption>
+                    <figcaption>Morgengrauen (06:36): tiefer Rosé-Himmel, beerenroter Typografie-Akzent und Morgenespresso.</figcaption>
                   </figure>
 
                   <figure class="article__figure">
@@ -284,11 +309,11 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                       src="/writing/hero-daylight.webp"
                       width="1440"
                       height="900"
-                      alt="Die Startseite bei Tageslicht: ein salbeigrüner geditherter Himmel über sonnig gekräuseltem Wasser, tief smaragdgrüner UI-Akzent, Laptop-Terminal im Windows-Stil und smaragdgrüner Little Pierre."
+                      alt="Die Startseite bei Tageslicht: ein salbeigrüner geditherter Himmel über sonnigem Wasser, tief smaragdgrüner UI-Akzent, dunkles Laptop-Terminal und blauer Little Pierre."
                       loading="lazy"
                       decoding="async"
                     />
-                    <figcaption>Tageslicht (12:00): salbeigrüner Himmel und helles Wasser zusammen mit smaragdgrünen Typografie-Tokens und Tagesespresso.</figcaption>
+                    <figcaption>Tageslicht (12:00): salbeigrüner Himmel und helles Wasser zusammen mit smaragdgrünen Typografie-Tokens.</figcaption>
                   </figure>
 
                   <figure class="article__figure">
@@ -308,11 +333,11 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                       src="/writing/hero-twilight.webp"
                       width="1440"
                       height="900"
-                      alt="Die Startseite im Zwielicht: ein tief indigoblauer Himmel mit ersten Sternen über warmem Horizontschein, dunkles UI, beleuchtetes Laptop-Terminal und leuchtender Kristall."
+                      alt="Die Startseite im Zwielicht: ein dunkler pflaumenfarbener Himmel über Bergsilhouetten, helle Schrift auf dunklem UI, beleuchtetes Laptop-Terminal, dampfender Becher und leuchtender kreisender Kristall."
                       loading="lazy"
                       decoding="async"
                     />
-                    <figcaption>Zwielicht (20:10): die Seite wechselt in die dunkle Palette, Sterne erscheinen und der Laptop-Bildschirm beginnt den Schreibtisch zu beleuchten.</figcaption>
+                    <figcaption>Zwielicht (20:10): die Seite wechselt auf helle Schrift vor dunklem Grund, der Laptop-Bildschirm beleuchtet den Schreibtisch und der kreisende Kristall beginnt zu leuchten.</figcaption>
                   </figure>
                 </div>
               </div>
@@ -323,8 +348,8 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <h2 class="case-section__title">Was es kostet</h2>
               </div>
               <div class="case-section__content">
-                <p>Der Post-Pass ist günstig; die Szene nicht. Eine komplette Three.js-Szene mit eigener Wellenfläche, Partikeln und Composer ist viel Arbeit für einen Hintergrund. Deshalb wird das Modul erst im Leerlauf geladen statt im ersten Payload, der Renderer pausiert, sobald der Hero aus dem Sichtfeld scrollt oder der Tab verborgen ist, und Besucher mit Save-Data erhalten stattdessen einen statischen Hintergrund. Bei <code>prefers-reduced-motion</code> bleibt die Uhr stehen: kein Driften, kein Einblenden, keine Wellen, aber das Dithering bleibt.</p>
-                <p>Damit Smartphones und ältere PCs flüssig bleiben, stuft <code>detectRenderQuality()</code> die Hardware vorab ein — mit geringerer Wassertessellation, weniger Partikeln, niedrigerem Pixelverhältnis und 30 fps auf schwächeren GPUs — während ein Laufzeitwächter die Auflösung automatisch senkt, sobald Framezeiten abrutschen. Die 2D-Bayer-Cameos und der Berg-Footer zeichnen nur beim Hereinscrollen und brauchen im Ruhezustand null CPU.</p>
+                <p>Die neue Szene bringt mehr als Inseln: Die Sonne wirft echte Schatten aus einer 1024-Pixel-Schattenkarte (512 auf der niedrigen Stufe), und Himmel, Wasser und die fünf Häfen tasten alle dieselbe Tageszeitpalette ab wie der Schreibtisch. Der Post-Pass ist günstig; die Szene nicht. Eine komplette Three.js-Szene mit eigener Wellenfläche, Partikeln, Schatten und Composer ist viel Arbeit für einen Hintergrund. Deshalb wird das Modul erst im Leerlauf geladen statt im ersten Payload, der Renderer pausiert, sobald der Hero aus dem Sichtfeld scrollt oder der Tab verborgen ist, und Besucher mit Save-Data erhalten stattdessen einen statischen Hintergrund. Bei <code>prefers-reduced-motion</code> bleibt die Uhr stehen: kein Driften, kein Einblenden, keine Wellen, aber das Dithering bleibt.</p>
+                <p>Damit Smartphones und ältere PCs flüssig bleiben, stuft <code>detectRenderQuality()</code> die Hardware vorab ein — mit geringerer Wassertessellation, weniger Partikeln, niedrigerem Pixelverhältnis und geringerer Bildrate auf schwächeren GPUs sowie 12 fps für Software-Renderer — während ein Laufzeitwächter die Auflösung automatisch senkt, sobald Framezeiten abrutschen. Eingaben erhalten auf einem begrenzten Gerät trotzdem sofort das nächste Frame; nur Umgebungsbewegung wartet auf den Ruherhythmus. Die 2D-Bayer-Cameos und der Berg-Footer zeichnen nur beim Hereinscrollen und brauchen im Ruhezustand null CPU.</p>
               </div>
             </section>
 
@@ -333,7 +358,7 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <h2 class="case-section__title">Nachlesen</h2>
               </div>
               <div class="case-section__content">
-                <p>Der Pass liegt in <code>src/hero/dither.js</code>, die Qualitätsstufen in <code>src/hero/renderer.js</code>, die Palette in <code>src/hero/atmosphere.js</code> und die Reihenfolge der Passes in <code>src/hero/HeroScene.js</code>. Der Quellcode der Website liegt auf <a href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+                <p>Der Pass liegt in <code>src/hero/dither.js</code>, die Qualitätsstufen in <code>src/hero/renderer.js</code>, die Palette in <code>src/hero/atmosphere.js</code> sowie die Reihenfolge der Passes und die Rastergröße in <code>src/hero/HeroScene.js</code>. Die fünf Inseln und die Route stehen in <code>src/hero/archipelago.js</code>, der Kartenscroll in <code>src/hero/voyage.js</code> und die reisende Postkarte in <code>src/hero/print.js</code>. Der Quellcode der Website liegt auf <a href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
               </div>
             </section>
           </div>

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en" data-phase="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>The dots came first · Thijn Köhne</title>
+    <meta
+      name="description"
+      content="Pointillism, woodblock prints and newsprint all solved the same problem before computers did: how to make many tones from a few inks. Dithering is the newest name for that old idea."
+    />
+    <link rel="canonical" href="https://thijnperd.github.io/writing/the-dots-came-first/" />
+    <link rel="alternate" type="application/rss+xml" title="Thijn Köhne — writing" href="/writing/feed.xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Thijn Köhne" />
+    <meta property="og:title" content="The dots came first" />
+    <meta
+      property="og:description"
+      content="Pointillism, woodblock prints and newsprint all solved the same problem before computers did: how to make many tones from a few inks. Dithering is the newest name for that old idea."
+    />
+    <meta property="og:url" content="https://thijnperd.github.io/writing/the-dots-came-first/" />
+    <meta property="og:image" content="https://thijnperd.github.io/og/writing-the-dots-came-first.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The dots came first" />
+    <meta
+      name="twitter:description"
+      content="Pointillism, woodblock prints and newsprint all solved the same problem before computers did: how to make many tones from a few inks. Dithering is the newest name for that old idea."
+    />
+    <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-the-dots-came-first.jpg" />
+    <meta name="theme-color" content="#e4e6e1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "The dots came first",
+        "description": "Pointillism, woodblock prints and newsprint all solved the same problem before computers did: how to make many tones from a few inks. Dithering is the newest name for that old idea.",
+        "url": "https://thijnperd.github.io/writing/the-dots-came-first/",
+        "mainEntityOfPage": "https://thijnperd.github.io/writing/the-dots-came-first/",
+        "datePublished": "2026-12-19",
+        "dateModified": "2026-12-19",
+        "inLanguage": "en",
+        "image": "https://thijnperd.github.io/og/writing-the-dots-came-first.jpg",
+        "author": {
+          "@type": "Person",
+          "name": "Thijn Köhne",
+          "url": "https://thijnperd.github.io/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="wide-page">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+    <header class="page-bar page-bar--wide">
+      <div class="page-bar__inner">
+        <div class="page-bar__left">
+          <a
+            class="page-bar__brand"
+            href="/"
+            data-i18n-attr="aria-label:ui.homeAria"
+            aria-label="Thijn Köhne, home"
+          >
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <rect class="brand-mark__bg" width="32" height="32" />
+                <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+                <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+                <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+              </svg>
+            </span>
+            <span class="page-bar__name">thijnperd</span>
+          </a>
+          <button
+            class="phase-btn"
+            type="button"
+            data-phase-cycle
+            aria-label="Cycle time of day, currently Daylight"
+          >
+            <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <circle cx="8" cy="8" r="2.8" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            </span>
+            <span class="phase-btn__clock" data-sky-clock>12:00</span>
+            <span class="phase-btn__sep" aria-hidden="true">·</span>
+            <span class="phase-btn__label" data-status-text>Daylight</span>
+          </button>
+        </div>
+        <div class="page-bar__right">
+          <nav class="page-nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Primary">
+            <a href="/#work" data-i18n="ui.navWork">Work</a>
+            <a href="/writing/" aria-current="page" data-i18n="ui.navWriting">Writing</a>
+            <a href="/cv/" data-i18n="ui.navCv">CV</a>
+            <a href="/colophon/" data-hide-mobile data-i18n="ui.navColophon">Colophon</a>
+          </nav>
+          <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
+            <button type="button" data-lang-pick="en" aria-pressed="true">EN</button>
+            <button type="button" data-lang-pick="nl" aria-pressed="false">NL</button>
+            <button type="button" data-lang-pick="de" aria-pressed="false">DE</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main" id="main" tabindex="-1">
+      <div class="case-shell">
+        <article>
+          <header class="case-hero">
+            <div class="case-hero__eyebrow">
+              <nav class="crumb" aria-label="Breadcrumb" data-i18n-attr="aria-label:article.breadcrumb">
+                <a href="/writing/" data-i18n="article.crumbWriting">Writing</a><span aria-hidden="true">/</span><span>Art history</span>
+              </nav>
+              <span class="project__kind">Essay</span>
+            </div>
+
+            <div class="case-hero__grid">
+              <div class="case-hero__intro">
+                <h1 class="case-hero__title">The dots came first</h1>
+                <p class="case-hero__lede">
+                  Pointillism, woodblock prints and newsprint all solved the same problem before
+                  computers did: how to make many tones from a few inks. Dithering is the newest
+                  name for that old idea.
+                </p>
+              </div>
+
+              <div class="case-hero__aside">
+                <div class="case-spec">
+                  <dl class="case-spec__list">
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.published">Published</dt>
+                      <dd>19 Dec 2026</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.reading">Reading</dt>
+                      <dd>8 minutes</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.topics">Topics</dt>
+                      <dd>Art history, print, halftone</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.projects">Projects</dt>
+                      <dd><a href="/work/dither-studio/">Dither Studio</a></dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+
+            <p class="article__lang-note" data-en-only-note data-i18n="article.enOnlyEssay" hidden></p>
+          </header>
+
+          <div class="case-sections">
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Few inks, many tones</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  A printing press has no dial for grey. It has ink and paper, and a plate that
+                  either takes ink or does not. Halftoning is the workaround: break a picture into
+                  dots, let each dot be full ink or bare paper, and let dot size or spacing decide
+                  how much ink a region receives. Small, sparse dots leave most of the paper
+                  showing and read as light. Large or dense dots read as dark. One black plate can
+                  suggest a whole range of greys, and colour adds one screened layer per ink.
+                </p>
+                <p>
+                  The idea is older than the word for it. William Henry Fox Talbot's patent No.
+                  565 of 29 October 1852, "Improvements in the Art of Engraving," proposed a screen
+                  of lines or gauze to break photographic tones into printable cells. (His
+                  photoglyphic engraving patent came later, in 1858; the two are often conflated.)
+                  The first halftone photograph in a United States newspaper is usually dated to
+                  "A Scene in Shantytown" in the <em>New York Daily Graphic</em> on 4 March 1880.
+                  Frederic Ives patented his first halftone process in 1881, and Louis Levy's
+                  engraved glass line screen followed in 1887. By the end of the century, the
+                  newspaper page was a field of dots.
+                </p>
+                <p>
+                  Every dither in Dither Studio runs the same logic in code. A colour is reduced to
+                  a fixed set of inks, a screen decides which pixels get which ink, and the picture
+                  that appears has tones that are not in the palette. The grid is not a computer
+                  invention. It is the printing press's answer to the same problem.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Divisionism, before the word pixel</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  In painting, the parallel movement is Neo-Impressionism, roughly 1886 to 1906.
+                  The Metropolitan Museum of Art describes its artists as pursuing optical rather
+                  than palette mixing: instead of stirring colours together on the palette, they
+                  placed separate touches of colour side by side and let the eye do the blending.
+                  The words matter a little. Divisionism names the separation of colour into
+                  distinct touches; Pointillism names the use of small dots. The terms overlap, but
+                  they are not exact synonyms.
+                </p>
+                <p>
+                  Georges Seurat's <em>A Sunday on La Grande Jatte—1884</em> is the famous example.
+                  The Art Institute of Chicago dates the painting to 1884–86, notes that the border
+                  was added in 1888–89, and gives its size as 207.5 × 308.1 cm. The museum
+                  describes complementary-colour dots that coalesce at a distance. The popular
+                  figure of "about 220,000 dots" is an estimate from 2019, extrapolated from
+                  roughly 1,100 dots in a sampled area; it is not a museum count.
+                </p>
+                <p>
+                  Seurat and his circle read colour theory the way a graphics programmer reads
+                  signal processing. Michel Eugène Chevreul's <em>De la loi du contraste simultané
+                  des couleurs</em> (1839) explained how neighbouring colours change each other's
+                  appearance. Ogden Rood's <em>Modern Chromatics</em> (1879) applied that to art
+                  and industry. The mathematician Charles Henry, whose chromatic circle appears in
+                  an 1888 print by Paul Signac, gave the group a theory that linked colour, line
+                  and direction. After Seurat died in 1891, Signac kept the ideas alive; his 1899
+                  book <em>D'Eugène Delacroix au néo-impressionnisme</em> describes Divisionism as
+                  the "optical mixing of tones and hues."
+                </p>
+                <p>
+                  It is worth being precise about the difference. A pointillist canvas is hand-made:
+                  the touches vary in size and spacing, they sit on a weave, and they are not a
+                  threshold matrix. Nobody is claiming Seurat invented a halftone cam. What he
+                  borrowed is the principle: a picture built from parts the eye is meant to fuse.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">The woodblock counted its colours</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Printmakers in Japan ran the same economy from the other end: not one ink many
+                  times, but many inks once each. Full-colour <em>nishiki-e</em> developed around
+                  1765. Each colour had its own carved block, and the printer lined them up with
+                  registration marks cut into the block. The key block carried the outline; the
+                  colour blocks carried flat areas of pigment. A separate block can also carry a
+                  gradation, hand-wiped so it fades across the sheet.
+                </p>
+                <p>
+                  The most reproduced example is Hokusai's <em>Under the Wave off Kanagawa</em>,
+                  the Great Wave, dated about 1830–32 by the Metropolitan Museum of Art, with its
+                  imported Prussian blue. Hiroshige's <em>Sudden Shower at Shōno</em> follows in
+                  1834–35. After Japan reopened to Western trade in 1853, prints like these
+                  travelled to Europe and helped shape Impressionist and Post-Impressionist art —
+                  the Met calls that influence <em>japonisme</em>.
+                </p>
+                <p>
+                  The lesson for a dither tool is that a limited set of inks is not a handicap. It
+                  is the form. A ukiyo-e print looks like a woodblock print because the sky is one
+                  blue and the grass is one green, and the artist composed within that. A fixed
+                  palette does the same work in Dither Studio: the picture is designed for four
+                  Game Boy greens or a warm two-ink duotone, not converted reluctantly.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Grids, systems and machines</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  The twentieth century turned the grid from a printing technique into a design
+                  rule. De Stijl formed in 1917 around horizontals, verticals and primary colour
+                  planes; Tate describes that geometry as the group's signature. The Bauhaus ran
+                  from 1919 to 1933, with László Moholy-Nagy teaching from 1923 to 1928 and a
+                  curriculum that treated type, print and material experiments as one workshop.
+                  After the Second World War the Swiss International Typographic Style made the
+                  grid explicit: Josef Müller-Brockmann and his colleagues launched <em>Neue
+                  Grafik</em> in 1958, and the page became a system of columns and intervals.
+                </p>
+                <p>
+                  Op Art took the next step in the 1960s. Bridget Riley, who began exploring
+                  optical phenomena in 1960, and Victor Vasarely built pictures from repeated
+                  geometric units that produce movement and shimmer in the eye. The pattern does
+                  not describe light; the pattern is the light. Anybody who has looked at a coarse
+                  Bayer gradient for too long knows the feeling.
+                </p>
+                <p>
+                  Computers arrived in the same period. Frieder Nake made plotter drawings in 1963,
+                  Georg Nees showed computer-generated drawings in 1965, and Vera Molnár began her
+                  computer plotter works in 1968. Their subject was often the rule itself: a square
+                  repeated with small variations, a grid that slowly breaks. On the screen, the
+                  grid was not optional. The first Macintosh, released on 24 January 1984, was a
+                  one-bit display. Susan Kare, who joined Apple in January 1983, drew its icons on
+                  a 32 × 32 grid, switching single pixels on or off. She compared the medium to
+                  "mosaics and needlepoint."
+                </p>
+                <p>
+                  Later tools kept the constraint alive by choice. Riso Kagaku developed its
+                  digital stencil duplicator in 1980 and followed with the RISO 007 in 1984. Each
+                  colour is a separate pass with its own ink master; spot colours do not blend
+                  into CMYK, and slight misregistration is visible on every print. Risograph
+                  studios now build that misregistration into the style on purpose. The same has
+                  happened to dither: on a modern screen, banding is easy to avoid, so the visible
+                  dot is a decision.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What a print shop knows about a dither</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  <a href="/work/dither-studio/">Dither Studio</a> is the place where this history
+                  turns into features. The app ships 52 dither algorithms, from ordered patterns
+                  to error diffusion, and 30 built-in ink sets, plus five installable palette packs
+                  that add 25 more. Looking at it as a print shop rather than a filter stack
+                  explains most of the design:
+                </p>
+                <ul>
+                  <li>
+                    <strong>Choose the inks first, then the screen.</strong> A palette is a set of
+                    inks, not a colour table. A four-colour Game Boy set and a two-ink duotone are
+                    different pictures, not the same picture with a different finish.
+                  </li>
+                  <li>
+                    <strong>Fewer inks than you think.</strong> The strongest examples in the app
+                    use a short palette on purpose. Constraint is the look.
+                  </li>
+                  <li>
+                    <strong>Separate layers by object.</strong> Japanese prints had a block per
+                    colour; Dither Studio's desktop build has per-object layers, so a subject and a
+                    background can use different screens and palettes without fighting.
+                  </li>
+                  <li>
+                    <strong>Let the pattern show.</strong> The dots are the product, not an
+                    artefact to hide. The <a href="/work/dither-studio/">case study</a> puts it
+                    plainly: the dither is the product rather than an effect buried three menus
+                    deep.
+                  </li>
+                  <li>
+                    <strong>No single best screen.</strong> A print shop picks a line screen per
+                    job. Dither Studio keeps ordered patterns, error diffusion, structure-aware
+                    screens and a text mode side by side, plus a stack of up to 25 effects, and
+                    saves the whole setup as a JSON recipe so the result is repeatable.
+                  </li>
+                </ul>
+
+                <figure class="article__figure">
+                  <img
+                    src="/work/dither-portrait-quad.webp"
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Four Dither Studio passes on the same portrait: radial glow, vertical CRT halftone, thermal posterization, and coarse warm ordered dither."
+                  />
+                  <figcaption>
+                    Four passes on one portrait from Dither Studio: the same face, four different
+                    inks and screens.
+                  </figcaption>
+                </figure>
+
+                <p>
+                  None of this makes the old movements into software. Seurat did not have a
+                  threshold matrix and Hokusai did not have a renderer. The useful link is narrower
+                  and more practical: every one of them had to get a full-toned image out of a
+                  small set of marks, and their answers — separate the colour, count the inks, let
+                  the eye finish the job — are still good answers. The perception behind that last
+                  step is in <a href="/writing/why-dither-works/">Why dither works</a>.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Sources</h2>
+              </div>
+              <div class="case-section__content">
+                <ul>
+                  <li><a href="https://www.artic.edu/artworks/27992/a-sunday-on-la-grande-jatte-1884" target="_blank" rel="noopener noreferrer">Art Institute of Chicago — Georges Seurat, A Sunday on La Grande Jatte—1884</a></li>
+                  <li><a href="https://www.metmuseum.org/essays/georges-seurat-1859-1891-and-neo-impressionism" target="_blank" rel="noopener noreferrer">The Metropolitan Museum of Art — Georges Seurat (1859–1891) and Neo-Impressionism</a></li>
+                  <li><a href="https://www.britannica.com/biography/Michel-Eugene-Chevreul" target="_blank" rel="noopener noreferrer">Encyclopaedia Britannica — Michel-Eugène Chevreul</a></li>
+                  <li><a href="https://www.loc.gov/item/11032924/" target="_blank" rel="noopener noreferrer">Library of Congress — Ogden Rood, Modern Chromatics (1879)</a></li>
+                  <li><a href="https://www.philamuseum.org/objects/50539" target="_blank" rel="noopener noreferrer">Philadelphia Museum of Art — Charles Henry, chromatic circle for Paul Signac (1888)</a></li>
+                  <li><a href="https://www.vam.ac.uk/articles/japanese-woodblock-prints-ukiyo-e" target="_blank" rel="noopener noreferrer">Victoria and Albert Museum — Japanese woodblock prints (ukiyo-e)</a></li>
+                  <li><a href="https://www.metmuseum.org/art/collection/search/39799" target="_blank" rel="noopener noreferrer">The Metropolitan Museum of Art — Hokusai, Under the Wave off Kanagawa</a></li>
+                  <li><a href="https://www.metmuseum.org/art/collection/search/36521" target="_blank" rel="noopener noreferrer">The Metropolitan Museum of Art — Hiroshige, Sudden Shower at Shōno</a></li>
+                  <li><a href="https://www.metmuseum.org/essays/japonisme" target="_blank" rel="noopener noreferrer">The Metropolitan Museum of Art — Japonisme</a></li>
+                  <li><a href="https://blogs.bl.uk/untoldlives/2014/12/the-talented-mr-fox-talbot-part-5-photoglyphic-engraving.html" target="_blank" rel="noopener noreferrer">British Library — W. H. F. Talbot's photographic and photoglyphic engraving patents</a></li>
+                  <li><a href="https://exhibits.library.cornell.edu/DawnsEarlyLight/feature/the-rise-of-mass-media" target="_blank" rel="noopener noreferrer">Cornell University Library — The rise of mass media (Shantytown, Ives)</a></li>
+                  <li><a href="http://findingaids.hagley.org/repositories/3/resources/1601" target="_blank" rel="noopener noreferrer">Hagley Museum and Library — Levy screen records</a></li>
+                  <li><a href="http://www.digitizationguidelines.gov/term.php?term=printedhalftone" target="_blank" rel="noopener noreferrer">FADGI — Printed halftone</a></li>
+                  <li><a href="https://www.tate.org.uk/art/art-terms/d/de-stijl" target="_blank" rel="noopener noreferrer">Tate — De Stijl</a></li>
+                  <li><a href="https://www.metmuseum.org/essays/the-bauhaus-1919-1933" target="_blank" rel="noopener noreferrer">The Metropolitan Museum of Art — The Bauhaus (1919–1933)</a></li>
+                  <li><a href="https://www.nb.admin.ch/en/the-international-style-1950-1970" target="_blank" rel="noopener noreferrer">Swiss National Library — The International Style (1950–1970)</a></li>
+                  <li><a href="https://www.tate.org.uk/art/art-terms/op-art" target="_blank" rel="noopener noreferrer">Tate — Op Art</a></li>
+                  <li><a href="https://dam.org/museum/essays_ui/essays/description-infinite-set-drawings" target="_blank" rel="noopener noreferrer">Digital Art Museum — Georg Nees and the 1965 exhibition</a></li>
+                  <li><a href="https://dam.org/museum/artists_ui/artists/molnar-vera" target="_blank" rel="noopener noreferrer">Digital Art Museum — Vera Molnár</a></li>
+                  <li><a href="https://invention.si.edu/invention-stories/susan-kare-iconic-designer" target="_blank" rel="noopener noreferrer">Smithsonian Lemelson Center — Susan Kare, iconic designer</a></li>
+                  <li><a href="https://web.stanford.edu/dept/SUL/sites/mac/primary/docs/pr1.html" target="_blank" rel="noopener noreferrer">Stanford University — Apple Macintosh press release, 24 January 1984</a></li>
+                  <li><a href="https://www.riso.co.jp/english/company/history/sidestory03.html" target="_blank" rel="noopener noreferrer">RISO — Company history</a></li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <nav class="case-pager" aria-label="Article pagination" data-i18n-attr="aria-label:article.articlePager">
+            <a class="case-pager__card" href="/writing/little-pierre/">
+              <span class="case-pager__dir">← <span data-i18n="article.prevProject">Previous</span></span>
+              <span class="case-pager__title">Little Pierre, a mascot that stays quiet</span>
+            </a>
+            <a class="case-pager__card case-pager__card--next" href="/writing/why-dither-works/">
+              <span class="case-pager__dir"><span data-i18n="article.nextProject">Next</span> →</span>
+              <span class="case-pager__title">Why dither works</span>
+            </a>
+          </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      <div class="page-footer__inner">
+        <p>© <span data-year>2026</span> Thijn Köhne</p>
+        <p>
+          <a href="/writing/" data-i18n="ui.writing">Writing</a> · <a href="/cv/" data-i18n="ui.cv">CV</a> ·
+          <a href="/colophon/" data-i18n="ui.colophon">Colophon</a> · <a href="/writing/feed.xml">RSS</a> ·
+          <a href="/" data-i18n="ui.home">Home</a>
+        </p>
+      </div>
+    </footer>
+    <nav class="mobile-tabbar" data-tabbar data-i18n-attr="aria-label:ui.navMobile" aria-label="Mobile navigation">
+      <div class="tabbar__track" data-tabbar-track>
+        <ul class="tabbar__list tabbar__list--base">
+          <li>
+            <a class="tabbar__item" href="/#work" data-tab-id="work">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWork">Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/writing/" data-tab-id="writing" aria-current="page">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                <path d="M9 13h6" />
+                <path d="M9 17h6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWriting">Writing</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/cv/" data-tab-id="cv">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M15 8h2" />
+                <path d="M15 12h2" />
+                <path d="M7 16h10" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navCvTab">CV</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#about" data-tab-id="about">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navAbout">About</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#contact" data-tab-id="contact">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9 -6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navContact">Contact</span>
+            </a>
+          </li>
+        </ul>
+        <div class="tabbar__indicator" data-tabbar-indicator aria-hidden="true"></div>
+      </div>
+    </nav>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

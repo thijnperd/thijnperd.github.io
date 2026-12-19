@@ -6,7 +6,7 @@
     <title>The hero is dithered, not blurred · Thijn Köhne</title>
     <meta
       name="description"
-      content="How a full-screen 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, blocks of 1.55–1.75 CSS pixels, fourteen levels and a palette that follows the time of day."
+      content="How the hero's 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, a 1.55–1.75 CSS-pixel grid at the desk, a coarse printed grid at sea, and a palette that follows the time of day."
     />
     <link rel="canonical" href="https://thijnperd.github.io/writing/dithering-the-hero/" />
     <link rel="alternate" hreflang="en" href="https://thijnperd.github.io/writing/dithering-the-hero/" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="The hero is dithered, not blurred" />
     <meta
       property="og:description"
-      content="A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay between 1.55 and 1.75 CSS pixels wide."
+      content="A 3D desk and a printed sea map share one 8×8 Bayer pass: a 1.55–1.75 CSS-pixel grid at the desk, a coarse pixel grid at sea, and a palette that follows the time of day."
     />
     <meta property="og:url" content="https://thijnperd.github.io/writing/dithering-the-hero/" />
     <meta property="og:locale" content="en_GB" />
@@ -32,7 +32,7 @@
     <meta name="twitter:title" content="The hero is dithered, not blurred" />
     <meta
       name="twitter:description"
-      content="A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay between 1.55 and 1.75 CSS pixels wide."
+      content="A 3D desk and a printed sea map share one 8×8 Bayer pass: a 1.55–1.75 CSS-pixel grid at the desk, a coarse pixel grid at sea, and a palette that follows the time of day."
     />
     <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-dithering.jpg" />
     <meta name="theme-color" content="#e4e6e1" />
@@ -60,11 +60,11 @@
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": "The hero is dithered, not blurred",
-        "description": "A full-screen 8×8 Bayer dither in one GLSL pass, and why the blocks stay between 1.55 and 1.75 CSS pixels wide.",
+        "description": "A 3D desk and a printed sea map share one 8×8 Bayer pass: a 1.55–1.75 CSS-pixel grid at the desk, a coarse pixel grid at sea, and a palette that follows the time of day.",
         "url": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "mainEntityOfPage": "https://thijnperd.github.io/writing/dithering-the-hero/",
         "datePublished": "2026-11-27",
-        "dateModified": "2026-12-16",
+        "dateModified": "2026-12-19",
         "inLanguage": "en",
         "image": "https://thijnperd.github.io/og/writing-dithering.jpg",
         "author": {
@@ -147,8 +147,9 @@
                 <h1 class="case-hero__title">The hero is dithered, not blurred</h1>
                 <p class="case-hero__lede">
                   The scene on the home page is a normal Three.js render quantised down to fourteen
-                  base levels per channel with an edge-preserving 8×8 Bayer pass. That single pass
-                  is most of the look.
+                  base levels per channel with an edge-preserving 8×8 Bayer pass at the desk, and
+                  down to ten levels on a coarse printed grid at sea. That single pass is most of
+                  the look.
                 </p>
               </div>
 
@@ -161,7 +162,7 @@
                     </div>
                     <div class="case-spec__row">
                       <dt data-i18n="article.reading">Reading</dt>
-                      <dd>8 minutes</dd>
+                      <dd>9 minutes</dd>
                     </div>
                     <div class="case-spec__row">
                       <dt data-i18n="article.topics">Topics</dt>
@@ -213,9 +214,12 @@
                   close it is a texture. That texture is the point, not a side effect.
                 </p>
                 <p>
-                  The hero uses fourteen base levels — expanding to roughly thirty-one along
-                  high-contrast edges. Coarse enough that sky and water show a deliberate halftone
-                  texture, crisp enough that wood, terminal text and Little Pierre stay legible.
+                  At the desk the hero uses fourteen base levels by day, rising to twenty at
+                  midnight, and expands to roughly thirty-one along high-contrast edges. Zooming
+                  into the notebook or the laptop raises the level count to twenty-eight and narrows
+                  the blocks toward one CSS pixel. Coarse enough that sky and water show a
+                  deliberate halftone texture, crisp enough that wood, terminal text and Little
+                  Pierre stay legible.
                 </p>
               </div>
             </section>
@@ -272,7 +276,11 @@ float lC = luma(color);
 float edge = abs(dFdx(lC)) + abs(dFdy(lC));
 float detailMask = smoothstep(0.06, 0.28, edge) * uEdgePreserve;
 
-vec2 block = floor(gl_FragCoord.xy / max(uPixelSize, 1.0));
+vec2 centred = vUv - 0.5;
+color *= 1.0 - uVignette * dot(centred, centred) * 1.35;
+
+vec2 cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5));
+vec2 block = floor(vUv * cells);
 float threshold = (bayer8(block) + (0.5 / 64.0)) - 0.5;
 float effStrength = uStrength * (1.0 - detailMask * 0.85);
 float effLevels = mix(uLevels, uLevels * 2.2, detailMask);
@@ -283,21 +291,22 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                   shadows have near-zero derivatives, so they receive the full 8×8 Bayer texture.
                   High-contrast silhouettes and terminal glyphs trigger <code>detailMask</code>,
                   relaxing dither strength and widening colour levels so text stays razor sharp
-                  without paying for a five-tap filter.
+                  without paying for a five-tap filter. A light vignette darkens the corners before
+                  quantisation, so they settle into clean halftone instead of clipping.
                 </p>
                 <figure class="article__figure">
                   <img
                     src="/writing/hero-dither-detail.webp"
                     width="1440"
                     height="620"
-                    alt="2× nearest-neighbour detail crops of the midnight hero: the left panel shows the 8×8 Bayer pattern across the moon and night sky gradient; the right panel shows the laptop terminal text and Little Pierre plushie kept sharp by the derivative edge mask."
+                    alt="2× nearest-neighbour detail crops of the hero: the left panel shows the 8×8 Bayer pattern across the dusk sky and mountain gradient; the right panel shows the midnight laptop terminal text and Little Pierre plushie kept sharp by the derivative edge mask."
                     loading="lazy"
                     decoding="async"
                   />
                   <figcaption>
-                    2× nearest-neighbour crops from the midnight frame. Left: open sky and water
-                    gradients take the full 8×8 Bayer matrix. Right: high-contrast terminal glyphs
-                    and silhouettes trigger <code>detailMask</code> and stay sharp.
+                    2× nearest-neighbour crops. Left: open dusk sky and mountain gradients take
+                    the full 8×8 Bayer matrix. Right: in the midnight frame, high-contrast terminal
+                    glyphs and silhouettes trigger <code>detailMask</code> and stay sharp.
                   </figcaption>
                 </figure>
               </div>
@@ -309,18 +318,71 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
               </div>
               <div class="case-section__content">
                 <p>
-                  The Bayer cell size is set in device pixels and scaled by the renderer's pixel
-                  ratio, because <code>gl_FragCoord</code> is measured in device pixels too. Without
-                  that scale, the same shader would produce a grid half as wide on a retina screen
-                  and the dither would almost disappear.
+                  The pass does not use <code>gl_FragCoord</code> any more. <code>uResolution</code>
+                  carries the canvas size in CSS pixels, and the shader divides it by
+                  <code>uPixelSize</code> to get a whole number of cells across and down:
+                  <code>cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5))</code>. Each
+                  fragment maps its <code>vUv</code> into that cell grid. Because the cell is
+                  defined in CSS pixels rather than device pixels, the pattern keeps its width from
+                  a phone to a 4K monitor without ever scaling by the pixel ratio.
                 </p>
                 <p>
-                  The cell is set to <code>1.55 × dpr</code> on wide screens and
-                  <code>1.75 × dpr</code> on narrow ones, while the renderer caps pixel ratio by
-                  hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs, and
-                  1.5 on desktop GPUs. So the halftone stays fine and consistent from a phone to a
-                  4K monitor.
+                  At the desk <code>uPixelSize</code> is 1.55 CSS pixels on wide screens and 1.75 on
+                  narrow ones. The composer still renders at physical resolution: the renderer caps
+                  its pixel ratio by hardware tier — 1.0 on phones and low-power laptops, 1.25 on
+                  integrated GPUs and 1.5 on desktop GPUs — and the composer's targets are sized
+                  explicitly from that buffer, with <code>setPixelRatio(1)</code>. Zooming into the
+                  notebook or the laptop lerps the cell toward one CSS pixel, raises the level
+                  count from 14 to 28 and lowers dither strength from 0.8 to 0.26 so the page being
+                  read stays clean.
                 </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">At sea, the grid becomes print</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Scroll past the desk and the hero stops being a desk. A chart unfolds, the camera
+                  pulls back to a cutter carrying Little Pierre between five harbour islands — one
+                  per project, built from instanced boxes, cones and rocks in
+                  <code>src/hero/archipelago.js</code> — and the dither pass changes job. Once the
+                  story passes <code>storyZoom</code> 0.4025, <code>_sizeScene()</code> drops the
+                  drawing buffer to one sample per printed pixel: a grid of 2 CSS pixels on
+                  portrait screens and 3 to 5 pixels on wide ones, picked from the viewport
+                  height with <code>round(height / 260)</code> and clamped between 3 and 5.
+                </p>
+                <p>
+                  At sea <code>uPixelSize</code> is set to that same number, so each Bayer cell
+                  lands on exactly one rendered pixel. <code>uLevels</code> drops to 10, rising to
+                  16 at midnight; <code>uStrength</code> rises to 0.94; edge preservation is
+                  switched off. The canvas uses <code>image-rendering: pixelated</code>, and when
+                  the fill-rate budget allows, the composer first renders the tiny buffer at twice
+                  its size so the pass gets cleaner colour samples than one texel per cell. The
+                  result is not a smooth scene with a pattern on top: it is a printed map, with a
+                  4×4 Bayer sunset drying on a line on the first island, a hard pixel edge and a
+                  postcard that curls off the desk toward the camera as the pier shrinks away
+                  (<code>src/hero/print.js</code>). The grid switch happens once when the story
+                  crosses the threshold, so the Bayer pattern never crawls while the camera
+                  travels.
+                </p>
+                <figure class="article__figure">
+                  <img
+                    src="/writing/hero-at-sea.webp"
+                    width="1440"
+                    height="900"
+                    alt="The home page at sea in daylight: the Dither Studio island on a round quay with a red-roofed print workshop, water wheel and poster line, Little Pierre on the cutter at the dock, and the dithered sea rendered as a coarse printed grid beside the project title and links."
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>
+                    At sea in daylight (12:00): the camera has left the desk, the pixel grid has
+                    widened to 3 CSS pixels, and the sea, island and boat read as a coarse printed
+                    map rather than a smooth 3D scene.
+                  </figcaption>
+                </figure>
               </div>
             </section>
 
@@ -351,13 +413,12 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                       src="/writing/hero-dawn.webp"
                       width="1440"
                       height="900"
-                      alt="The home page at dawn: a slate-to-rose dithered sky, berry-red UI accent, porcelain espresso cup and dawn-tinted Little Pierre plushie on the floating desk."
+                      alt="The home page at dawn: a rose dithered sky over mountain silhouettes, berry-red UI accent, porcelain espresso cup and Little Pierre plushie on the floating desk."
                       loading="lazy"
                       decoding="async"
                     />
                     <figcaption>
-                      Dawn (06:36): low rose-slate sky, berry editorial accent, morning espresso cup
-                      and a matching dawn ramp on Little Pierre.
+                      Dawn (06:36): low rose sky, berry editorial accent and morning espresso.
                     </figcaption>
                   </figure>
 
@@ -366,13 +427,13 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                       src="/writing/hero-daylight.webp"
                       width="1440"
                       height="900"
-                      alt="The home page in daylight: a sage-mint dithered sky over sunlit rippled water, deep emerald UI accent, Windows-styled laptop terminal and emerald Little Pierre plushie."
+                      alt="The home page in daylight: a sage-mint dithered sky over sunlit water, deep emerald UI accent, dark laptop terminal and blue Little Pierre plushie."
                       loading="lazy"
                       decoding="async"
                     />
                     <figcaption>
                       Daylight (12:00): sage-mint sky and sunlit water paired with deep emerald type
-                      tokens and daylight espresso.
+                      tokens.
                     </figcaption>
                   </figure>
 
@@ -396,13 +457,13 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                       src="/writing/hero-twilight.webp"
                       width="1440"
                       height="900"
-                      alt="The home page at twilight: a deep indigo sky with emerging stars above a warm horizon glow, dark editorial UI, lit laptop terminal and glowing orbiting crystal."
+                      alt="The home page at twilight: a dark plum sky over mountain silhouettes, light-on-dark UI, lit laptop terminal, steaming mug and a glowing orbiting crystal."
                       loading="lazy"
                       decoding="async"
                     />
                     <figcaption>
-                      Twilight (20:10): the page crosses into its dark palette, stars appear and
-                      the laptop screen starts lighting the desk.
+                      Twilight (20:10): the page switches to light-on-dark type, the laptop screen
+                      lights the desk and the orbiting crystal starts to glow.
                     </figcaption>
                   </figure>
                 </div>
@@ -415,9 +476,12 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
               </div>
               <div class="case-section__content">
                 <p>
-                  The post pass is cheap; the scene is not. A full Three.js scene with a custom ripple
-                  plane, particles and a composer is a lot of work for a background, so the module is
-                  loaded on idle rather than in the first payload, the renderer pauses when the hero
+                  The new scene adds more than islands: the sun casts real shadows from a
+                  1024-pixel shadow map (512 on the low tier), and the sky, water and five harbours
+                  all sample the same time-of-day palette as the desk. The post pass is cheap; the
+                  scene is not. A full Three.js scene with a custom ripple plane, particles,
+                  shadows and a composer is a lot of work for a background, so the module is loaded
+                  on idle rather than in the first payload, the renderer pauses when the hero
                   scrolls out of view or the tab is hidden, and visitors with Save-Data get a static
                   background instead. With <code>prefers-reduced-motion</code>, the clock stops: no drift,
                   no entrance, no ripples, but the dither remains.
@@ -425,9 +489,11 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <p>
                   To keep phones and low-end PCs smooth, <code>detectRenderQuality()</code> classifies
                   hardware upfront — dropping water tessellation, particle counts, pixel ratio and
-                  frame cadence to 30 fps on modest GPUs — while a runtime frame-time guard steps
-                  resolution down automatically if frames slip. The 2D Bayer cameos and mountain
-                  footer only paint when scrolled into view, using zero CPU at rest.
+                  frame cadence on modest GPUs, and capping software renderers at 12 fps — while a
+                  runtime frame-time guard steps resolution down automatically if frames slip. Input
+                  still gets the next frame on a capped device; only ambient motion waits for the
+                  idle cadence. The 2D Bayer cameos and mountain footer only paint when scrolled
+                  into view, using zero CPU at rest.
                 </p>
               </div>
             </section>
@@ -440,8 +506,11 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                 <p>
                   The pass is in <code>src/hero/dither.js</code>, the quality tiers in
                   <code>src/hero/renderer.js</code>, the palette in
-                  <code>src/hero/atmosphere.js</code>, and the order of passes in
-                  <code>src/hero/HeroScene.js</code>. The
+                  <code>src/hero/atmosphere.js</code>, and the order of passes and grid sizing in
+                  <code>src/hero/HeroScene.js</code>. The five islands and the route are in
+                  <code>src/hero/archipelago.js</code>, the chart scroll in
+                  <code>src/hero/voyage.js</code>, and the travelling postcard in
+                  <code>src/hero/print.js</code>. The
                   <a href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">source for the site</a>
                   is on GitHub.
                 </p>

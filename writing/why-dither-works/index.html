@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en" data-phase="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Why dither works · Thijn Köhne</title>
+    <meta
+      name="description"
+      content="A halftone asks the eye to finish the picture. Vision science explains why that works, why blue noise looks like paper, and why a fixed grid can be a style instead of a flaw."
+    />
+    <link rel="canonical" href="https://thijnperd.github.io/writing/why-dither-works/" />
+    <link rel="alternate" type="application/rss+xml" title="Thijn Köhne — writing" href="/writing/feed.xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Thijn Köhne" />
+    <meta property="og:title" content="Why dither works" />
+    <meta
+      property="og:description"
+      content="A halftone asks the eye to finish the picture. Vision science explains why that works, why blue noise looks like paper, and why a fixed grid can be a style instead of a flaw."
+    />
+    <meta property="og:url" content="https://thijnperd.github.io/writing/why-dither-works/" />
+    <meta property="og:image" content="https://thijnperd.github.io/og/writing-why-dither-works.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Why dither works" />
+    <meta
+      name="twitter:description"
+      content="A halftone asks the eye to finish the picture. Vision science explains why that works, why blue noise looks like paper, and why a fixed grid can be a style instead of a flaw."
+    />
+    <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-why-dither-works.jpg" />
+    <meta name="theme-color" content="#e4e6e1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Why dither works",
+        "description": "A halftone asks the eye to finish the picture. Vision science explains why that works, why blue noise looks like paper, and why a fixed grid can be a style instead of a flaw.",
+        "url": "https://thijnperd.github.io/writing/why-dither-works/",
+        "mainEntityOfPage": "https://thijnperd.github.io/writing/why-dither-works/",
+        "datePublished": "2026-12-19",
+        "dateModified": "2026-12-19",
+        "inLanguage": "en",
+        "image": "https://thijnperd.github.io/og/writing-why-dither-works.jpg",
+        "author": {
+          "@type": "Person",
+          "name": "Thijn Köhne",
+          "url": "https://thijnperd.github.io/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="wide-page">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+    <header class="page-bar page-bar--wide">
+      <div class="page-bar__inner">
+        <div class="page-bar__left">
+          <a
+            class="page-bar__brand"
+            href="/"
+            data-i18n-attr="aria-label:ui.homeAria"
+            aria-label="Thijn Köhne, home"
+          >
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <rect class="brand-mark__bg" width="32" height="32" />
+                <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+                <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+                <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+              </svg>
+            </span>
+            <span class="page-bar__name">thijnperd</span>
+          </a>
+          <button
+            class="phase-btn"
+            type="button"
+            data-phase-cycle
+            aria-label="Cycle time of day, currently Daylight"
+          >
+            <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <circle cx="8" cy="8" r="2.8" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            </span>
+            <span class="phase-btn__clock" data-sky-clock>12:00</span>
+            <span class="phase-btn__sep" aria-hidden="true">·</span>
+            <span class="phase-btn__label" data-status-text>Daylight</span>
+          </button>
+        </div>
+        <div class="page-bar__right">
+          <nav class="page-nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Primary">
+            <a href="/#work" data-i18n="ui.navWork">Work</a>
+            <a href="/writing/" aria-current="page" data-i18n="ui.navWriting">Writing</a>
+            <a href="/cv/" data-i18n="ui.navCv">CV</a>
+            <a href="/colophon/" data-hide-mobile data-i18n="ui.navColophon">Colophon</a>
+          </nav>
+          <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
+            <button type="button" data-lang-pick="en" aria-pressed="true">EN</button>
+            <button type="button" data-lang-pick="nl" aria-pressed="false">NL</button>
+            <button type="button" data-lang-pick="de" aria-pressed="false">DE</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main" id="main" tabindex="-1">
+      <div class="case-shell">
+        <article>
+          <header class="case-hero">
+            <div class="case-hero__eyebrow">
+              <nav class="crumb" aria-label="Breadcrumb" data-i18n-attr="aria-label:article.breadcrumb">
+                <a href="/writing/" data-i18n="article.crumbWriting">Writing</a><span aria-hidden="true">/</span><span>Perception</span>
+              </nav>
+              <span class="project__kind">Essay</span>
+            </div>
+
+            <div class="case-hero__grid">
+              <div class="case-hero__intro">
+                <h1 class="case-hero__title">Why dither works</h1>
+                <p class="case-hero__lede">
+                  A halftone asks the eye to finish the picture. Vision science explains why that
+                  works, why blue noise looks like paper, and why a fixed grid can be a style
+                  instead of a flaw.
+                </p>
+              </div>
+
+              <div class="case-hero__aside">
+                <div class="case-spec">
+                  <dl class="case-spec__list">
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.published">Published</dt>
+                      <dd>19 Dec 2026</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.reading">Reading</dt>
+                      <dd>8 minutes</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.topics">Topics</dt>
+                      <dd>Perception, halftoning, algorithms</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.projects">Projects</dt>
+                      <dd><a href="/work/dither-studio/">Dither Studio</a></dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+
+            <p class="article__lang-note" data-en-only-note data-i18n="article.enOnlyEssay" hidden></p>
+          </header>
+
+          <div class="case-sections">
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Fewer tones than the scene</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  An 8-bit channel has 256 steps. That sounds like plenty until a clear sky spans
+                  thirty of them across a thousand pixels. The steps line up into bands, and the
+                  eye, which is good at spotting an edge that should not be there, sees every one.
+                  Adding noise hides the bands by turning them into grain. Dithering makes that
+                  trade on purpose: cut the palette to a small number of levels, then choose each
+                  pixel's level from its brightness and a threshold pattern so the average of a
+                  neighbourhood lands on the tone that was cut. At a distance the pattern reads as
+                  tone. Close up, it reads as dots. Both are true at once.
+                </p>
+                <p>
+                  <a href="/writing/dithering-the-hero/">The hero essay</a> covers how this site
+                  does it in one shader. The more interesting question is why dots work at all.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">The eye is not averaging pixels</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  The usual short answer is that the eye averages the dots. It is a useful
+                  shorthand, but it is not quite what happens. The visual system is a set of
+                  filters tuned to different spatial frequencies. In 1968, F. W. Campbell and J.
+                  G. Robson measured the contrast needed to detect gratings across a range of
+                  spatial frequencies and found that sensitivity depends strongly on frequency,
+                  with mechanisms tuned to limited bands. Fine, high-frequency texture is detected
+                  only at higher contrast than broad, mid-frequency structure.
+                </p>
+                <p>
+                  That is why the frequency content of a halftone matters more than its individual
+                  dots. If the pattern's energy sits at high spatial frequencies, the eye is less
+                  sensitive to it and the low-frequency tone underneath dominates. If the energy
+                  sits low, the pattern becomes visible as clumps, bands or a grid. "Averaging" is
+                  a fair description of the result, not the mechanism.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Blue noise, and a retina that already knew</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Robert Ulichney's <em>Digital Halftoning</em> (MIT Press, 1987) and his 1988
+                  paper "Dithering with Blue Noise" gave halftoning a vocabulary for this. Blue
+                  noise, in that context, is a high-frequency white noise: it spreads pattern
+                  energy away from the low frequencies where the eye would notice structure, while
+                  staying irregular enough that it does not read as a grid. A good blue-noise
+                  pattern looks like fine grain. It has neither visible clumps nor a repeating
+                  tile.
+                </p>
+                <p>
+                  Ulichney's void-and-cluster method (1993) builds dither arrays from that idea.
+                  Start with an intermediate pattern, find the tightest clusters of dots and the
+                  emptiest voids, and relax them until the pattern is homogeneous at every tone
+                  level. The result is ordered — it can be stored in a table — but its period is
+                  not obvious to the eye.
+                </p>
+                <p>
+                  The most striking version of the idea was already in the eye. In 1982 John
+                  Yellott analysed the positions of cone photoreceptors in the human fovea and
+                  found that their irregular arrangement avoids the conspicuous low-frequency
+                  aliasing a regular lattice would create. A 1983 follow-up in <em>Science</em>
+                  showed the same for the rhesus monkey mosaic: above-Nyquist sampling energy is
+                  scattered into broadband noise rather than folded back as moiré. People since
+                  have described the cone mosaic as blue-noise-like. The papers themselves make
+                  the narrower point about aliasing. Either way, the visual system avoids regular
+                  grids for its own sampling. A painter, printmaker or shader writer who uses one
+                  is making a deliberate choice, not copying biology.
+                </p>
+                <p>
+                  Is blue noise actually better? A paired-comparison study by Changmeng Liu,
+                  Garrett Johnson, Mark Fairchild and Gustav Braun at the 2005 Color and Imaging
+                  Conference tested halftone quality on a high-resolution LCD at a simulated 400
+                  dpi. Blue-noise, dot-on-dot blue-noise and error-diffusion methods scored
+                  significantly better at the 95% level than clustered-dot and dispersed-dot
+                  methods in their test. That is one result under one set of conditions. It is not
+                  a universal ranking, and it does not say viewers dislike Bayer patterns. It does
+                  say the spectrum of the pattern is doing real work.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Ordered patterns: the grid on purpose</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Bryce Bayer's 1973 paper, "An Optimum Method for Two-Level Rendition of
+                  Continuous-Tone Pictures," formalised ordered dithering: a fixed matrix of
+                  thresholds applied to a quantiser. Dispersed-dot patterns of this kind push
+                  pattern energy toward higher spatial frequencies, which is exactly what the
+                  perception work predicts you want. The price is periodicity. The matrix repeats,
+                  and if the cells are large enough, or the pattern moves, the eye can see the
+                  grid.
+                </p>
+                <p>
+                  On this site the grid is the look. The hero's shader builds an 8×8 Bayer matrix
+                  recursively from a two-by-two function and places its cells 1.55 or 1.75 CSS
+                  pixels apart at the desk, so the repeating pattern sits high enough in frequency
+                  to read as halftone texture on wood, water and sky. At sea it swaps to a much
+                  coarser grid — 2 to 5 CSS pixels, one Bayer cell per rendered pixel — and the
+                  pattern moves from texture to subject. Same algorithm, opposite intent. The full
+                  shader is in <a href="/writing/dithering-the-hero/">The hero is dithered, not
+                  blurred</a>.
+                </p>
+
+                <figure class="article__figure">
+                  <img
+                    src="/writing/hero-dither-detail.webp"
+                    width="1440"
+                    height="620"
+                    loading="lazy"
+                    decoding="async"
+                    alt="2× nearest-neighbour detail crops of the hero: the left panel shows the 8×8 Bayer pattern across open sky and water; the right panel shows terminal text and the Little Pierre plushie kept sharp by the derivative edge mask."
+                  />
+                  <figcaption>
+                    2× nearest-neighbour crops from the hero. Left: open gradients take the full
+                     ordered matrix. Right: high-contrast glyphs and silhouettes trigger
+                    <code>detailMask</code> and stay sharp.
+                  </figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Error diffusion and structure-aware screens</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Ordered dithering is not the only answer. Floyd and Steinberg's 1976 paper, "An
+                  Adaptive Algorithm for Spatial Gray Scale," introduced error diffusion:
+                  quantise a pixel, then push the rounding error to neighbours that have not been
+                  processed yet. The classic stencil sends 7/16 of the error to the pixel to the
+                  right and 3/16, 5/16 and 1/16 to the next row. Tones stay close to the original
+                  locally, and the pattern is irregular and depends on the image. It can also
+                  produce worms and chains where the error cascades.
+                </p>
+                <pre><code>        *   7
+    3   5   1
+          / 16</code></pre>
+                <p>
+                  Donald Knuth's "Digital Halftones by Dot Diffusion" (ACM <em>Transactions on
+                  Graphics</em>, 1987) rearranged the problem for parallel machines: roughly the
+                  same arithmetic as Floyd–Steinberg, but structured so that more of it can run at
+                  once.
+                </p>
+                <p>
+                  The next generation made the screen look at the picture. Structure-aware
+                  halftoning by Wai-Man Pang, Yingge Qu, Tien-Tsin Wong, Daniel Cohen-Or and
+                  Pheng-Ann Heng (SIGGRAPH 2008) optimises a pattern for both tone and local
+                  structure, preserving texture detail, and reports blue-noise properties and
+                  favourable user-study scores. Jianghao Chang, Benoît Alain and Victor
+                  Ostromoukhov's "Structure-Aware Error Diffusion" (ACM <em>Transactions on
+                  Graphics</em>, 2009) detects local frequency, orientation and contrast and adapts
+                  thresholds and diffusion coefficients; the authors report quality comparable to
+                  Pang et al. at two to three orders of magnitude less computation on typical
+                  images. In a different corner, Adrian Secord's "Weighted Voronoi Stippling"
+                  (NPAR 2002) places stipple dots with centroidal Voronoi diagrams so density
+                  follows darkness — a pointillist drawing produced by optimisation.
+                </p>
+                <p>
+                  The hero's shader has a small, cheap version of the same idea. A luminance
+                  derivative across neighbouring pixels (<code>dFdx</code>/<code>dFdy</code>)
+                  estimates local contrast. Where the edge is strong, <code>detailMask</code> lowers
+                  dither strength and raises the number of levels, keeping text and silhouettes
+                  sharp while open gradients take the full pattern. It costs one texture sample.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What the studies do not say</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  It is tempting to turn this into a rule — blue noise is best, Bayer is retro,
+                  error diffusion is superior. The evidence does not support a league table. Liu
+                  et al. tested specific methods on one display simulation. Ulichney's blue noise
+                  was designed to remove low-frequency artefacts, not to win every preference
+                  test. Structure-aware methods cost more per frame and are tuned to particular
+                  content. Ordered dithering is fast, stable from frame to frame and easy to
+                  compute without memory, which is why it survives in hardware and in shaders.
+                </p>
+                <p>
+                  Dither Studio takes the practical conclusion rather than the ranking: 52
+                  algorithms, from ordered patterns to error diffusion, plus structure-aware
+                  screens, because the right screen depends on the picture, the inks and the size
+                  it will be seen at. The tool lets the user pick the screen the way a print shop
+                  once picked a screen ruling for a job. The older half of that story is in
+                  <a href="/writing/the-dots-came-first/">The dots came first</a>.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Sources</h2>
+              </div>
+              <div class="case-section__content">
+                <ul>
+                  <li>B. E. Bayer, "An Optimum Method for Two-Level Rendition of Continuous-Tone Pictures," <em>Conference Record, IEEE International Conference on Communications</em>, vol. 1, pp. 26-11–26-15, 1973. <a href="https://web.archive.org/web/20130512190753/http://white.stanford.edu/~brian/psy221/reader/Bayer.1973.pdf" target="_blank" rel="noopener noreferrer">Archived scan</a></li>
+                  <li><a href="https://doi.org/10.7551/mitpress/2421.001.0001" target="_blank" rel="noopener noreferrer">Robert Ulichney, Digital Halftoning, MIT Press, 1987</a></li>
+                  <li><a href="https://doi.org/10.1109/5.3288" target="_blank" rel="noopener noreferrer">Robert Ulichney, "Dithering with Blue Noise," Proceedings of the IEEE 76(1), 56–79, 1988</a></li>
+                  <li><a href="https://doi.org/10.1117/12.152707" target="_blank" rel="noopener noreferrer">Robert Ulichney, "Void-and-Cluster Method for Dither Array Generation," Proc. SPIE 1913, 332–343, 1993</a></li>
+                  <li>Robert W. Floyd and Louis Steinberg, "An Adaptive Algorithm for Spatial Gray Scale," <em>Proceedings of the Society for Information Display</em> 17(2), 75–77, 1976.</li>
+                  <li><a href="https://doi.org/10.1145/35039.35040" target="_blank" rel="noopener noreferrer">Donald E. Knuth, "Digital Halftones by Dot Diffusion," ACM Transactions on Graphics 6(4), 245–273, 1987</a></li>
+                  <li><a href="https://doi.org/10.1016/0042-6989(82)90086-4" target="_blank" rel="noopener noreferrer">John I. Yellott Jr., "Spectral Analysis of Spatial Sampling by Photoreceptors: Topological Disorder Prevents Aliasing," Vision Research 22(9), 1205–1210, 1982</a></li>
+                  <li><a href="https://doi.org/10.1126/science.6867716" target="_blank" rel="noopener noreferrer">John I. Yellott Jr., "Spectral Consequences of Photoreceptor Sampling in the Rhesus Retina," Science 221(4608), 382–385, 1983</a></li>
+                  <li><a href="https://doi.org/10.1113/jphysiol.1968.sp008574" target="_blank" rel="noopener noreferrer">F. W. Campbell and J. G. Robson, "Application of Fourier Analysis to the Visibility of Gratings," The Journal of Physiology 197(3), 551–566, 1968</a></li>
+                  <li><a href="https://doi.org/10.2352/CIC.2005.13.1.art00032" target="_blank" rel="noopener noreferrer">Changmeng Liu, Garrett M. Johnson, Mark D. Fairchild and Gustav Braun, "Perception and Modeling of Halftone Image Quality Using a High-Resolution LCD," IS&amp;T 13th Color and Imaging Conference, 165–170, 2005</a></li>
+                  <li><a href="https://doi.org/10.1145/1399504.1360688" target="_blank" rel="noopener noreferrer">Wai-Man Pang, Yingge Qu, Tien-Tsin Wong, Daniel Cohen-Or and Pheng-Ann Heng, "Structure-Aware Halftoning," ACM SIGGRAPH 2008 Papers, article 89</a></li>
+                  <li><a href="https://doi.org/10.1145/1618452.1618508" target="_blank" rel="noopener noreferrer">Jianghao Chang, Benoît Alain and Victor Ostromoukhov, "Structure-Aware Error Diffusion," ACM Transactions on Graphics 28(5), article 162, 2009</a></li>
+                  <li><a href="https://doi.org/10.1145/508530.508537" target="_blank" rel="noopener noreferrer">Adrian Secord, "Weighted Voronoi Stippling," Proceedings of NPAR 2002, 37–43</a></li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <nav class="case-pager" aria-label="Article pagination" data-i18n-attr="aria-label:article.articlePager">
+            <a class="case-pager__card" href="/writing/the-dots-came-first/">
+              <span class="case-pager__dir">← <span data-i18n="article.prevProject">Previous</span></span>
+              <span class="case-pager__title">The dots came first</span>
+            </a>
+            <a class="case-pager__card case-pager__card--next" href="/writing/the-forgetting-curve/">
+              <span class="case-pager__dir"><span data-i18n="article.nextProject">Next</span> →</span>
+              <span class="case-pager__title">The forgetting curve is not a schedule</span>
+            </a>
+          </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      <div class="page-footer__inner">
+        <p>© <span data-year>2026</span> Thijn Köhne</p>
+        <p>
+          <a href="/writing/" data-i18n="ui.writing">Writing</a> · <a href="/cv/" data-i18n="ui.cv">CV</a> ·
+          <a href="/colophon/" data-i18n="ui.colophon">Colophon</a> · <a href="/writing/feed.xml">RSS</a> ·
+          <a href="/" data-i18n="ui.home">Home</a>
+        </p>
+      </div>
+    </footer>
+    <nav class="mobile-tabbar" data-tabbar data-i18n-attr="aria-label:ui.navMobile" aria-label="Mobile navigation">
+      <div class="tabbar__track" data-tabbar-track>
+        <ul class="tabbar__list tabbar__list--base">
+          <li>
+            <a class="tabbar__item" href="/#work" data-tab-id="work">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWork">Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/writing/" data-tab-id="writing" aria-current="page">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                <path d="M9 13h6" />
+                <path d="M9 17h6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWriting">Writing</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/cv/" data-tab-id="cv">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M15 8h2" />
+                <path d="M15 12h2" />
+                <path d="M7 16h10" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navCvTab">CV</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#about" data-tab-id="about">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navAbout">About</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#contact" data-tab-id="contact">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9 -6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navContact">Contact</span>
+            </a>
+          </li>
+        </ul>
+        <div class="tabbar__indicator" data-tabbar-indicator aria-hidden="true"></div>
+      </div>
+    </nav>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

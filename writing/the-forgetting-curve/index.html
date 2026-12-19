@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en" data-phase="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>The forgetting curve is not a schedule · Thijn Köhne</title>
+    <meta
+      name="description"
+      content="Ebbinghaus drew the curve in 1885. Turning it into a review schedule took a box of index cards, a formula and a model fitted to hundreds of millions of reviews. A look at what memory research supports, and what Hilt does with it."
+    />
+    <link rel="canonical" href="https://thijnperd.github.io/writing/the-forgetting-curve/" />
+    <link rel="alternate" type="application/rss+xml" title="Thijn Köhne — writing" href="/writing/feed.xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Thijn Köhne" />
+    <meta property="og:title" content="The forgetting curve is not a schedule" />
+    <meta
+      property="og:description"
+      content="Ebbinghaus drew the curve in 1885. Turning it into a review schedule took a box of index cards, a formula and a model fitted to hundreds of millions of reviews. A look at what memory research supports, and what Hilt does with it."
+    />
+    <meta property="og:url" content="https://thijnperd.github.io/writing/the-forgetting-curve/" />
+    <meta property="og:image" content="https://thijnperd.github.io/og/writing-the-forgetting-curve.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The forgetting curve is not a schedule" />
+    <meta
+      name="twitter:description"
+      content="Ebbinghaus drew the curve in 1885. Turning it into a review schedule took a box of index cards, a formula and a model fitted to hundreds of millions of reviews. A look at what memory research supports, and what Hilt does with it."
+    />
+    <meta name="twitter:image" content="https://thijnperd.github.io/og/writing-the-forgetting-curve.jpg" />
+    <meta name="theme-color" content="#e4e6e1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = sessionStorage.getItem('thijnperd-time'); } catch (e) {}
+        var now = new Date();
+        var t = stored !== null && isFinite(Number(stored))
+          ? Math.min(Math.max(Number(stored), 0), 1)
+          : (now.getHours() + now.getMinutes() / 60) / 24;
+        var scheme = t >= 0.24 && t < 0.80 ? 'day' : 'night';
+        var phase = (t < 0.21 || t >= 0.855) ? 'night' : t < 0.36 ? 'dawn' : t < 0.70 ? 'day' : 'dusk';
+        document.documentElement.dataset.scheme = scheme;
+        document.documentElement.dataset.phase = phase;
+        document.querySelector('meta[name="color-scheme"]').content = scheme === 'night' ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = scheme === 'night' ? '#0a0d10' : '#e4e6e1';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "The forgetting curve is not a schedule",
+        "description": "Ebbinghaus drew the curve in 1885. Turning it into a review schedule took a box of index cards, a formula and a model fitted to hundreds of millions of reviews. A look at what memory research supports, and what Hilt does with it.",
+        "url": "https://thijnperd.github.io/writing/the-forgetting-curve/",
+        "mainEntityOfPage": "https://thijnperd.github.io/writing/the-forgetting-curve/",
+        "datePublished": "2026-12-19",
+        "dateModified": "2026-12-19",
+        "inLanguage": "en",
+        "image": "https://thijnperd.github.io/og/writing-the-forgetting-curve.jpg",
+        "author": {
+          "@type": "Person",
+          "name": "Thijn Köhne",
+          "url": "https://thijnperd.github.io/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="wide-page">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+    <header class="page-bar page-bar--wide">
+      <div class="page-bar__inner">
+        <div class="page-bar__left">
+          <a
+            class="page-bar__brand"
+            href="/"
+            data-i18n-attr="aria-label:ui.homeAria"
+            aria-label="Thijn Köhne, home"
+          >
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <rect class="brand-mark__bg" width="32" height="32" />
+                <path class="brand-mark__dither" d="M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z" />
+                <path class="brand-mark__monogram" d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" />
+                <rect class="brand-mark__rim" x="0.5" y="0.5" width="31" height="31" rx="6.25" stroke-width="1" />
+              </svg>
+            </span>
+            <span class="page-bar__name">thijnperd</span>
+          </a>
+          <button
+            class="phase-btn"
+            type="button"
+            data-phase-cycle
+            aria-label="Cycle time of day, currently Daylight"
+          >
+            <span class="phase-btn__icon" data-status-icon aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <circle cx="8" cy="8" r="2.8" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            </span>
+            <span class="phase-btn__clock" data-sky-clock>12:00</span>
+            <span class="phase-btn__sep" aria-hidden="true">·</span>
+            <span class="phase-btn__label" data-status-text>Daylight</span>
+          </button>
+        </div>
+        <div class="page-bar__right">
+          <nav class="page-nav" data-i18n-attr="aria-label:ui.navPrimary" aria-label="Primary">
+            <a href="/#work" data-i18n="ui.navWork">Work</a>
+            <a href="/writing/" aria-current="page" data-i18n="ui.navWriting">Writing</a>
+            <a href="/cv/" data-i18n="ui.navCv">CV</a>
+            <a href="/colophon/" data-hide-mobile data-i18n="ui.navColophon">Colophon</a>
+          </nav>
+          <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.langGroup" aria-label="Language">
+            <button type="button" data-lang-pick="en" aria-pressed="true">EN</button>
+            <button type="button" data-lang-pick="nl" aria-pressed="false">NL</button>
+            <button type="button" data-lang-pick="de" aria-pressed="false">DE</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main" id="main" tabindex="-1">
+      <div class="case-shell">
+        <article>
+          <header class="case-hero">
+            <div class="case-hero__eyebrow">
+              <nav class="crumb" aria-label="Breadcrumb" data-i18n-attr="aria-label:article.breadcrumb">
+                <a href="/writing/" data-i18n="article.crumbWriting">Writing</a><span aria-hidden="true">/</span><span>Learning science</span>
+              </nav>
+              <span class="project__kind">Essay</span>
+            </div>
+
+            <div class="case-hero__grid">
+              <div class="case-hero__intro">
+                <h1 class="case-hero__title">The forgetting curve is not a schedule</h1>
+                <p class="case-hero__lede">
+                  Ebbinghaus drew the curve in 1885. Turning it into a review schedule took a box
+                  of index cards, a formula and finally a model fitted to hundreds of millions of
+                  reviews. A look at what memory research supports, and what Hilt does with it.
+                </p>
+              </div>
+
+              <div class="case-hero__aside">
+                <div class="case-spec">
+                  <dl class="case-spec__list">
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.published">Published</dt>
+                      <dd>19 Dec 2026</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.reading">Reading</dt>
+                      <dd>9 minutes</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.topics">Topics</dt>
+                      <dd>Learning science, memory, FSRS</dd>
+                    </div>
+                    <div class="case-spec__row">
+                      <dt data-i18n="article.projects">Projects</dt>
+                      <dd><a href="/work/hilt/">Hilt</a></dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+
+            <p class="article__lang-note" data-en-only-note data-i18n="article.enOnlyEssay" hidden></p>
+          </header>
+
+          <div class="case-sections">
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What Ebbinghaus measured</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Hermann Ebbinghaus's <em>Über das Gedächtnis</em> (1885) is usually shown as one
+                  clean curve. The book is more careful than the diagram. Ebbinghaus ran 163
+                  relearning tests on lists of nonsense syllables. His measure was <em>savings</em>:
+                  how much less work it took to relearn a list than to learn it the first time.
+                  Savings are not recall. If a list was learned in ten minutes and relearned in
+                  seven, the saving is thirty per cent even if nothing could be recited before the
+                  second session began.
+                </p>
+                <p>
+                  His reported mean savings: 58.2% after about 20 minutes, 44.2% after 1 hour, 35.8%
+                  after 8.8 hours, 33.7% after 1 day, 27.8% after 2 days, 25.4% after 6 days and
+                  21.1% after 31 days. The popular line that "you forget 66% in a day" is really a
+                  statement about relearning effort. That does not make the result useless. It
+                  makes it a description of one person's memory for nonsense syllables, not a
+                  prescription for what to review on Tuesday.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Spacing works; the gap moves</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  The serious business of scheduling starts with the spacing effect. Nicholas
+                  Cepeda, Harold Pashler, Edward Vul, John Wixted and Doug Rohrer's 2006
+                  meta-analysis in <em>Psychological Bulletin</em> covered 839 assessments from 317
+                  experiments in 184 articles. Spaced study generally beat massed study. More
+                  importantly for any scheduler, the gap that produced the best retention grew as
+                  the final test moved further away.
+                </p>
+                <p>
+                  A 2008 follow-up by Cepeda and colleagues, with 1,354 participants, put numbers
+                  on it for a facts-and-review task: the optimal gap was about 20 to 40 per cent of
+                  a one-week test delay, but only about 5 to 10 per cent of a one-year delay. Those
+                  are findings for that design, not universal constants. But they settle one design
+                  question. An app that reviews everything on the same rhythm is ignoring the thing
+                  spacing research cares most about: when the test is.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Retrieval beats rereading</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Henry Roediger and Jeffrey Karpicke's 2006 paper "Test-Enhanced Learning" in
+                  <em>Psychological Science</em> is the cleanest demonstration of why a flashcard
+                  is not a reading aid. Students read prose passages and then either restudied or
+                  took a recall test. After five minutes, restudy looked better: 81% versus 75%.
+                  After two days the order reversed, 68% versus 54%. After a week it was 56% versus
+                  42%. In another experiment in the same paper, repeated testing produced about 61%
+                  recall after a week against about 40% for repeated study.
+                </p>
+                <p>
+                  Karpicke and Roediger's 2008 <em>Science</em> paper pushed the point further. In
+                  a vocabulary study with 40 students and 40 Swahili–English pairs, students who
+                  kept retrieving pairs they had already got right remembered about 80% a week
+                  later. Groups that dropped already-recalled items remembered about 36% and 33%,
+                  even when one group kept studying them. The authors also found that students'
+                  predictions of their own performance were uncorrelated with how they actually
+                  did.
+                </p>
+                <p>
+                  That last result is the uncomfortable one for any study tool. Easy study feels
+                  like learning and is not the same thing. Robert and Elizabeth Bjork's idea of
+                  <em>desirable difficulties</em> names the pattern: spacing, testing and
+                  interleaving make practice feel harder and can lower immediate performance while
+                  improving long-term retention. The qualification matters — a difficulty is only
+                  desirable if the learner can meet it. Doug Rohrer and Kelli Taylor's 2007
+                  interleaving study shows the split clearly: college students who mixed problem
+                  types during practice did worse then (60% versus 89%) and far better a week later
+                  (63% versus 20%, d = 1.34).
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">From index boxes to fitted models</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Algorithms for spacing are almost as old as the effect. Sebastian Leitner's 1972
+                  book <em>So lernt man lernen</em> described the box system: cards move between
+                  groups according to whether they were recalled, so weak cards come back sooner.
+                  It is a heuristic, not a fitted memory model. Piotr Woźniak and Edward
+                  Gorzelańczyk's 1994 paper in <em>Acta Neurobiologiae Experimentalis</em> proposed
+                  a formula for paired-associate practice aimed at 95% retention, the line that
+                  leads to SuperMemo. Its abstract claims a "universal formula"; treat that as the
+                  authors' claim, not settled science.
+                </p>
+                <p>
+                  Modern schedulers learn their parameters from review logs. Junyao Ye, Jingyong
+                  Su and Yilong Cao's 2022 KDD paper, "A Stochastic Shortest Path Algorithm for
+                  Optimizing Spaced Repetition Scheduling," trained on 220 million
+                  memory-behaviour logs and reported a 12.6% improvement over the
+                  state-of-the-art baselines in its experiments. A 2023 follow-up by Su and
+                  colleagues appeared in IEEE <em>Transactions on Knowledge and Data
+                  Engineering</em>.
+                </p>
+                <p>
+                  FSRS, the scheduler Hilt uses, comes from this line of work. Its model has three
+                  moving parts per card: difficulty (how hard the item is to stabilise), stability
+                  (the interval at which the predicted probability of recall falls to 90%) and
+                  retrievability (the predicted probability of recall at the current elapsed
+                  time). Hilt runs it through <code>fsrs-rs</code> inside a pure Rust crate,
+                  <code>hilt-fsrs</code>.
+                </p>
+                <p>
+                  What is established and what is not matters here. As far as I can find, FSRS-5
+                  and FSRS-6 are versions documented by the open-spaced-repetition project, not
+                  separate peer-reviewed papers. The project's public benchmark reports prediction
+                  accuracy on about 727 million reviews from 10,000 Anki users. Without same-day
+                  reviews, FSRS-5 scores a log loss of 0.3561, an RMSE (bins) of 0.0742 and an AUC
+                  of 0.7010; FSRS-6 scores 0.3460, 0.0653 and 0.7034. Lower log loss and RMSE are
+                  better; higher AUC is better. These numbers say the model predicts review
+                  outcomes well. They do not show that users of one scheduler learn more than users
+                  of another. That would take a randomised learning trial, not a review log.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Confidence is a clue, not a verdict</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  Flashcard apps love a confidence rating, and the research gives it a careful kind
+                  of support. Judgments of learning are the standard name for "how well will I
+                  remember this?" Dunlosky and Nelson showed in 1994 that judgments made
+                  immediately after study are relatively insensitive to things like spacing, while
+                  delayed judgments track later retention better. Asher Koriat's 1997
+                  cue-utilisation account explains why: confidence is built from cues such as
+                  fluency and familiarity, not read directly off memory strength.
+                </p>
+                <p>
+                  More recently, Adam Putnam, Will Deng and K. Andrew DeSoto (2022, <em>Memory</em>)
+                  ran three preregistered experiments and a mini-meta-analysis comparing confidence
+                  ratings with delayed judgments of learning. Confidence recorded after an attempt
+                  to retrieve had a small average advantage in predicting later performance. Small
+                  is the operative word. And Kruger and Dunning's 1999 paper, often dragged into
+                  this discussion, is about ability judgments in humour, grammar and logic, not
+                  about flashcards.
+                </p>
+                <p>
+                  The practical rule that follows is modest: record confidence after the retrieval
+                  attempt, compare it with what actually happened, and use the gap as one signal
+                  among several. Low confidence after a successful recall or high confidence after
+                  a miss is a more interesting data point than confidence after studying.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What Hilt does with the papers</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  <a href="/work/hilt/">Hilt</a> is a local-first study workspace built with
+                  Yannis Raijmakers, currently in pre-MVP development. Its case study lists the
+                  product rules, and most of them line up with the papers above:
+                </p>
+                <ul>
+                  <li>
+                    <strong>Notes and cards are one thing.</strong> Every card links back to its
+                    note and source page, and typing <code>&gt;&gt;</code> inline creates cards
+                    without leaving the note. The testing effect works on material you have to
+                    find again; a card with its source one click away keeps the question tied to
+                    its context.
+                  </li>
+                  <li>
+                    <strong>FSRS inside a pure Rust core.</strong> Scheduling runs in
+                    <code>hilt-fsrs</code> over <code>fsrs-rs</code>, with exam and capacity
+                    planning in <code>hilt-planner</code>. Calendar-aware planning is the direct
+                    answer to Cepeda: the review gap depends on when the test is.
+                  </li>
+                  <li>
+                    <strong>Calibration and mistakes.</strong> A pre-answer confidence rating is
+                    checked against actual recall in the review session, and Insights shows
+                    calibration bars and weak spots. That is the Putnam result turned into a
+                    screen: compare confidence with outcomes, do not trust either alone.
+                  </li>
+                  <li>
+                    <strong>No streaks, XP or leaderboards.</strong> None of those appear in the
+                    learning papers as aids to retention. Hilt bans them along with mascots: a
+                    study tool is an instrument.
+                  </li>
+                  <li>
+                    <strong>AI proposes, never overwrites.</strong> Every generated card arrives as
+                    a suggestion with a source link. The research on AI-generated material is
+                    still thin and warns about quality control. In a two-week study of 64 language
+                    learners, Draxler, Schmidt and Chuang (DIS 2023) found that personalised
+                    auto-generated photo flashcards were rated lower in quality than manual
+                    material, with no significant difference in pre/post test score change. That is
+                    a photo-flashcard study, not note-to-card generation, but it supports keeping
+                    the student as the editor.
+                  </li>
+                </ul>
+
+                <figure class="article__figure">
+                  <img
+                    src="/work/hilt-insights.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Hilt v3 Study Insights view displaying predicted recall per course, confidence calibration bars, a 16-week green study record without streak counters and a Weak Spots list."
+                  />
+                  <figcaption>
+                    Hilt's Study Insights view: predicted recall per course, confidence
+                    calibration, a 16-week record and weak spots — the research made visible
+                    without a streak counter.
+                  </figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">What is still untested</h2>
+              </div>
+              <div class="case-section__content">
+                <p>
+                  The honest position is that none of this proves Hilt teaches better than a plain
+                  deck. FSRS predicts recall from review logs; the testing effect shows retrieval
+                  builds durable memory; source-linked cards and calibration are reasonable bets
+                  on top. Whether the combination beats a well-used Anki deck is an empirical
+                  question, and answering it needs outcome data the project does not have yet.
+                  Until then, the design rule is the one from the case study: reduce friction,
+                  target weak spots, enforce active recall, and do not add features that only feel
+                  productive.
+                </p>
+              </div>
+            </section>
+
+            <section class="case-section">
+              <div class="case-section__head">
+                <h2 class="case-section__title">Sources</h2>
+              </div>
+              <div class="case-section__content">
+                <ul>
+                  <li><a href="https://www.deutschestextarchiv.de/book/show/ebbinghaus_gedaechtnis_1885" target="_blank" rel="noopener noreferrer">Hermann Ebbinghaus, Über das Gedächtnis (1885)</a> · <a href="https://psychclassics.yorku.ca/Ebbinghaus/memory7.htm" target="_blank" rel="noopener noreferrer">English translation, chapter VII</a></li>
+                  <li><a href="https://doi.org/10.1037/0033-2909.132.3.354" target="_blank" rel="noopener noreferrer">Nicholas J. Cepeda et al., "Distributed practice in verbal recall tasks," Psychological Bulletin 132(3), 354–380, 2006</a></li>
+                  <li><a href="https://doi.org/10.1111/j.1467-9280.2008.02209.x" target="_blank" rel="noopener noreferrer">Nicholas J. Cepeda et al., "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention," Psychological Science 19(11), 1095–1102, 2008</a></li>
+                  <li><a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x" target="_blank" rel="noopener noreferrer">Henry L. Roediger III and Jeffrey D. Karpicke, "Test-enhanced learning," Psychological Science 17(3), 249–255, 2006</a></li>
+                  <li><a href="https://doi.org/10.1126/science.1152408" target="_blank" rel="noopener noreferrer">Jeffrey D. Karpicke and Henry L. Roediger III, "The critical importance of retrieval for learning," Science 319(5865), 966–968, 2008</a></li>
+                  <li><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf" target="_blank" rel="noopener noreferrer">Elizabeth L. Bjork and Robert A. Bjork, "Making things hard on yourself, but in a good way," 2011</a></li>
+                  <li><a href="https://doi.org/10.1007/s11251-007-9015-8" target="_blank" rel="noopener noreferrer">Doug Rohrer and Kelli Taylor, "The shuffling of mathematics problems improves learning," Instructional Science 35, 481–498, 2007</a></li>
+                  <li><a href="https://ane.pl/index.php/ane/article/view/1003" target="_blank" rel="noopener noreferrer">Piotr A. Woźniak and Edward J. Gorzelańczyk, "Optimization of repetition spacing in the practice of learning," Acta Neurobiologiae Experimentalis 54(1), 59–62, 1994</a></li>
+                  <li><a href="https://doi.org/10.1145/3534678.3539081" target="_blank" rel="noopener noreferrer">Junyao Ye, Jingyong Su and Yilong Cao, "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling," KDD 2022, 4381–4390</a></li>
+                  <li><a href="https://doi.org/10.1109/TKDE.2023.3251721" target="_blank" rel="noopener noreferrer">Jingyong Su et al., "Optimizing Spaced Repetition Schedule by Capturing the Dynamics of Memory," IEEE TKDE 35(10), 10085–10097, 2023</a></li>
+                  <li><a href="https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm" target="_blank" rel="noopener noreferrer">Open Spaced Repetition — The FSRS algorithm</a></li>
+                  <li><a href="https://github.com/open-spaced-repetition/srs-benchmark" target="_blank" rel="noopener noreferrer">Open Spaced Repetition — SRS benchmark</a></li>
+                  <li><a href="https://doi.org/10.1006/jmla.1994.1026" target="_blank" rel="noopener noreferrer">John Dunlosky and Thomas O. Nelson, "Does the sensitivity of judgments of learning (JOLs)…," Journal of Memory and Language 33, 545–565, 1994</a></li>
+                  <li><a href="https://doi.org/10.1037/0096-3445.126.4.349" target="_blank" rel="noopener noreferrer">Asher Koriat, "Monitoring one's own knowledge during study," Journal of Experimental Psychology: General 126(4), 349–370, 1997</a></li>
+                  <li><a href="https://doi.org/10.1080/09658211.2022.2026973" target="_blank" rel="noopener noreferrer">Adam L. Putnam, Will Deng and K. Andrew DeSoto, "Confidence ratings are better predictors of future performance than delayed judgments of learning," Memory 30(5), 537–553, 2022</a></li>
+                  <li><a href="https://doi.org/10.1145/3563657.3596112" target="_blank" rel="noopener noreferrer">Fiona Draxler, Albrecht Schmidt and Lewis L. Chuang, "Relevance, Effort, and Perceived Quality," DIS 2023, 2249–2262</a></li>
+                  <li><a href="/work/hilt/">Hilt case study</a></li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <nav class="case-pager" aria-label="Article pagination" data-i18n-attr="aria-label:article.articlePager">
+            <a class="case-pager__card" href="/writing/why-dither-works/">
+              <span class="case-pager__dir">← <span data-i18n="article.prevProject">Previous</span></span>
+              <span class="case-pager__title">Why dither works</span>
+            </a>
+            <a class="case-pager__card case-pager__card--next" href="/writing/school-planner-distribution/">
+              <span class="case-pager__dir"><span data-i18n="article.nextProject">Next</span> →</span>
+              <span class="case-pager__title">A school planner is a distribution problem</span>
+            </a>
+          </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      <div class="page-footer__inner">
+        <p>© <span data-year>2026</span> Thijn Köhne</p>
+        <p>
+          <a href="/writing/" data-i18n="ui.writing">Writing</a> · <a href="/cv/" data-i18n="ui.cv">CV</a> ·
+          <a href="/colophon/" data-i18n="ui.colophon">Colophon</a> · <a href="/writing/feed.xml">RSS</a> ·
+          <a href="/" data-i18n="ui.home">Home</a>
+        </p>
+      </div>
+    </footer>
+    <nav class="mobile-tabbar" data-tabbar data-i18n-attr="aria-label:ui.navMobile" aria-label="Mobile navigation">
+      <div class="tabbar__track" data-tabbar-track>
+        <ul class="tabbar__list tabbar__list--base">
+          <li>
+            <a class="tabbar__item" href="/#work" data-tab-id="work">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWork">Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/writing/" data-tab-id="writing" aria-current="page">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                <path d="M9 13h6" />
+                <path d="M9 17h6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navWriting">Writing</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/cv/" data-tab-id="cv">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M15 8h2" />
+                <path d="M15 12h2" />
+                <path d="M7 16h10" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navCvTab">CV</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#about" data-tab-id="about">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navAbout">About</span>
+            </a>
+          </li>
+          <li>
+            <a class="tabbar__item" href="/#contact" data-tab-id="contact">
+              <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9 -6" />
+              </svg>
+              <span class="tabbar__label" data-i18n="ui.navContact">Contact</span>
+            </a>
+          </li>
+        </ul>
+        <div class="tabbar__indicator" data-tabbar-indicator aria-hidden="true"></div>
+      </div>
+    </nav>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

@@ -382,7 +382,7 @@ Language: de
 [p] Das ist die Lehre, die sich lohnt zu behalten: Bei einem Werkzeug rund um eine Institution sollte man mit den Daten und der Installation beginnen. Der Kalender ist das Letzte, was man poliert, nicht das Erste. W3Plan ist dann am besten, wenn die Schuldaten schon da sind und man nur noch entscheiden muss, was man mit der Woche macht.
 
 ### Pager titles
-[pager] Little Pierre, ein Maskottchen, das still bleibt
+[pager] Die Vergessenskurve ist kein Zeitplan
 [pager] Der Hero ist gedithert, nicht weichgezeichnet
 
 ---
@@ -394,9 +394,9 @@ Language: de
 [crumb topic] Rendering
 [kind] Essay
 [h1] Der Hero ist gedithert, nicht weichgezeichnet
-[lede] Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass auf vierzehn Basisstufen pro Kanal quantisiert wird. Dieser eine Pass macht den größten Teil des Looks aus.
+[lede] Die Szene auf der Startseite ist ein normaler Three.js-Render, der anschließend mit einem kantenerhaltenden 8×8-Bayer-Pass am Schreibtisch auf vierzehn Basisstufen pro Kanal quantisiert wird und auf See auf zehn Stufen auf einem groben Druckraster. Dieser eine Pass macht den größten Teil des Looks aus.
 [spec · Published] 27. Nov. 2026
-[spec · Reading] 8 Minuten
+[spec · Reading] 9 Minuten
 [spec · Topics] GLSL, Rendering, Three.js
 [spec · Source] GitHub ↗
 [alt] Die Startseite um Mitternacht: ein geditherter Nachthimmel mit Vollmond und Sternen, ein schwebender Schreibtisch über gekräuseltem Wasser mit Laptop, Notizbuch, Rooibos-Teebecher, kreisendem Kristall und der Figur von Little Pierre neben dem Namen Thijn Köhne in großer weißer Schrift.
@@ -406,7 +406,7 @@ Language: de
 [h2] Warum überhaupt dithern
 [p] Ein weicher Farbverlauf gehört zu den schwierigsten Dingen auf einem 8-Bit-Display. Geht man langsam genug durch einen Himmel, reihen sich die Rundungsfehler zu sichtbaren Bändern auf. Die übliche Lösung ist Rauschen, das Banding gegen Körnung eintauscht.
 [p] Dithering geht diesen Tausch absichtlich ein. Man reduziert die Palette auf eine bewusst kleine Zahl von Stufen und entscheidet dann anhand von Helligkeit und Schwellenmuster, welche Stufe jedes Pixel bekommt. Aus der Ferne mittelt das Auge das Muster wieder zu einem Tonwert; aus der Nähe ist es eine Textur. Diese Textur ist der Sinn der Sache, kein Nebeneffekt.
-[p] Der Hero nutzt vierzehn Basisstufen — an kontrastreichen Kanten erweitert auf rund einunddreißig. Grob genug, damit Himmel und Wasser eine deutliche Rastertextur zeigen, und scharf genug, damit Holz, Terminaltext und Little Pierre klar lesbar bleiben.
+[p] Am Schreibtisch nutzt der Hero tagsüber vierzehn Basisstufen, die um Mitternacht auf zwanzig steigen und an kontrastreichen Kanten auf rund einunddreißig anwachsen. Beim Hineinzoomen in Notizbuch oder Laptop steigt die Stufenzahl auf achtundzwanzig und die Blöcke schrumpfen in Richtung eines CSS-Pixels. Grob genug, damit Himmel und Wasser eine deutliche Rastertextur zeigen, und scharf genug, damit Holz, Terminaltext und Little Pierre klar lesbar bleiben.
 
 ### Section 2 — "Bayer, ganz ohne Nachschlagetabelle"
 [h2] Bayer, ganz ohne Nachschlagetabelle
@@ -420,37 +420,44 @@ Language: de
 [p] Die Szene wird normal gerendert, per Tonemapping angepasst und durch einen `OutputPass` in den Darstellungsfarbraum überführt; erst danach übernimmt der Dither-Pass, sodass die Stufen im Darstellungsraum quantisiert werden statt im linearen Raum, in dem die Szene beleuchtet wurde.
 [p] Frühere Versionen rasteten den Texturzugriff zuerst auf einen groben Block ein, wodurch feiner Laptop-Text und schmale Geometriekanten wolkig wirkten. Der aktuelle Pass liest genau ein Sample in nativer Auflösung und nutzt Hardware-Bildschirmableitungen (`dFdx`/`dFdy`), um scharfe Kanten ohne zusätzliche Speicherbandbreite zu schützen:
 [code] left as is
-[p] Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen `detailMask` aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen.
-[alt] Detailausschnitte in 2×-Pixelvergrößerung aus dem Mitternachts-Hero: links das 8×8-Bayer-Muster über Mond und Nachthimmel, rechts Laptop-Terminaltext und Little-Pierre-Figur, geschützt durch die Ableitungskantenmaske.
-[caption] 2×-Nearest-Neighbour-Ausschnitte aus dem Mitternachtsbild. Links: offene Himmels- und Wasserverläufe bekommen die volle 8×8-Bayer-Matrix. Rechts: kontrastreiche Terminalglyphen und Silhouetten lösen `detailMask` aus und bleiben scharf.
+[p] Genau diese Aufteilung mit nur einem Texturzugriff ist der Trick. Offene Verläufe im Himmel, im Wasser und in weichen Schatten haben Ableitungen nahe null und erhalten das volle 8×8-Bayer-Raster. Kontrastreiche Silhouetten und Terminalglyphen lösen `detailMask` aus, reduzieren die Dither-Stärke und erweitern die Farbstufen, sodass Text gestochen scharf bleibt, ohne einen Fünf-Tap-Filter zu bezahlen. Eine leichte Vignette dunkelt die Ecken vor der Quantisierung leicht ab, sodass sie in sauberem Halbton münden statt abzuschneiden.
+[alt] Detailausschnitte in 2×-Pixelvergrößerung aus dem Hero: links das 8×8-Bayer-Muster über Abendhimmel und Bergen, rechts Laptop-Terminaltext und Little-Pierre-Figur im Mitternachtsbild, geschützt durch die Ableitungskantenmaske.
+[caption] 2×-Nearest-Neighbour-Ausschnitte. Links: offene Himmels- und Bergverläufe in der Abenddämmerung bekommen die volle 8×8-Bayer-Matrix. Rechts: im Mitternachtsbild lösen kontrastreiche Terminalglyphen und Silhouetten `detailMask` aus und bleiben scharf.
 
 ### Section 4 — "Das Raster ist 1,55 bis 1,75 CSS-Pixel breit"
 [h2] Das Raster ist 1,55 bis 1,75 CSS-Pixel breit
-[p] Die Bayer-Zellgröße wird in Gerätepixeln gesetzt und mit dem Pixelverhältnis des Renderers skaliert, weil auch `gl_FragCoord` in Gerätepixeln misst. Ohne diese Skalierung würde derselbe Shader auf einem Retina-Display ein halb so breites Raster erzeugen und das Dithering fast verschwinden.
-[p] Die Zelle liegt auf breiten Bildschirmen bei `1.55 × dpr` und auf schmalen bei `1.75 × dpr`, während der Renderer das Pixelverhältnis nach Hardware-Stufe begrenzt — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs. So bleibt das Halbtonraster vom Smartphone bis zum 4K-Monitor fein und konsistent.
+[p] Der Pass verwendet `gl_FragCoord` nicht mehr. `uResolution` enthält die Canvasgröße in CSS-Pixeln, und der Shader teilt sie durch `uPixelSize`, um eine ganze Zahl von Zellen in Breite und Höhe zu erhalten: `cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5))`. Jedes Fragment ordnet sein `vUv` diesem Zellenraster zu. Da die Zelle in CSS-Pixeln statt in Gerätepixeln definiert ist, behält das Muster seine Breite vom Smartphone bis zum 4K-Monitor, ohne je mit dem Pixelverhältnis skaliert zu werden.
+[p] Am Schreibtisch liegt `uPixelSize` auf breiten Bildschirmen bei 1,55 CSS-Pixeln und auf schmalen bei 1,75. Der Composer rendert weiterhin in physischer Auflösung: Der Renderer begrenzt sein Pixelverhältnis nach Hardware-Stufe — 1.0 auf Smartphones und schwächeren Laptops, 1.25 auf integrierten GPUs und 1.5 auf Desktop-GPUs — und die Ziele des Composers erhalten explizit die Größe dieses Puffers, mit `setPixelRatio(1)`. Beim Hineinzoomen in Notizbuch oder Laptop wandert die Zelle in Richtung eines CSS-Pixels, die Stufenzahl steigt von 14 auf 28 und die Dither-Stärke sinkt von 0,8 auf 0,26, damit die gelesene Seite sauber bleibt.
 
-### Section 5 — "Die Palette bewegt sich mit der Szene"
+### Section 5 — "Auf See wird das Raster zum Druckbild"
+[h2] Auf See wird das Raster zum Druckbild
+[p] Scrollt man am Schreibtisch vorbei, ist der Hero kein Schreibtisch mehr. Eine Karte entfaltet sich, die Kamera zieht sich zu einem Kutter zurück, der Little Pierre zwischen fünf Hafeninseln fährt — eine pro Projekt, gebaut aus instanzierten Quadern, Kegeln und Felsen in `src/hero/archipelago.js` — und der Dither-Pass bekommt eine neue Aufgabe. Sobald die Geschichte `storyZoom` 0.4025 überschreitet, verkleinert `_sizeScene()` den Zeichenpuffer auf ein Sample pro gedrucktem Pixel: ein Raster aus 2 CSS-Pixeln auf Hochformat-Bildschirmen und 3 bis 5 Pixeln auf breiten Bildschirmen, gewählt aus der Viewporthöhe mit `round(height / 260)` und zwischen 3 und 5 begrenzt.
+[p] Auf See erhält `uPixelSize` genau diese Zahl, sodass jede Bayer-Zelle auf genau einem gerenderten Pixel landet. `uLevels` sinkt auf 10 und steigt um Mitternacht auf 16; `uStrength` steigt auf 0.94; Kantenerhalt ist abgeschaltet. Das Canvas nutzt `image-rendering: pixelated`, und wenn das Fill-Rate-Budget es erlaubt, rendert der Composer den winzigen Puffer zuerst in doppelter Größe, damit der Pass sauberere Farbproben erhält als ein Texel pro Zelle. Das Ergebnis ist keine weiche Szene mit einem Muster darüber: Es ist eine gedruckte Karte, mit einem 4×4-Bayer-Sonnenuntergang, der auf einer Leine auf der ersten Insel trocknet, einer harten Pixelkante und einer Postkarte, die vom Schreibtisch zur Kamera rollt, während der Steg schrumpft (`src/hero/print.js`). Der Rasterwechsel geschieht einmal, wenn die Geschichte die Schwelle überschreitet, sodass das Bayer-Muster nie kriecht, während die Kamera reist.
+[alt] Die Startseite auf See bei Tageslicht: die Insel von Dither Studio auf einem runden Kai mit einer Druckwerkstatt mit rotem Dach, Wasserrad und Posterleine, Little Pierre auf dem Kutter am Anleger und die geditherte See als grobes Druckraster neben Projekttitel und Links.
+[caption] Auf See bei Tageslicht (12:00): Die Kamera hat den Schreibtisch verlassen, das Pixelraster ist auf 3 CSS-Pixel gewachsen, und See, Insel und Boot wirken wie eine grob gedruckte Karte statt wie eine weiche 3D-Szene.
+
+### Section 6 — "Die Palette bewegt sich mit der Szene"
 [h2] Die Palette bewegt sich mit der Szene
 [p] Dithering ist nur die halbe Optik. Die andere Hälfte ist, dass die Palette nicht fest ist: Die Atmosphäre der Szene wird kontinuierlich über einen vollen 24-Stunden-Zyklus aus sieben Stützstellen abgetastet — Mitternacht, Morgengrauen, Morgenrot, Tageslicht, goldene Dämmerung, Zwielicht und zurück zu Mitternacht — per Smoothstep interpoliert.
 [p] Derselbe Skalar steuert die gesamte Seite. Ein passendes Paar aus heller und dunkler Palette wird auf der CPU abgetastet und in CSS Custom Properties geschrieben, sodass Papier, Tinte, Akzentfarbe, Favicon, der geditherte Berg-Footer und Little Pierre gemeinsam mit dem Himmel wandern. Eine Zahl, ein Licht.
 [p] Deshalb lässt sich auch der Regler ziehen, statt ein Theme umzuschalten. Es gibt keinen diskreten Dark Mode zum Aktivieren: Es gibt eine Tageszeit, und alles tastet sie ab.
-[alt] Die Startseite im Morgengrauen: ein schieferblauer bis rosenroter geditherter Himmel, beerenroter UI-Akzent, Porzellan-Espressotasse und morgendlich getönter Little Pierre auf dem schwebenden Schreibtisch.
-[caption] Morgengrauen (06:36): tiefer Rosé-Himmel, beerenroter Typografie-Akzent, Morgenespresso und ein passender Dämmerungsverlauf auf Little Pierre.
-[alt] Die Startseite bei Tageslicht: ein salbeigrüner geditherter Himmel über sonnig gekräuseltem Wasser, tief smaragdgrüner UI-Akzent, Laptop-Terminal im Windows-Stil und smaragdgrüner Little Pierre.
-[caption] Tageslicht (12:00): salbeigrüner Himmel und helles Wasser zusammen mit smaragdgrünen Typografie-Tokens und Tagesespresso.
+[alt] Die Startseite im Morgengrauen: ein rosenroter geditherter Himmel über Bergsilhouetten, beerenroter UI-Akzent, Porzellan-Espressotasse und Little Pierre auf dem schwebenden Schreibtisch.
+[caption] Morgengrauen (06:36): tiefer Rosé-Himmel, beerenroter Typografie-Akzent und Morgenespresso.
+[alt] Die Startseite bei Tageslicht: ein salbeigrüner geditherter Himmel über sonnigem Wasser, tief smaragdgrüner UI-Akzent, dunkles Laptop-Terminal und blauer Little Pierre.
+[caption] Tageslicht (12:00): salbeigrüner Himmel und helles Wasser zusammen mit smaragdgrünen Typografie-Tokens.
 [alt] Die Startseite zur goldenen Dämmerung: ein aprikot-bernsteinfarbener geditherter Himmel, warme Papiertöne, Terrakotta-Akzent und der abendliche Rooibos-Teebecher auf dem Schreibtisch.
 [caption] Goldene Dämmerung (18:14): tiefstehende warme Sonne, bernsteinfarbene Papier-Tokens und der Wechsel von Espresso zu Rooibos-Tee.
-[alt] Die Startseite im Zwielicht: ein tief indigoblauer Himmel mit ersten Sternen über warmem Horizontschein, dunkles UI, beleuchtetes Laptop-Terminal und leuchtender Kristall.
-[caption] Zwielicht (20:10): die Seite wechselt in die dunkle Palette, Sterne erscheinen und der Laptop-Bildschirm beginnt den Schreibtisch zu beleuchten.
+[alt] Die Startseite im Zwielicht: ein dunkler pflaumenfarbener Himmel über Bergsilhouetten, helle Schrift auf dunklem UI, beleuchtetes Laptop-Terminal, dampfender Becher und leuchtender kreisender Kristall.
+[caption] Zwielicht (20:10): die Seite wechselt auf helle Schrift vor dunklem Grund, der Laptop-Bildschirm beleuchtet den Schreibtisch und der kreisende Kristall beginnt zu leuchten.
 
-### Section 6 — "Was es kostet"
+### Section 7 — "Was es kostet"
 [h2] Was es kostet
-[p] Der Post-Pass ist günstig; die Szene nicht. Eine komplette Three.js-Szene mit eigener Wellenfläche, Partikeln und Composer ist viel Arbeit für einen Hintergrund. Deshalb wird das Modul erst im Leerlauf geladen statt im ersten Payload, der Renderer pausiert, sobald der Hero aus dem Sichtfeld scrollt oder der Tab verborgen ist, und Besucher mit Save-Data erhalten stattdessen einen statischen Hintergrund. Bei `prefers-reduced-motion` bleibt die Uhr stehen: kein Driften, kein Einblenden, keine Wellen, aber das Dithering bleibt.
-[p] Damit Smartphones und ältere PCs flüssig bleiben, stuft `detectRenderQuality()` die Hardware vorab ein — mit geringerer Wassertessellation, weniger Partikeln, niedrigerem Pixelverhältnis und 30 fps auf schwächeren GPUs — während ein Laufzeitwächter die Auflösung automatisch senkt, sobald Framezeiten abrutschen. Die 2D-Bayer-Cameos und der Berg-Footer zeichnen nur beim Hereinscrollen und brauchen im Ruhezustand null CPU.
+[p] Die neue Szene bringt mehr als Inseln: Die Sonne wirft echte Schatten aus einer 1024-Pixel-Schattenkarte (512 auf der niedrigen Stufe), und Himmel, Wasser und die fünf Häfen tasten alle dieselbe Tageszeitpalette ab wie der Schreibtisch. Der Post-Pass ist günstig; die Szene nicht. Eine komplette Three.js-Szene mit eigener Wellenfläche, Partikeln, Schatten und Composer ist viel Arbeit für einen Hintergrund. Deshalb wird das Modul erst im Leerlauf geladen statt im ersten Payload, der Renderer pausiert, sobald der Hero aus dem Sichtfeld scrollt oder der Tab verborgen ist, und Besucher mit Save-Data erhalten stattdessen einen statischen Hintergrund. Bei `prefers-reduced-motion` bleibt die Uhr stehen: kein Driften, kein Einblenden, keine Wellen, aber das Dithering bleibt.
+[p] Damit Smartphones und ältere PCs flüssig bleiben, stuft `detectRenderQuality()` die Hardware vorab ein — mit geringerer Wassertessellation, weniger Partikeln, niedrigerem Pixelverhältnis und geringerer Bildrate auf schwächeren GPUs sowie 12 fps für Software-Renderer — während ein Laufzeitwächter die Auflösung automatisch senkt, sobald Framezeiten abrutschen. Eingaben erhalten auf einem begrenzten Gerät trotzdem sofort das nächste Frame; nur Umgebungsbewegung wartet auf den Ruherhythmus. Die 2D-Bayer-Cameos und der Berg-Footer zeichnen nur beim Hereinscrollen und brauchen im Ruhezustand null CPU.
 
-### Section 7 — "Nachlesen"
+### Section 8 — "Nachlesen"
 [h2] Nachlesen
-[p] Der Pass liegt in `src/hero/dither.js`, die Qualitätsstufen in `src/hero/renderer.js`, die Palette in `src/hero/atmosphere.js` und die Reihenfolge der Passes in `src/hero/HeroScene.js`. Der Quellcode der Website liegt auf GitHub.
+[p] Der Pass liegt in `src/hero/dither.js`, die Qualitätsstufen in `src/hero/renderer.js`, die Palette in `src/hero/atmosphere.js` sowie die Reihenfolge der Passes und die Rastergröße in `src/hero/HeroScene.js`. Die fünf Inseln und die Route stehen in `src/hero/archipelago.js`, der Kartenscroll in `src/hero/voyage.js` und die reisende Postkarte in `src/hero/print.js`. Der Quellcode der Website liegt auf GitHub.
 
 ### Pager titles
 [pager] Ein Schulplaner ist ein Verteilungsproblem
@@ -589,4 +596,4 @@ Language: de
 
 ### Pager titles
 [pager] Einfache Dateien, keine Accounts
-[pager] Ein Schulplaner ist ein Verteilungsproblem
+[pager] Die Punkte waren zuerst da

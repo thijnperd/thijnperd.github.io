@@ -5,8 +5,29 @@
     <link>https://thijnperd.github.io/writing/</link>
     <description>Notes on rendering, local-first software and how the projects are built.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 16 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://thijnperd.github.io/writing/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>The dots came first</title>
+      <link>https://thijnperd.github.io/writing/the-dots-came-first/</link>
+      <guid isPermaLink="true">https://thijnperd.github.io/writing/the-dots-came-first/</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Pointillism, woodblock prints and newsprint all solved the same problem before computers did: how to make many tones from a few inks. Dithering is the newest name for that old idea.</description>
+    </item>
+    <item>
+      <title>Why dither works</title>
+      <link>https://thijnperd.github.io/writing/why-dither-works/</link>
+      <guid isPermaLink="true">https://thijnperd.github.io/writing/why-dither-works/</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate>
+      <description>A halftone asks the eye to finish the picture. Vision science explains why that works, why blue noise looks like paper, and why a fixed grid can be a style instead of a flaw.</description>
+    </item>
+    <item>
+      <title>The forgetting curve is not a schedule</title>
+      <link>https://thijnperd.github.io/writing/the-forgetting-curve/</link>
+      <guid isPermaLink="true">https://thijnperd.github.io/writing/the-forgetting-curve/</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Ebbinghaus drew the curve in 1885. Turning it into a review schedule took a box of index cards, a formula and a model fitted to hundreds of millions of reviews. A look at what memory research supports, and what Hilt does with it.</description>
+    </item>
     <item>
       <title>Little Pierre, a mascot that stays quiet</title>
       <link>https://thijnperd.github.io/writing/little-pierre/</link>
@@ -26,7 +47,7 @@
       <link>https://thijnperd.github.io/writing/dithering-the-hero/</link>
       <guid isPermaLink="true">https://thijnperd.github.io/writing/dithering-the-hero/</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
-      <description>How a full-screen 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, blocks of 1.55–1.75 CSS pixels, fourteen levels and a palette that follows the time of day.</description>
+      <description>How the hero's 8×8 Bayer dither is built in one GLSL pass: recursive thresholds, a 1.55–1.75 CSS-pixel grid at the desk, a coarse printed grid at sea, and a palette that follows the time of day.</description>
     </item>
     <item>
       <title>Plain files, no accounts</title>

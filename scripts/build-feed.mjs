@@ -12,6 +12,9 @@ const ESSAYS = [
   'writing/dithering-the-hero/index.html',
   'writing/plain-files/index.html',
   'writing/little-pierre/index.html',
+  'writing/the-dots-came-first/index.html',
+  'writing/why-dither-works/index.html',
+  'writing/the-forgetting-curve/index.html',
 ];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -409,7 +409,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] That is the lesson worth keeping: for a tool built around an institution, start with the data and the install. The calendar is the last thing to polish, not the first. W3Plan is at its best when the school's data is already there and the student only has to decide what to do with the week.
 
 ### Pager titles
-[pager] Little Pierre, a mascot that stays quiet
+[pager] The forgetting curve is not a schedule
 [pager] The hero is dithered, not blurred
 
 ---
@@ -421,9 +421,9 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [crumb topic] Rendering
 [kind] Essay
 [h1] The hero is dithered, not blurred
-[lede] The scene on the home page is a normal Three.js render quantised down to fourteen base levels per channel with an edge-preserving 8×8 Bayer pass. That single pass is most of the look.
+[lede] The scene on the home page is a normal Three.js render quantised down to fourteen base levels per channel with an edge-preserving 8×8 Bayer pass at the desk, and down to ten levels on a coarse printed grid at sea. That single pass is most of the look.
 [spec · Published] 27 Nov 2026
-[spec · Reading] 8 minutes
+[spec · Reading] 9 minutes
 [spec · Topics] GLSL, rendering, Three.js
 [spec · Source] GitHub ↗
 [alt] The home page at midnight: a dithered night sky with a full moon and stars, a floating desk over rippled water holding a laptop, notebook, rooibos tea mug, orbiting crystal and Little Pierre plushie, beside the name Thijn Köhne in large white type.
@@ -433,7 +433,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [h2] Why dither at all
 [p] A smooth gradient is one of the hardest things to show on an 8-bit display. Step through a sky slowly enough and the rounding errors line up into visible bands. The usual fix is to add noise, which trades banding for grain.
 [p] Dithering makes the trade on purpose. Reduce the palette to a deliberately small number of levels, then choose which level each pixel gets based on its brightness and a threshold pattern. At a distance the eye averages the pattern back into a tone; up close it is a texture. That texture is the point, not a side effect.
-[p] The hero uses fourteen base levels — expanding to roughly thirty-one along high-contrast edges. Coarse enough that sky and water show a deliberate halftone texture, crisp enough that wood, terminal text and Little Pierre stay legible.
+[p] At the desk the hero uses fourteen base levels by day, rising to twenty at midnight, and expands to roughly thirty-one along high-contrast edges. Zooming into the notebook or the laptop raises the level count to twenty-eight and narrows the blocks toward one CSS pixel. Coarse enough that sky and water show a deliberate halftone texture, crisp enough that wood, terminal text and Little Pierre stay legible.
 
 ### Section 2 — "Bayer, without the lookup table"
 [h2] Bayer, without the lookup table
@@ -447,37 +447,44 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] The scene is rendered normally, tone-mapped and converted to display space by an `OutputPass`, and only then handed to the dither pass, so the levels are quantised in display space rather than the linear space the scene was lit in.
 [p] Earlier versions snapped the texture fetch to a coarse block first, which made fine laptop text and thin geometry edges look cloudy. The current pass takes one native-resolution sample and uses hardware screen-space derivatives (`dFdx`/`dFdy`) to protect sharp edges at zero extra texture bandwidth:
 [code] left as is
-[p] That single-tap split is the trick. Open gradients in the sky, sea and soft shadows have near-zero derivatives, so they receive the full 8×8 Bayer texture. High-contrast silhouettes and terminal glyphs trigger `detailMask`, relaxing dither strength and widening colour levels so text stays razor sharp without paying for a five-tap filter.
-[alt] 2× nearest-neighbour detail crops of the midnight hero: the left panel shows the 8×8 Bayer pattern across the moon and night sky gradient; the right panel shows the laptop terminal text and Little Pierre plushie kept sharp by the derivative edge mask.
-[caption] 2× nearest-neighbour crops from the midnight frame. Left: open sky and water gradients take the full 8×8 Bayer matrix. Right: high-contrast terminal glyphs and silhouettes trigger `detailMask` and stay sharp.
+[p] That single-tap split is the trick. Open gradients in the sky, sea and soft shadows have near-zero derivatives, so they receive the full 8×8 Bayer texture. High-contrast silhouettes and terminal glyphs trigger `detailMask`, relaxing dither strength and widening colour levels so text stays razor sharp without paying for a five-tap filter. A light vignette darkens the corners before quantisation, so they settle into clean halftone instead of clipping.
+[alt] 2× nearest-neighbour detail crops of the hero: the left panel shows the 8×8 Bayer pattern across the dusk sky and mountain gradient; the right panel shows the midnight laptop terminal text and Little Pierre plushie kept sharp by the derivative edge mask.
+[caption] 2× nearest-neighbour crops. Left: open dusk sky and mountain gradients take the full 8×8 Bayer matrix. Right: in the midnight frame, high-contrast terminal glyphs and silhouettes trigger `detailMask` and stay sharp.
 
 ### Section 4 — "The grid is 1.55 to 1.75 CSS pixels wide"
 [h2] The grid is 1.55 to 1.75 CSS pixels wide
-[p] The Bayer cell size is set in device pixels and scaled by the renderer's pixel ratio, because `gl_FragCoord` is measured in device pixels too. Without that scale, the same shader would produce a grid half as wide on a retina screen and the dither would almost disappear.
-[p] The cell is set to `1.55 × dpr` on wide screens and `1.75 × dpr` on narrow ones, while the renderer caps pixel ratio by hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs, and 1.5 on desktop GPUs. So the halftone stays fine and consistent from a phone to a 4K monitor.
+[p] The pass does not use `gl_FragCoord` any more. `uResolution` carries the canvas size in CSS pixels, and the shader divides it by `uPixelSize` to get a whole number of cells across and down: `cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5))`. Each fragment maps its `vUv` into that cell grid. Because the cell is defined in CSS pixels rather than device pixels, the pattern keeps its width from a phone to a 4K monitor without ever scaling by the pixel ratio.
+[p] At the desk `uPixelSize` is 1.55 CSS pixels on wide screens and 1.75 on narrow ones. The composer still renders at physical resolution: the renderer caps its pixel ratio by hardware tier — 1.0 on phones and low-power laptops, 1.25 on integrated GPUs and 1.5 on desktop GPUs — and the composer's targets are sized explicitly from that buffer, with `setPixelRatio(1)`. Zooming into the notebook or the laptop lerps the cell toward one CSS pixel, raises the level count from 14 to 28 and lowers dither strength from 0.8 to 0.26 so the page being read stays clean.
 
-### Section 5 — "The palette moves with the scene"
+### Section 5 — "At sea, the grid becomes print"
+[h2] At sea, the grid becomes print
+[p] Scroll past the desk and the hero stops being a desk. A chart unfolds, the camera pulls back to a cutter carrying Little Pierre between five harbour islands — one per project, built from instanced boxes, cones and rocks in `src/hero/archipelago.js` — and the dither pass changes job. Once the story passes `storyZoom` 0.4025, `_sizeScene()` drops the drawing buffer to one sample per printed pixel: a grid of 2 CSS pixels on portrait screens and 3 to 5 pixels on wide ones, picked from the viewport height with `round(height / 260)` and clamped between 3 and 5.
+[p] At sea `uPixelSize` is set to that same number, so each Bayer cell lands on exactly one rendered pixel. `uLevels` drops to 10, rising to 16 at midnight; `uStrength` rises to 0.94; edge preservation is switched off. The canvas uses `image-rendering: pixelated`, and when the fill-rate budget allows, the composer first renders the tiny buffer at twice its size so the pass gets cleaner colour samples than one texel per cell. The result is not a smooth scene with a pattern on top: it is a printed map, with a 4×4 Bayer sunset drying on a line on the first island, a hard pixel edge and a postcard that curls off the desk toward the camera as the pier shrinks away (`src/hero/print.js`). The grid switch happens once when the story crosses the threshold, so the Bayer pattern never crawls while the camera travels.
+[alt] The home page at sea in daylight: the Dither Studio island on a round quay with a red-roofed print workshop, water wheel and poster line, Little Pierre on the cutter at the dock, and the dithered sea rendered as a coarse printed grid beside the project title and links.
+[caption] At sea in daylight (12:00): the camera has left the desk, the pixel grid has widened to 3 CSS pixels, and the sea, island and boat read as a coarse printed map rather than a smooth 3D scene.
+
+### Section 6 — "The palette moves with the scene"
 [h2] The palette moves with the scene
 [p] Dithering is only half of the look. The other half is that the palette is not fixed: the scene's atmosphere is sampled continuously across a full 24-hour cycle of seven stops — midnight, pre-dawn, dawn, daylight, golden dusk, twilight and back to midnight — interpolated with a smoothstep.
 [p] The same scalar drives the entire page. A matching pair of light and dark editorial palettes is sampled on the CPU and written to CSS custom properties, so the paper, ink, accent, favicon, dithered mountain footer and Little Pierre all shift together with the sky. One number, one light.
 [p] That is also why the dial can be dragged instead of toggling a theme. There is no discrete dark mode to switch: there is a time of day, and everything samples it.
-[alt] The home page at dawn: a slate-to-rose dithered sky, berry-red UI accent, porcelain espresso cup and dawn-tinted Little Pierre plushie on the floating desk.
-[caption] Dawn (06:36): low rose-slate sky, berry editorial accent, morning espresso cup and a matching dawn ramp on Little Pierre.
-[alt] The home page in daylight: a sage-mint dithered sky over sunlit rippled water, deep emerald UI accent, Windows-styled laptop terminal and emerald Little Pierre plushie.
-[caption] Daylight (12:00): sage-mint sky and sunlit water paired with deep emerald type tokens and daylight espresso.
+[alt] The home page at dawn: a rose dithered sky over mountain silhouettes, berry-red UI accent, porcelain espresso cup and Little Pierre plushie on the floating desk.
+[caption] Dawn (06:36): low rose sky, berry editorial accent and morning espresso.
+[alt] The home page in daylight: a sage-mint dithered sky over sunlit water, deep emerald UI accent, dark laptop terminal and blue Little Pierre plushie.
+[caption] Daylight (12:00): sage-mint sky and sunlit water paired with deep emerald type tokens.
 [alt] The home page at golden dusk: an apricot-amber dithered sky, warm paper tones, terracotta UI accent and the evening rooibos tea mug appearing on the desk.
 [caption] Golden dusk (18:14): low warm sun, amber paper tokens, and the cup transitioning from espresso to rooibos tea.
-[alt] The home page at twilight: a deep indigo sky with emerging stars above a warm horizon glow, dark editorial UI, lit laptop terminal and glowing orbiting crystal.
-[caption] Twilight (20:10): the page crosses into its dark palette, stars appear and the laptop screen starts lighting the desk.
+[alt] The home page at twilight: a dark plum sky over mountain silhouettes, light-on-dark UI, lit laptop terminal, steaming mug and a glowing orbiting crystal.
+[caption] Twilight (20:10): the page switches to light-on-dark type, the laptop screen lights the desk and the orbiting crystal starts to glow.
 
-### Section 6 — "What it costs"
+### Section 7 — "What it costs"
 [h2] What it costs
-[p] The post pass is cheap; the scene is not. A full Three.js scene with a custom ripple plane, particles and a composer is a lot of work for a background, so the module is loaded on idle rather than in the first payload, the renderer pauses when the hero scrolls out of view or the tab is hidden, and visitors with Save-Data get a static background instead. With `prefers-reduced-motion`, the clock stops: no drift, no entrance, no ripples, but the dither remains.
-[p] To keep phones and low-end PCs smooth, `detectRenderQuality()` classifies hardware upfront — dropping water tessellation, particle counts, pixel ratio and frame cadence to 30 fps on modest GPUs — while a runtime frame-time guard steps resolution down automatically if frames slip. The 2D Bayer cameos and mountain footer only paint when scrolled into view, using zero CPU at rest.
+[p] The new scene adds more than islands: the sun casts real shadows from a 1024-pixel shadow map (512 on the low tier), and the sky, water and five harbours all sample the same time-of-day palette as the desk. The post pass is cheap; the scene is not. A full Three.js scene with a custom ripple plane, particles, shadows and a composer is a lot of work for a background, so the module is loaded on idle rather than in the first payload, the renderer pauses when the hero scrolls out of view or the tab is hidden, and visitors with Save-Data get a static background instead. With `prefers-reduced-motion`, the clock stops: no drift, no entrance, no ripples, but the dither remains.
+[p] To keep phones and low-end PCs smooth, `detectRenderQuality()` classifies hardware upfront — dropping water tessellation, particle counts, pixel ratio and frame cadence on modest GPUs, and capping software renderers at 12 fps — while a runtime frame-time guard steps resolution down automatically if frames slip. Input still gets the next frame on a capped device; only ambient motion waits for the idle cadence. The 2D Bayer cameos and mountain footer only paint when scrolled into view, using zero CPU at rest.
 
-### Section 7 — "Read it"
+### Section 8 — "Read it"
 [h2] Read it
-[p] The pass is in `src/hero/dither.js`, the quality tiers in `src/hero/renderer.js`, the palette in `src/hero/atmosphere.js`, and the order of passes in `src/hero/HeroScene.js`. The source for the site is on GitHub.
+[p] The pass is in `src/hero/dither.js`, the quality tiers in `src/hero/renderer.js`, the palette in `src/hero/atmosphere.js`, and the order of passes and grid sizing in `src/hero/HeroScene.js`. The five islands and the route are in `src/hero/archipelago.js`, the chart scroll in `src/hero/voyage.js`, and the travelling postcard in `src/hero/print.js`. The source for the site is on GitHub.
 
 ### Pager titles
 [pager] A school planner is a distribution problem
@@ -616,4 +623,4 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Pager titles
 [pager] Plain files, no accounts
-[pager] A school planner is a distribution problem
+[pager] The dots came first

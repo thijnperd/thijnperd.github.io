@@ -382,7 +382,7 @@ Language: nl
 [p] Dat is de les die het waard is om te onthouden: begin bij een tool rond een instelling met de data en de installatie. De kalender is het laatste dat je oppoetst, niet het eerste. W3Plan is op zijn best wanneer de schooldata er al staat en de leerling alleen nog hoeft te beslissen wat er met de week gebeurt.
 
 ### Pager titles
-[pager] Kleine Pierre, een mascotte die stil blijft
+[pager] De vergeetcurve is geen schema
 [pager] De hero is geditherd, niet vervaagd
 
 ---
@@ -394,9 +394,9 @@ Language: nl
 [crumb topic] Rendering
 [kind] Essay
 [h1] De hero is geditherd, niet vervaagd
-[lede] De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8 Bayer-pass. Die ene pass bepaalt het grootste deel van de uitstraling.
+[lede] De scène op de homepagina is een gewone Three.js-render die per kanaal wordt gekwantiseerd naar veertien basisniveaus met een randbehoudende 8×8 Bayer-pass aan het bureau, en naar tien niveaus op een grof gedrukt raster op zee. Die ene pass bepaalt het grootste deel van de uitstraling.
 [spec · Published] 27 nov 2026
-[spec · Reading] 8 minuten
+[spec · Reading] 9 minuten
 [spec · Topics] GLSL, rendering, Three.js
 [spec · Source] GitHub ↗
 [alt] De homepagina om middernacht: een geditherde nachthemel met volle maan en sterren, een zwevend bureau boven rimpelend water met een laptop, notitieboek, rooibostheemok, draaiend kristal en een knuffel van Kleine Pierre naast de naam Thijn Köhne in grote witte letters.
@@ -406,7 +406,7 @@ Language: nl
 [h2] Waarom überhaupt ditheren
 [p] Een vloeiend kleurverloop is een van de moeilijkste dingen om op een 8-bit scherm weer te geven. Loop langzaam genoeg door een lucht en de afrondingsfouten vormen zichtbare banden. De gebruikelijke oplossing is ruis toevoegen, waarmee je banding inruilt voor korrel.
 [p] Dithering maakt die ruil met opzet. Breng het palet terug tot een bewust klein aantal niveaus en kies vervolgens welk niveau elke pixel krijgt op basis van zijn helderheid en een drempelpatroon. Van een afstand middelt het oog het patroon weer tot een tint; van dichtbij is het een textuur. Die textuur is het doel, geen bijwerking.
-[p] De hero gebruikt veertien basisniveaus — oplopend tot ongeveer eenendertig langs contrastrijke randen. Grof genoeg om lucht en water een bewuste rastertextuur te geven, scherp genoeg om hout, terminaltekst en Little Pierre helder leesbaar te houden.
+[p] Aan het bureau gebruikt de hero veertien basisniveaus overdag, oplopend tot twintig om middernacht, en langs contrastrijke randen ongeveer eenendertig. Inzoomen op het notitieboek of de laptop verhoogt het aantal niveaus tot achtentwintig en verkleint de blokken richting één CSS-pixel. Grof genoeg om lucht en water een bewuste rastertextuur te geven, scherp genoeg om hout, terminaltekst en Little Pierre helder leesbaar te houden.
 
 ### Section 2 — "Bayer, zonder opzoektabel"
 [h2] Bayer, zonder opzoektabel
@@ -420,37 +420,44 @@ Language: nl
 [p] De scène wordt normaal gerenderd, getone-mapped en door een `OutputPass` naar weergaveruimte omgezet, en pas daarna aan de dither-pass doorgegeven. Zo worden de niveaus gekwantificeerd in weergaveruimte in plaats van in de lineaire ruimte waarin de scène is belicht.
 [p] Eerdere versies klikten de textuurfetch eerst vast op een grof blok, waardoor fijne laptoptekst en dunne randen wazig werden. De huidige pass doet één sample op volledige resolutie en gebruikt hardwarematige schermruimte-afgeleiden (`dFdx`/`dFdy`) om scherpe randen te beschermen zonder extra geheugenbandbreedte:
 [code] left as is
-[p] Die enkele sample maakt het verschil. Open kleurverlopen in de lucht, de zee en zachte schaduwen hebben bijna nul afgeleide en krijgen dus het volledige 8×8 Bayer-raster. Contrasterende silhouetten en terminaltekens activeren `detailMask`, waardoor de dithersterkte afneemt en het aantal kleurniveaus verbreedt zodat tekst vlijmscherp blijft zonder een vijf-taps filter te betalen.
-[alt] Detailuitsneden op 2× schaal zonder interpolatie uit de middernacht-hero: links het 8×8 Bayer-patroon over de maan en de nachthemel; rechts de terminaltekst op de laptop en de knuffel van Kleine Pierre scherp gehouden door het afgeleide-randmasker.
-[caption] Uitsneden op 2× schaal (nearest-neighbour) uit het middernachtbeeld. Links: open lucht- en waterverlopen krijgen de volledige 8×8 Bayer-matrix. Rechts: contrastrijke terminaltekens en silhouetten activeren `detailMask` en blijven scherp.
+[p] Die enkele sample maakt het verschil. Open kleurverlopen in de lucht, de zee en zachte schaduwen hebben bijna nul afgeleide en krijgen dus het volledige 8×8 Bayer-raster. Contrasterende silhouetten en terminaltekens activeren `detailMask`, waardoor de dithersterkte afneemt en het aantal kleurniveaus verbreedt zodat tekst vlijmscherp blijft zonder een vijf-taps filter te betalen. Een lichte vignetcorrectie maakt de hoeken vóór de kwantisatie iets donkerder, zodat ze in schone halftoon overgaan in plaats van af te knippen.
+[alt] Detailuitsneden op 2× schaal zonder interpolatie uit de hero: links het 8×8 Bayer-patroon over de avondlucht en de bergen; rechts de terminaltekst op de laptop in het middernachtbeeld en de knuffel van Kleine Pierre scherp gehouden door het afgeleide-randmasker.
+[caption] Uitsneden op 2× schaal (nearest-neighbour). Links: open lucht- en bergverlopen in de avondschemering krijgen de volledige 8×8 Bayer-matrix. Rechts: in het middernachtbeeld activeren contrastrijke terminaltekens en silhouetten `detailMask` en blijven scherp.
 
 ### Section 4 — "Het raster is 1,55 tot 1,75 CSS-pixels breed"
 [h2] Het raster is 1,55 tot 1,75 CSS-pixels breed
-[p] De Bayer-celgrootte wordt ingesteld in apparaatpixels en geschaald met de pixelratio van de renderer, omdat `gl_FragCoord` ook in apparaatpixels wordt gemeten. Zonder die schaling zou dezelfde shader op een retinascherm een half zo breed raster opleveren en zou de dither bijna verdwijnen.
-[p] De cel staat op `1.55 × dpr` op brede schermen en `1.75 × dpr` op smalle, terwijl de renderer de pixelratio per hardwareklasse begrenst — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's. Zo blijft het halftoonraster fijn en consistent van telefoon tot 4K-monitor.
+[p] De pass gebruikt `gl_FragCoord` niet meer. `uResolution` bevat de canvashoogte en -breedte in CSS-pixels, en de shader deelt die door `uPixelSize` om een heel aantal cellen in de breedte en de hoogte te krijgen: `cells = max(vec2(1.0), floor(uResolution / uPixelSize + 0.5))`. Elk fragment koppelt zijn `vUv` aan dat cellenraster. Omdat de cel in CSS-pixels is gedefinieerd en niet in apparaatpixels, houdt het patroon zijn breedte van telefoon tot 4K-monitor zonder ooit met de pixelratio te schalen.
+[p] Aan het bureau staat `uPixelSize` op 1,55 CSS-pixel op brede schermen en op 1,75 op smalle. De composer rendert nog steeds op fysieke resolutie: de renderer begrenst zijn pixelratio per hardwareklasse — 1.0 op telefoons en lichte laptops, 1.25 op geïntegreerde GPU's en 1.5 op desktop-GPU's — en de doelen van de composer krijgen expliciet de maat van die buffer, met `setPixelRatio(1)`. Inzoomen op het notitieboek of de laptop schuift de cel richting één CSS-pixel, verhoogt het aantal niveaus van 14 naar 28 en verlaagt de dithersterkte van 0,8 naar 0,26 zodat de pagina die je leest schoon blijft.
 
-### Section 5 — "Het palet beweegt mee met de scène"
+### Section 5 — "Op zee wordt het raster drukwerk"
+[h2] Op zee wordt het raster drukwerk
+[p] Scrol voorbij het bureau en de hero is geen bureau meer. Een kaart vouwt open, de camera trekt terug naar een kotter die Kleine Pierre tussen vijf haveneilanden vaart — één per project, opgebouwd uit geïnstantieerde dozen, kegels en rotsen in `src/hero/archipelago.js` — en de dither-pass krijgt een andere taak. Zodra het verhaal `storyZoom` 0.4025 passeert, verkleint `_sizeScene()` de tekenbuffer tot één sample per gedrukte pixel: een raster van 2 CSS-pixels op staande schermen en 3 tot 5 pixels op brede schermen, gekozen uit de viewporthoogte met `round(height / 260)` en begrensd tussen 3 en 5.
+[p] Op zee krijgt `uPixelSize` datzelfde getal, zodat elke Bayer-cel precies op één gerenderde pixel valt. `uLevels` zakt naar 10 en stijgt naar 16 om middernacht; `uStrength` stijgt naar 0.94; randbehoud wordt uitgeschakeld. Het canvas gebruikt `image-rendering: pixelated` en, wanneer het fill-rate-budget het toelaat, rendert de composer de kleine buffer eerst op tweemaal zo groot formaat zodat de pass schonere kleursamples krijgt dan één texel per cel. Het resultaat is geen gladde scène met een patroon eroverheen: het is een gedrukte kaart, met een 4×4 Bayer-zonsondergang die op een waslijn op het eerste eiland droogt, een harde pixelrand en een ansichtkaart die van het bureau naar de camera krult terwijl de steiger kleiner wordt (`src/hero/print.js`). De rasterwissel gebeurt één keer wanneer het verhaal de drempel passeert, zodat het Bayer-patroon nooit kruipt terwijl de camera reist.
+[alt] De homepagina op zee bij daglicht: het eiland van Dither Studio op een ronde kade met een drukkerij met rood dak, waterrad en lijn met posters, Kleine Pierre op de kotter aan de kade, en de geditherde zee als grof gedrukt raster naast de projecttitel en links.
+[caption] Op zee bij daglicht (12:00): de camera heeft het bureau verlaten, het pixelraster is verbreed naar 3 CSS-pixels en de zee, het eiland en de boot lezen als een grof gedrukte kaart in plaats van een gladde 3D-scène.
+
+### Section 6 — "Het palet beweegt mee met de scène"
 [h2] Het palet beweegt mee met de scène
 [p] Dithering is maar de helft van de uitstraling. De andere helft is dat het palet niet vaststaat: de atmosfeer van de scène wordt continu gesampled over een volledige 24-uurscyclus van zeven punten — middernacht, voor de dageraad, dageraad, daglicht, gouden schemering, avondschemering en terug naar middernacht — geïnterpoleerd met een smoothstep.
 [p] Dezelfde scalar stuurt de hele pagina aan. Een bijpassend paar lichte en donkere redactionele paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt, de accentkleur, het favicon, de geditherde bergfooter en Little Pierre allemaal meebewegen met de lucht. Eén getal, één licht.
 [p] Dat is ook waarom je aan de knop kunt draaien in plaats van een thema om te schakelen. Er is geen aparte donkere modus om aan te zetten: er is een tijdstip op de dag, en alles bemonstert dat tijdstip.
-[alt] De homepagina bij zonsopkomst: een geditherde leigrijze tot rozerode lucht, bessenrood UI-accent, porseleinen espressokopje en Kleine Pierre in ochtendtinten op het zwevende bureau.
-[caption] Ochtendgloren (06:36): lage rozerode lucht, bessenaccent in de typografie, ochtendespresso en een bijpassend palet op Kleine Pierre.
-[alt] De homepagina bij daglicht: een saliegroene geditherde lucht boven zonverlicht rimpelend water, diep smaragdgroen accent, laptopterminal in Windows-stijl en smaragdgroene Kleine Pierre.
-[caption] Daglicht (12:00): saliegroene lucht en zonlicht op het water naast diep smaragdgroene typetokens en espresso.
+[alt] De homepagina bij zonsopkomst: een geditherde rozerode lucht boven bergsilhouetten, bessenrood UI-accent, porseleinen espressokopje en Kleine Pierre op het zwevende bureau.
+[caption] Ochtendgloren (06:36): lage rozerode lucht, bessenaccent in de typografie en ochtendespresso.
+[alt] De homepagina bij daglicht: een saliegroene geditherde lucht boven zonverlicht water, diep smaragdgroen accent, donkere laptopterminal en blauwe Kleine Pierre.
+[caption] Daglicht (12:00): saliegroene lucht en zonlicht op het water naast diep smaragdgroene typetokens.
 [alt] De homepagina bij gouden schemering: een abrikooskleurige geditherde hemel, warme papiertinten, terracotta UI-accent en de avondmok rooibosthee die op het bureau verschijnt.
 [caption] Gouden schemering (18:14): lage warme zon, amberkleurige papiertokens en het kopje dat wisselt van espresso naar rooibosthee.
-[alt] De homepagina in de avondschemering: een diep indigo hemel met opkomende sterren boven een warme horizon, donkere UI, verlichte laptopterminal en gloeiend draaiend kristal.
-[caption] Avondschemering (20:10): de pagina stapt over naar het donkere palet, sterren verschijnen en het laptopscherm licht het bureau op.
+[alt] De homepagina in de avondschemering: een donker pruimkleurige hemel boven bergsilhouetten, lichte tekst op donkere UI, verlichte laptopterminal, dampende mok en gloeiend draaiend kristal.
+[caption] Avondschemering (20:10): de pagina schakelt over naar lichte tekst op een donker palet, het laptopscherm licht het bureau op en het draaiende kristal begint te gloeien.
 
-### Section 6 — "Wat het kost"
+### Section 7 — "Wat het kost"
 [h2] Wat het kost
-[p] De nabewerkingspass is goedkoop; de scène niet. Een volledige Three.js-scène met een eigen rimpelvlak, deeltjes en een composer is veel werk voor een achtergrond. Daarom wordt de module pas geladen wanneer de browser rust heeft in plaats van in de eerste payload, pauzeert de renderer zodra de hero uit beeld scrolt of het tabblad verborgen is, en krijgen bezoekers met Save-Data een statische achtergrond. Met `prefers-reduced-motion` stopt de klok: geen drift, geen intrede, geen rimpelingen, maar de dither blijft.
-[p] Om telefoons en oudere pc's soepel te houden deelt `detectRenderQuality()` hardware vooraf in — met minder watersegmenten, minder deeltjes, lagere pixelratio en 30 fps op bescheiden GPU's — terwijl een runtime-bewaker de resolutie automatisch terugschakelt als frames te traag worden. De 2D Bayer-cameo's en bergfooter tekenen alleen wanneer ze in beeld scrollen en verbruiken in rust geen CPU.
+[p] De nieuwe scène voegt meer toe dan eilanden: de zon werpt echte schaduwen vanuit een schaduwmap van 1024 pixels (512 op de lichte klasse), en de lucht, het water en de vijf havens gebruiken allemaal hetzelfde dag-nachtpalet als het bureau. De nabewerkingspass is goedkoop; de scène niet. Een volledige Three.js-scène met een eigen rimpelvlak, deeltjes, schaduwen en een composer is veel werk voor een achtergrond. Daarom wordt de module pas geladen wanneer de browser rust heeft in plaats van in de eerste payload, pauzeert de renderer zodra de hero uit beeld scrolt of het tabblad verborgen is, en krijgen bezoekers met Save-Data een statische achtergrond. Met `prefers-reduced-motion` stopt de klok: geen drift, geen intrede, geen rimpelingen, maar de dither blijft.
+[p] Om telefoons en oudere pc's soepel te houden deelt `detectRenderQuality()` hardware vooraf in — met minder watersegmenten, minder deeltjes, lagere pixelratio en een lagere frame-cadans op bescheiden GPU's, en software-renderers op 12 fps — terwijl een runtime-bewaker de resolutie automatisch terugschakelt als frames te traag worden. Invoer krijgt op een begrensd apparaat altijd het volgende frame; alleen omgevingsbeweging wacht op het rusttempo. De 2D Bayer-cameo's en de bergfooter tekenen alleen wanneer ze in beeld scrollen en verbruiken in rust geen CPU.
 
-### Section 7 — "Lees de code"
+### Section 8 — "Lees de code"
 [h2] Lees de code
-[p] De pass staat in `src/hero/dither.js`, de kwaliteitsklassen in `src/hero/renderer.js`, het palet in `src/hero/atmosphere.js` en de volgorde van de passes in `src/hero/HeroScene.js`. De broncode van de site staat op GitHub.
+[p] De pass staat in `src/hero/dither.js`, de kwaliteitsklassen in `src/hero/renderer.js`, het palet in `src/hero/atmosphere.js` en de volgorde van de passes plus de rasterschaling in `src/hero/HeroScene.js`. De vijf eilanden en de route staan in `src/hero/archipelago.js`, het kaartscrollen in `src/hero/voyage.js` en de reizende ansichtkaart in `src/hero/print.js`. De broncode van de site staat op GitHub.
 
 ### Pager titles
 [pager] Een schoolplanner is een distributieprobleem
@@ -589,4 +596,4 @@ Language: nl
 
 ### Pager titles
 [pager] Platte bestanden, geen accounts
-[pager] Een schoolplanner is een distributieprobleem
+[pager] De stippen waren er eerder
