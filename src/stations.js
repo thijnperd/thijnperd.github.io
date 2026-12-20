@@ -1,4 +1,5 @@
 import { saveDitherPrint } from './workshopFolder.js';
+import { htmlUrl, links } from '../links.js';
 
 export function mountPrintStudio(host, t, signal) {
   const one = (q) => host.querySelector(q);
@@ -13,7 +14,7 @@ export function mountPrintStudio(host, t, signal) {
     <small>${t('Press · Postcard', 'Drukpers · Postkaart', 'Druckpresse · Postkarte')}</small>
     ${algos.map((a, i) => `<button type="button" data-algo="${a.id}" aria-pressed="${i === 0}">${a.label}</button>`).join('')}
     <button type="button" class="tour__save" data-save-print>${t('Save print to workshop ↓', 'Bewaar afdruk in werkplaats ↓', 'Druck in Werkstatt sichern ↓')}</button>
-    <a target="_blank" rel="noopener" href="https://thijnperd.github.io/dither-studio/">${t('Open studio', 'Open studio', 'Studio öffnen')} ↗</a>
+    <a target="_blank" rel="noopener" href="${htmlUrl(links.dither)}">${t('Open studio', 'Open studio', 'Studio öffnen')} ↗</a>
   </div>
   <div class="scope"><iframe title="Dither Studio" src="/press/index.html?embed=1"></iframe></div>`;
 

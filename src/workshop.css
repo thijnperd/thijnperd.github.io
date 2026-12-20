@@ -110,11 +110,30 @@ html:not(.no-webgl) .passage .hero { min-height: 0; }
   padding: max(7rem,12svh) 7vw 6svh;
 }
 .logbook { width: min(34vw,30rem); }
-.has-webgl .logbook {
-  opacity: var(--read, 1);
-  transform: translateY(calc(var(--drift, 0) * 76svh));
+.has-webgl .logbook { opacity: var(--read, 1); }
+/* Keep the counter-motion on the browser's scroll timeline even when a
+   WebGL frame runs late. The midpoint is the section's anchor at the top. */
+@keyframes voyage-drift {
+  from { transform: translateY(calc(-1 * var(--travel))); }
+  50% { transform: translateY(0); }
+  to { transform: translateY(var(--departure, var(--travel))); }
 }
-.has-webgl .logbook:has(:focus-visible) { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-range: exit-crossing -50% exit-crossing 50%) {
+    .has-webgl :is(.sea-chart, .island) { view-timeline: --stop block; }
+    .has-webgl .sea-chart > *,
+    .has-webgl .logbook {
+      --travel: 38svh;
+      animation: voyage-drift linear both;
+      animation-timeline: --stop;
+      animation-range: exit-crossing -50% exit-crossing 50%;
+    }
+    .has-webgl .sea-chart > * { --travel: 50svh; }
+    /* The final project scrolls away with the end of the sticky canvas. */
+    .has-webgl .island:last-child .logbook { --departure: 0px; }
+  }
+}
+.has-webgl .logbook:has(:focus-visible) { opacity: 1; animation: none; }
 .has-webgl .island.in-transit .logbook a { pointer-events: none; }
 .logbook h3 {
   font: 500 clamp(2.5rem,5vw,6rem)/.98 var(--display-name);
@@ -248,7 +267,7 @@ html.no-webgl .logbook__study img { width: min(74vw,36rem); }
 /* Keepsake + 3D Pierre turntable + Take home manifest */
 .keepsake__pierre p{margin:.85rem 0 1rem}
 .pierre-stage{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;max-width:380px}
-.pierre-stage canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+.pierre-stage canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:pan-y;background:radial-gradient(ellipse 32% 5% at 50% 90%,#09183733,transparent)}
 .pierre-stage canvas:active{cursor:grabbing}
 .pierre-stage__controls{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.5rem .75rem;border-top:1px solid var(--line);background:var(--paper);font:500 .75rem var(--mono);color:var(--muted)}
 .pierre-stage__controls>div{display:flex;gap:.3rem}

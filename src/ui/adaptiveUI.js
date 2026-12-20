@@ -37,27 +37,6 @@ const PHASE_KEYS = {
   night: { status: 'phase.night', hint: 'phase.hintNight' },
 };
 
-const FAVICON_BAYER_PATH = 'M0 0h2v2h-2zM4 0h2v2h-2zM8 0h24v2h-24zM2 2h2v2h-2zM6 2h2v2h-2zM10 2h2v2h-2zM14 2h2v2h-2zM18 2h2v2h-2zM22 2h6v2h-6zM30 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h6v2h-6zM20 4h12v2h-12zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM22 6h2v2h-2zM26 6h2v2h-2zM30 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM8 8h2v2h-2zM12 8h2v2h-2zM16 8h16v2h-16zM2 10h2v2h-2zM6 10h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2zM18 10h2v2h-2zM22 10h2v2h-2zM26 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h2v2h-2zM16 12h2v2h-2zM20 12h6v2h-6zM28 12h4v2h-4zM6 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM22 14h2v2h-2zM26 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM16 16h6v2h-6zM24 16h8v2h-8zM10 18h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM22 18h2v2h-2zM26 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM4 20h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM24 20h2v2h-2zM28 20h4v2h-4zM14 22h2v2h-2zM22 22h2v2h-2zM26 22h2v2h-2zM30 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h6v2h-6zM10 26h2v2h-2zM18 26h2v2h-2zM22 26h2v2h-2zM26 26h2v2h-2zM30 26h2v2h-2zM4 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM22 30h2v2h-2zM26 30h2v2h-2zM30 30h2v2h-2z';
-
-const FAVICON_PALETTES = {
-  dawn: { bg: '#314057', dither: '#9e3b58', tk: '#f9ecee', rim: 'rgba(158,59,88,0.42)' },
-  day: { bg: '#113c33', dither: '#167a62', tk: '#eaf6ef', rim: 'rgba(22,122,98,0.45)' },
-  dusk: { bg: '#43211a', dither: '#9c3a12', tk: '#faf0e3', rim: 'rgba(156,58,18,0.45)' },
-  night: { bg: '#0e1c30', dither: '#376098', tk: '#eaf2fd', rim: 'rgba(126,178,245,0.42)' },
-};
-
-function buildFaviconUri({ bg, dither, tk, rim }) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><clipPath id="c"><rect width="32" height="32" rx="6.5"/></clipPath></defs><g clip-path="url(#c)"><rect width="32" height="32" fill="${bg}"/><path d="${FAVICON_BAYER_PATH}" fill="${dither}"/><path d="M5 7H18.5L14.5 11H12.5V26H8.5V11H5ZM21.5 7H27L18 16L27 26H21.7L15.5 19.1V13Z" fill="${tk}"/></g><rect x="0.5" y="0.5" width="31" height="31" rx="6.25" fill="none" stroke="${rim}" stroke-width="1"/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
-const FAVICON_URIS = {
-  dawn: buildFaviconUri(FAVICON_PALETTES.dawn),
-  day: buildFaviconUri(FAVICON_PALETTES.day),
-  dusk: buildFaviconUri(FAVICON_PALETTES.dusk),
-  night: buildFaviconUri(FAVICON_PALETTES.night),
-};
-
 export function formatLocalClock(date = new Date()) {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -186,7 +165,6 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
   const heroHint = document.querySelector('[data-hero-hint]');
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-  const faviconLink = document.querySelector('link[rel="icon"]');
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -333,7 +311,6 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
       for (const btn of phaseSetButtons) {
         btn.setAttribute('aria-pressed', String(btn.dataset.phaseSet === phase));
       }
-      if (faviconLink) faviconLink.setAttribute('href', FAVICON_URIS[phase] || FAVICON_URIS.day);
     }
 
     if (schemeChanged) {

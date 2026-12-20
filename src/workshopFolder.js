@@ -1,58 +1,71 @@
 import { WORKSHOP_NOTES } from './workshopData.js';
 import { projects } from './workshop-copy.js';
+import { htmlUrl, links } from '../links.js';
 
 const SESSION_KEY = 'thijnperd:workshop-session:v1';
+export const PROGRESS_KEY = 'thijnperd:workshop-progress:v1';
 const SKETCH_KEY = 'thijnperd:notebook-sketch:v1';
 
 const encoder = new TextEncoder();
 
-function readSession() {
+// Only the project slugs and a count persist. Keep the much larger print session-only.
+let progress = { studies: [], githubClicks: 0 };
+let memoryOnly = false;
+function readProgress() {
+  if (memoryOnly) return progress;
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) return { visitedIslands: [], savedPrint: null };
-    const parsed = JSON.parse(raw);
-    return {
-      visitedIslands: Array.isArray(parsed.visitedIslands) ? parsed.visitedIslands : [],
-      savedPrint: parsed.savedPrint && typeof parsed.savedPrint === 'object' ? parsed.savedPrint : null,
+    const data = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    progress = {
+      studies: projects.map(([slug]) => slug).filter(slug => Array.isArray(data?.studies) && data.studies.includes(slug)),
+      githubClicks: Number.isSafeInteger(data?.githubClicks) && data.githubClicks > 0 ? data.githubClicks : 0,
     };
   } catch {
-    return { visitedIslands: [], savedPrint: null };
+    // Private browsing may disable storage.
   }
+  return progress;
 }
 
-let memorySession = readSession();
-
-function writeSession(next) {
-  memorySession = next;
+function writeProgress(next) {
+  progress = next;
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
   } catch {
-    /* ignore storage quota errors; keep in-memory state */
+    // Keep counting in this tab if storage is unavailable.
+    memoryOnly = true;
   }
-  window.dispatchEvent(new CustomEvent('thijnperd:workshopchange', { detail: getWorkshopSummary() }));
+  window.dispatchEvent(new CustomEvent('thijnperd:workshopchange'));
 }
 
-export function recordIslandVisit(slug) {
-  if (!slug) return;
-  if (memorySession.visitedIslands.includes(slug)) return;
-  writeSession({
-    ...memorySession,
-    visitedIslands: [...memorySession.visitedIslands, slug],
-  });
+export function recordCaseStudy(slug) {
+  const current = readProgress();
+  if (!current.studies.includes(slug)) {
+    writeProgress({ ...current, studies: [...current.studies, slug] });
+  }
 }
+
+export function recordGithubClick() {
+  const current = readProgress();
+  writeProgress({ ...current, githubClicks: current.githubClicks + 1 });
+}
+
+let savedPrint = null;
+try {
+  savedPrint = JSON.parse(sessionStorage.getItem(SESSION_KEY))?.savedPrint ?? null;
+} catch { /* use the default postcard */ }
 
 export function saveDitherPrint({ dataUrl, algorithm, palette, settings } = {}) {
   if (!dataUrl) return;
-  writeSession({
-    ...memorySession,
-    savedPrint: {
-      dataUrl,
-      algorithm: algorithm || 'bayer8',
-      palette: palette || 'bw',
-      settings: settings || null,
-      savedAt: new Date().toISOString(),
-    },
-  });
+  savedPrint = {
+    dataUrl,
+    algorithm: algorithm || 'bayer8',
+    palette: palette || 'bw',
+    settings: settings || null,
+    savedAt: new Date().toISOString(),
+  };
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ savedPrint }));
+  } catch { /* keep the in-memory print */ }
+  window.dispatchEvent(new CustomEvent('thijnperd:workshopchange'));
 }
 
 export function readStoredSketchStrokes() {
@@ -69,8 +82,8 @@ export function readStoredSketchStrokes() {
 export function getWorkshopSummary() {
   const strokes = readStoredSketchStrokes();
   return {
-    visitedIslands: [...memorySession.visitedIslands],
-    savedPrint: memorySession.savedPrint,
+    ...readProgress(),
+    savedPrint,
     hasSketch: strokes.length > 0,
     sketchStrokes: strokes.length,
     noteCount: WORKSHOP_NOTES.length,
@@ -220,8 +233,8 @@ function dataUrlToBytes(dataUrl) {
 function offlinePocketHtml(summary, clockText, phase) {
   const projectRows = projects
     .map(([slug, name, repo, url]) => {
-      const visited = summary.visitedIslands.includes(slug) ? ' (visited)' : '';
-      return `<li><strong>${name}</strong>${visited} — <a href="https://github.com/${repo}">github.com/${repo}</a>${url ? ` · <a href="${url}">live</a>` : ''}</li>`;
+      const visited = summary.studies.includes(slug) ? ' (case study opened)' : '';
+      return `<li><strong>${name}</strong>${visited} — <a href="${htmlUrl(repo)}">${repo.replace('https://', '')}</a>${url ? ` · <a href="${htmlUrl(url)}">live</a>` : ''}</li>`;
     })
     .join('\n      ');
 
@@ -356,18 +369,19 @@ export async function downloadWorkshopFolder() {
 
   const entries = [];
 
-  const visitedLine = summary.visitedIslands.length
-    ? summary.visitedIslands.join(', ')
+  const visitedLine = summary.studies.length
+    ? summary.studies.join(', ')
     : 'none opened yet (all 5 project notes are still included below)';
 
   const readme = `# Thijn's Workshop — Personal Visit Archive
 
 Packaged locally in your browser at ${clockText} (${phase}). No account, no server upload.
 
-- Islands opened during visit: ${visitedLine}
+- Case studies opened on this browser: ${visitedLine}
+- GitHub link clicks: ${summary.githubClicks}
 - Custom Dither Studio print: ${summary.savedPrint ? `yes (${summary.savedPrint.algorithm})` : 'default postcard included'}
 - Notebook sketch included: ${strokes.length ? `yes (${strokes.length} strokes)` : 'not drawn yet — open the notebook on the desk to draw one'}
-- 3D Printable Little Pierre STL (29 MB, linked separately to keep this zip light): https://thijnperd.github.io/Little%20Pierre/3D/Little-Pierre-Sitting-v3.stl
+- 3D Printable Little Pierre STL (29 MB, linked separately to keep this zip light): ${links.site}/Little%20Pierre/3D/Little-Pierre-Sitting-v3.stl
 
 ## Contents
 
@@ -449,6 +463,6 @@ Everything you made here is yours to keep.
     fileCount: entries.length,
     customPrint: Boolean(summary.savedPrint),
     hasSketch: strokes.length > 0,
-    visitedCount: summary.visitedIslands.length,
+    visitedCount: summary.studies.length,
   };
 }

@@ -12,7 +12,7 @@
     name="description"
     content="Offline dithering workbench in the browser: 47 algorithms, 30 palettes, effects stack, text mode, and video."
   />
-  <link rel="canonical" href="https://thijnperd.github.io/dither-studio/" />
+  <link rel="canonical" data-link="dither" href="https://thijnperd.github.io/dither-studio/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Dither Studio" />
   <meta property="og:title" content="Dither Studio: image dithering" />
@@ -20,10 +20,10 @@
     property="og:description"
     content="Offline dithering workbench in the browser: 47 algorithms, 30 palettes, effects stack, text mode, and video."
   />
-  <meta property="og:url" content="https://thijnperd.github.io/dither-studio/" />
+  <meta property="og:url" data-link="dither" content="https://thijnperd.github.io/dither-studio/" />
   <meta
     property="og:image"
-    content="https://thijnperd.github.io/Dither-studio_publicity/assets/poster.jpg"
+    data-link="ditherPoster" content="https://thijnperd.github.io/Dither-studio_publicity/assets/poster.jpg"
   />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Dither Studio: image dithering" />
@@ -33,7 +33,7 @@
   />
   <meta
     name="twitter:image"
-    content="https://thijnperd.github.io/Dither-studio_publicity/assets/poster.jpg"
+    data-link="ditherPoster" content="https://thijnperd.github.io/Dither-studio_publicity/assets/poster.jpg"
   />
   <!-- The publicity site loads this page in a frame. Marking the document in
        the head, before the stylesheet, lets the embedded console drop its own
@@ -168,7 +168,7 @@
       <p class="demo-promo" id="demo-promo">
         <span class="demo-promo-kicker">Demo console</span>
         <span id="demo-promo-copy">Six recipes, no plugins and no custom palettes.</span>
-        <a href="https://github.com/thijnperd/dither-studio/releases/latest">Download the desktop app</a>
+        <a data-link="ditherDownload" href="https://github.com/thijnperd/dither-studio/releases/latest">Download the desktop app</a>
       </p>
       <button class="console-toggle" id="console-toggle" type="button"
               aria-expanded="true" aria-controls="rail">
@@ -450,7 +450,7 @@
             <b>The demo has six recipes, no plugins and no custom palette import.</b>
             The desktop app adds all 27 recipes, plugin packs, the Ink Extractor,
             Shape Press and the animation timeline.
-            <a href="https://github.com/thijnperd/dither-studio/releases/latest">Get the app →</a>
+            <a data-link="ditherDownload" href="https://github.com/thijnperd/dither-studio/releases/latest">Get the app →</a>
           </p>
         </div>
       </section>
@@ -513,10 +513,10 @@
         <button id="video-toggle" class="btn btn-mini btn-primary" type="button" disabled>Play</button>
         <span class="readout" id="video-readout">frame 0 · 12 fps</span>
       </div>
-      <a class="portfolio-link" href="https://thijnperd.github.io/" target="_blank" rel="noopener noreferrer"
-         title="More tools by Thijn Köhne">thijnperd ↗</a>
-      <a class="github-link" href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer"
-         title="Thijn Köhne on GitHub" aria-label="Thijn Köhne on GitHub">
+      <a class="portfolio-link" data-link="site" href="https://thijnperd.github.io" target="_blank" rel="noopener noreferrer"
+         title="thijnperd.github.io">thijnperd ↗</a>
+      <a class="github-link" data-link="github" href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer"
+         title="github.com/thijnperd" aria-label="Thijn Köhne on GitHub">
         <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
           <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
         </svg>

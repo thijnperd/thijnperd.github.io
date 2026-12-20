@@ -1,3 +1,4 @@
+import { links } from '../links.js';
 import { exhibition, ending } from '../src/workshop-copy.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -10,7 +11,7 @@ import { TRANSLATED_PAGES } from '../src/ui/translatedPages.js';
 // substituted at build time, and the language switch becomes a real link. Without this
 // step /nl/ and /de/ were 404s even though the articles underneath them were translated.
 
-const ORIGIN = 'https://thijnperd.github.io';
+const ORIGIN = links.site;
 const LANGS = ['nl', 'de'];
 const PAGES = [
   { source: 'index.html', path: '' },
@@ -169,8 +170,9 @@ function localizeHead(html, lang, page) {
   // JSON-LD carries the page identity too.
   html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (block, open, body, close) => {
     body = body.replace(/"inLanguage":\s*"en"/g, `"inLanguage": "${lang}"`);
-    body = body.replace(/("url":\s*")https:\/\/thijnperd\.github\.io\/[^"]*(")/g, `$1${localUrl}$2`);
-    body = body.replace(/("mainEntityOfPage":\s*")https:\/\/thijnperd\.github\.io\/[^"]*(")/g, `$1${enUrl}$2`);
+    body = body.replace(/("url":\s*")([^"]+)(")/g, (all, open, url, close) =>
+      url.startsWith(ORIGIN + '/') ? open + localUrl + close : all);
+    body = body.replace(/("mainEntityOfPage":\s*")[^"]*(")/g, `$1${enUrl}$2`);
     body = body.replace(/("description":\s*")[^"]*(")/g, `$1${jsonText(description)}$2`);
     return open + body + close;
   });
@@ -178,18 +180,9 @@ function localizeHead(html, lang, page) {
   return html;
 }
 
-// Root-relative and same-origin links to a page that has a translation go to that
+// Root-relative links to a page that has a translation go to that
 // translation. The colophon and the feed stay English: neither has a translated page.
 function localizeLinks(html, lang) {
-  html = html.replace(
-    /(<a\b[^>]*?\shref=")https:\/\/thijnperd\.github\.io(\/[^"]*)(")/g,
-    (match, open, path, close) => {
-      const relative = path.slice(1);
-      if (relative !== '' && !LOCALIZED.has(relative)) return match;
-      return `${open}/${lang}/${relative}${close}`;
-    }
-  );
-
   html = html.replace(/(<a\b[^>]*?\shref=")(\/[^"]*)(")/g, (match, open, href, close) => {
     if (href.startsWith('//') || href.startsWith(`/${lang}/`)) return match;
     if (href.startsWith('/#')) return `${open}/${lang}/${href.slice(1)}${close}`;

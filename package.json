@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Portfolio of Thijn Köhne.",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 3000",
-    "build": "npm run build:localized && vite build",
+    "dev": "npm run links && vite --host 0.0.0.0 --port 3000",
+    "build": "npm run links && vite build",
+    "links": "node scripts/sync-links.mjs && node scripts/build-translated-pages.mjs && node scripts/build-localized-chrome.mjs && node scripts/build-feed.mjs",
     "build:localized": "node scripts/build-localized-chrome.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:pages": "node scripts/check-pages.mjs",

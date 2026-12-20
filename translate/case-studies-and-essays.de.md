@@ -439,7 +439,7 @@ Language: de
 ### Section 6 — "Die Palette bewegt sich mit der Szene"
 [h2] Die Palette bewegt sich mit der Szene
 [p] Dithering ist nur die halbe Optik. Die andere Hälfte ist, dass die Palette nicht fest ist: Die Atmosphäre der Szene wird kontinuierlich über einen vollen 24-Stunden-Zyklus aus sieben Stützstellen abgetastet — Mitternacht, Morgengrauen, Morgenrot, Tageslicht, goldene Dämmerung, Zwielicht und zurück zu Mitternacht — per Smoothstep interpoliert.
-[p] Derselbe Skalar steuert die gesamte Seite. Ein passendes Paar aus heller und dunkler Palette wird auf der CPU abgetastet und in CSS Custom Properties geschrieben, sodass Papier, Tinte, Akzentfarbe, Favicon, der geditherte Berg-Footer und Little Pierre gemeinsam mit dem Himmel wandern. Eine Zahl, ein Licht.
+[p] Derselbe Skalar steuert die gesamte Seite. Ein passendes Paar aus heller und dunkler Palette wird auf der CPU abgetastet und in CSS Custom Properties geschrieben, sodass Papier, Tinte, Akzentfarbe, der geditherte Berg-Footer und Little Pierre gemeinsam mit dem Himmel wandern. Eine Zahl, ein Licht.
 [p] Deshalb lässt sich auch der Regler ziehen, statt ein Theme umzuschalten. Es gibt keinen diskreten Dark Mode zum Aktivieren: Es gibt eine Tageszeit, und alles tastet sie ab.
 [alt] Die Startseite im Morgengrauen: ein rosenroter geditherter Himmel über Bergsilhouetten, beerenroter UI-Akzent, Porzellan-Espressotasse und Little Pierre auf dem schwebenden Schreibtisch.
 [caption] Morgengrauen (06:36): tiefer Rosé-Himmel, beerenroter Typografie-Akzent und Morgenespresso.

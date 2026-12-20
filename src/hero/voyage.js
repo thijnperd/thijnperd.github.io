@@ -23,12 +23,12 @@ export function bindVoyage(hero, passage, signal) {
   const chart = passage.querySelector('.sea-chart');
   const islands = [...passage.querySelectorAll('.island')];
   const sections = [passage, chart, ...islands];
-  let stops, target, position, scrollY;
+  const needsChartShift = !CSS.supports('animation-range: exit-crossing -50% exit-crossing 50%');
+  let stops, target, position;
   let dirty = true;
 
   function onScroll() {
-    scrollY = window.scrollY;
-    const next = positionAt(scrollY, stops);
+    const next = positionAt(window.scrollY, stops);
     if (target !== next) dirty = true;
     target = next;
   }
@@ -55,13 +55,15 @@ export function bindVoyage(hero, passage, signal) {
     passage.style.setProperty('--chart', chartVisibility);
     passage.style.setProperty('--arrival', clamp((position - 1.12) * 2));
     if (!hero.reducedMotion) {
-      const limit = (stops[2] - stops[1]) * .32;
-      chart.style.setProperty('--shift', clamp(scrollY - stops[1], -limit, limit) + 'px');
+      // Older browsers still need the map links aligned with their 3D islands.
+      if (needsChartShift) {
+        const limit = (stops[2] - stops[1]) * .32;
+        chart.style.setProperty('--shift', clamp(window.scrollY - stops[1], -limit, limit) + 'px');
+      }
       islands.forEach((island, i) => {
         const offset = position - i - 2;
         const distance = Math.abs(offset);
         island.style.setProperty('--read', clamp((.46 - distance) * 4));
-        island.style.setProperty('--drift', clamp(target - i - 2, -.46, .46));
         island.classList.toggle('in-transit', distance > .4);
       });
     }

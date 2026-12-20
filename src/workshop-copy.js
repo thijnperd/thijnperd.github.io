@@ -1,15 +1,24 @@
 import { TRANSLATIONS } from './ui/translations.js';
+import { htmlUrl, links } from '../links.js';
 
 export const projects = [
-  ['dither-studio', 'Dither Studio', 'thijnperd/dither-studio', 'https://thijnperd.github.io/dither-studio/'],
-  ['hilt', 'Hilt', 'hilt-get-a-grip-on-studying/hiltapp'],
-  ['cortex', 'Cortex', 'thijnperd/obsidian-cortex', 'https://thijnperd.github.io/obsidian-cortex/'],
-  ['w3plan', 'W3Plan', 'Yannis-Raijmakers/W3Plan-desktop', 'https://yannis-raijmakers.github.io/W3Plan-desktop/'],
-  ['papersplease', 'PapersPlease', 'thijnperd/papersplease'],
+  ['dither-studio', 'Dither Studio', links.ditherRepo, links.dither],
+  ['hilt', 'Hilt', links.hiltRepo],
+  ['cortex', 'Cortex', links.cortexRepo, links.cortex],
+  ['w3plan', 'W3Plan', links.w3planRepo, links.w3plan],
+  ['papersplease', 'PapersPlease', links.papersRepo],
 ];
 
 export function language(lang) {
   return (en, nl, de) => ({ nl, de }[lang] || en);
+}
+
+// Keep short and full credits linked, including repeated mentions in translations.
+export function linkCollaborators(text) {
+  return text.replace(/\b(?:Yannis(?: Raijmakers)?|Billie(?: Mastenbroek)?)\b/g, name => {
+    const person = name.startsWith('Yannis') ? 'yannis' : 'billie';
+    return `<a class="collaborator" data-link="${person}" href="${htmlUrl(links[person])}" target="_blank" rel="noopener noreferrer">${name}</a>`;
+  });
 }
 
 export function stories(t) {
@@ -64,14 +73,14 @@ export function exhibition(lang) {
     <div class="logbook">
       <a class="logbook__map" href="#work">↑ ${map}</a>
       <h3 id="name-${slug}">${name}</h3>
-      <p>${copy[i]}</p>
+      <p>${linkCollaborators(copy[i])}</p>
       <a class="logbook__study" href="/work/${slug}/">
         <img src="/work/${preview}-720.${i === 0 ? 'jpg' : 'webp'}" alt="${TRANSLATIONS[lang].home[altKey]}" loading="lazy" decoding="async">
         <span>${t('Read case study', 'Lees de case study', 'Fallstudie lesen')} →</span>
       </a>
       <div class="destinations">
-        ${url ? `<a href="${url}" target="_blank" rel="noopener">${t('Open', 'Open', 'Öffnen')} ${name} ↗</a>` : ''}
-        <a href="https://github.com/${repo}" target="_blank" rel="noopener">GitHub ↗</a>
+        ${url ? `<a href="${htmlUrl(url)}" target="_blank" rel="noopener">${t('Open', 'Open', 'Öffnen')} ${name} ↗</a>` : ''}
+        <a href="${htmlUrl(repo)}" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
       <a class="logbook__next" href="${next ? '#island-' + next[0] : '#experiments'}">${next ? next[1] : more} ↓</a>
     </div>

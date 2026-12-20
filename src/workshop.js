@@ -1,7 +1,7 @@
 import { language, projects } from './workshop-copy.js';
 import { mountPrintStudio } from './stations.js';
 import { BAYER8 } from './ui/bayer.js';
-import { downloadWorkshopFolder, getWorkshopSummary, recordIslandVisit } from './workshopFolder.js';
+import { downloadWorkshopFolder, getWorkshopSummary, PROGRESS_KEY, recordCaseStudy, recordGithubClick } from './workshopFolder.js';
 
 function parseRgb(str, fallback) {
   const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(str || '');
@@ -214,6 +214,7 @@ function mountPierreTurntable(signal) {
   let disposed = false;
 
   let threeState = null;
+  let loading = false;
   let fallbackImg = null;
 
   const setMode = (mode) => {
@@ -298,7 +299,7 @@ function mountPierreTurntable(signal) {
     ctx2d.clearRect(0, 0, w, h);
 
     if (threeState) {
-      threeState.pose('Sit', 'Happy', 0.25, angleDeg);
+      threeState.model.rotation.y = angleDeg * Math.PI / 180;
       threeState.renderer.render(threeState.scene, threeState.camera);
       ctx2d.drawImage(threeState.renderer.domElement, 0, 0, w, h);
     } else if (fallbackImg?.complete) {
@@ -324,16 +325,33 @@ function mountPierreTurntable(signal) {
   };
 
   async function initStage() {
-    if (threeState || fallbackImg || disposed || signal.aborted) return;
+    if (loading || threeState || fallbackImg || disposed || signal.aborted) return;
+    loading = true;
     try {
-      const [THREE, { makePierre }] = await Promise.all([import('three'), import('./pierre/pierre.js')]);
+      const [THREE, { PLYLoader }, response] = await Promise.all([
+        import('three'), import('three/addons/loaders/PLYLoader.js'),
+        fetch('/Little%20Pierre/3D/Little-Pierre-Sitting-v3.ply', { signal }),
+      ]);
+      if (!response.ok) throw new Error('Pierre preview unavailable');
+      const data = await response.arrayBuffer();
       if (disposed || signal.aborted) return;
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-      renderer.setSize(display.width, display.height, false);
+      // The coloured preview is baked from the download by scripts/bake-pierre-preview.mjs.
+      const geometry = new PLYLoader().parse(data);
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox;
+      const height = max.y - min.y;
+      geometry.translate(0, -(max.y + min.y) / 2, 0);
+      const model = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .52 }));
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(34, display.width / display.height, 0.1, 30);
-      camera.position.set(0, 1.45, 5.4);
-      camera.lookAt(0, 1.05, 0);
+      scene.add(model);
+      // Fit the whole sweep of the toes as the print rotates around its upright axis.
+      const aspect = display.width / display.height;
+      const radius = Math.hypot(Math.max(-min.x, max.x), Math.max(-min.z, max.z));
+      const half = Math.max(height / 2 + radius * .12, radius / aspect) * 1.08;
+      const camera = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 1, 400);
+      camera.position.set(0, 24, 200);
+      camera.lookAt(0, 0, 0);
 
       scene.add(new THREE.AmbientLight('#ffffff', 1.25));
       const key = new THREE.DirectionalLight('#fff5e4', 2.2);
@@ -343,14 +361,13 @@ function mountPierreTurntable(signal) {
       rim.position.set(-3, 2, -3);
       scene.add(rim);
 
-      const holder = new THREE.Group();
-      scene.add(holder);
-      const pose = makePierre(holder);
-
-      threeState = { renderer, scene, camera, pose };
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(display.width, display.height, false);
+      threeState = { renderer, scene, camera, model };
       renderFrame();
       if (visible && !raf) raf = requestAnimationFrame(tick);
     } catch {
+      if (signal.aborted) return;
       fallbackImg = new Image();
       fallbackImg.onload = renderFrame;
       fallbackImg.src = '/Little%20Pierre/mascot-sitting.png';
@@ -402,7 +419,8 @@ function mountTakeHome(t, signal) {
     const s = getWorkshopSummary();
     for (const ul of manifests) {
       ul.innerHTML = `
-        <li><span>${t('Islands visited', 'Bezochte eilanden', 'Besuchte Inseln')}</span><strong>${s.visitedIslands.length} / 5</strong></li>
+        <li><span>${t('Case studies opened', 'Geopende casestudy’s', 'Geöffnete Fallstudien')}</span><strong>${s.studies.length} / ${projects.length}</strong></li>
+        <li><span>${t('GitHub link clicks', 'Klikken op GitHub-links', 'Klicks auf GitHub-Links')}</span><strong>${s.githubClicks}</strong></li>
         <li><span>${t('Dither Studio print', 'Dither Studio-afdruk', 'Dither-Studio-Druck')}</span><strong>${s.savedPrint ? s.savedPrint.algorithm : t('Postcard', 'Postkaart', 'Postkarte')}</strong></li>
         <li><span>${t('Notebook sketch', 'Notitieboekschets', 'Notizbuch-Skizze')}</span><strong>${s.hasSketch ? `${s.sketchStrokes} ${t('strokes', 'lijnen', 'Striche')}` : t('Optional', 'Optioneel', 'Optional')}</strong></li>
         <li><span>${t('Plain files', 'Platte bestanden', 'Klartext-Dateien')}</span><strong>${s.noteCount} .md + Bayer HTML</strong></li>
@@ -411,6 +429,10 @@ function mountTakeHome(t, signal) {
   };
   renderManifest();
   window.addEventListener('thijnperd:workshopchange', renderManifest, { signal });
+  window.addEventListener('storage', event => {
+    if (event.key === PROGRESS_KEY || event.key === null) renderManifest();
+  }, { signal });
+  window.addEventListener('pageshow', renderManifest, { signal });
 
   for (const btn of downloadBtns) {
     btn.addEventListener(
@@ -481,7 +503,7 @@ export function mountWorkshop(signal) {
   }
 
   if (sections && projects.some(([slug]) => slug === study)) {
-    recordIslandVisit(study);
+    recordCaseStudy(study);
   }
   if (sections && study === 'dither-studio') {
     const demo = document.createElement('div');
@@ -495,15 +517,12 @@ export function mountWorkshop(signal) {
   mountPierreTurntable(signal);
   mountTakeHome(t, signal);
 
-  const islands = document.querySelectorAll('.island');
-  if (!islands.length) return;
-  const visits = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      recordIslandVisit(entry.target.id.slice('island-'.length));
-      visits.unobserve(entry.target);
-    }
-  }, { rootMargin: '-40% 0px -40% 0px' });
-  islands.forEach((island) => visits.observe(island));
-  signal.addEventListener('abort', () => visits.disconnect(), { once: true });
+  function countGithubLink(event) {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const link = event.target.closest('a[href^="https://"]');
+    if (!link || link.classList.contains('made-by')) return;
+    if (link.hostname === 'github.com' || link.hostname.endsWith('.github.io')) recordGithubClick();
+  }
+  document.addEventListener('click', countGithubLink, { signal });
+  document.addEventListener('auxclick', countGithubLink, { signal });
 }

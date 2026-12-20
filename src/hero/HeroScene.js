@@ -145,7 +145,7 @@ export class HeroScene {
     this._lastPhase = '';
 
     this.baseFov = 38;
-    // Phones and touch screens keep the scene at arm's length: see _syncZoomAllowed.
+    // Restrict desk controls to precise pointers. The moon is a single tap.
     this.coarsePointer = window.matchMedia('(pointer: coarse)');
     this.narrow = window.innerWidth < 760;
     this.zoomAllowed = !this.coarsePointer.matches && !this.narrow;
@@ -334,7 +334,11 @@ export class HeroScene {
       this.cameraBase.z + introOffset * 0.45,
     );
     this._camLook.copy(this.cameraLook);
-    let fov = this.baseFov;
+    // Leave room below the navigation for the moon at its highest point.
+    // Widen and tilt up together so the desk stays clear of the mobile copy.
+    const night = THREE.MathUtils.smoothstep(this.atmosphere.night, .55, .96);
+    this._camLook.y += night * (this.compact ? .44 : .34);
+    let fov = THREE.MathUtils.lerp(this.baseFov, this.nightFov, night);
 
     if (zoom > 0.0005 && this.zoom.part) {
       const z = zoom * zoom * (3 - 2 * zoom);
@@ -342,7 +346,10 @@ export class HeroScene {
       const focus = this._zoomFocus;
       if (this.zoom.part === 'laptop') this.workstation.screenAnchor.getWorldPosition(focus);
       else if (this.zoom.part === 'notebook') this.workstation.notebookPage.getWorldPosition(focus);
-      else if (this.zoom.part === 'moon') this.celestial.moonMesh.getWorldPosition(focus);
+      else if (this.zoom.part === 'moon') {
+        this.celestial.moonMesh.getWorldPosition(focus);
+        focus.y += this.celestial.moonMesh.scale.x * .09;
+      }
 
       if (this.zoom.part === 'notebook') {
         // Elevated reading angle above the open two-page sketchbook spread,
@@ -364,7 +371,7 @@ export class HeroScene {
       }
       if (target) {
         this._camLook.lerp(focus, target.lookBias * z);
-        fov = THREE.MathUtils.lerp(this.baseFov, target.fov, z);
+        fov = THREE.MathUtils.lerp(fov, target.fov, z);
       }
     }
 
@@ -380,7 +387,7 @@ export class HeroScene {
     const zoom = this.zoom;
     if (!zoom.part) return;
 
-    if (deltaTime > 0) {
+    if (deltaTime > 0 && !this.reducedMotion) {
       const speed = zoom.desired > zoom.amount ? 5.6 : 4.8;
       zoom.amount += (zoom.desired - zoom.amount) * (1 - Math.exp(-speed * deltaTime));
       if (Math.abs(zoom.desired - zoom.amount) < 0.0015) zoom.amount = zoom.desired;
@@ -419,7 +426,7 @@ export class HeroScene {
   }
 
   _enterZoom(part) {
-    if (!part || !ZOOM_TARGETS[part] || !this.zoomAllowed || this.reducedMotion) return;
+    if (!ZOOM_TARGETS[part] || (part !== 'moon' && (!this.zoomAllowed || this.reducedMotion))) return;
     const zoom = this.zoom;
     if (zoom.part && zoom.part !== part) {
       this._onZoomEnd(zoom.part);
@@ -789,7 +796,7 @@ export class HeroScene {
       timeOfDay,
       motionTime,
       this.compact,
-      this.zoom.part === 'moon' ? 1 + this.zoom.amount * 1.2 : 1,
+      this.zoom.part === 'moon' ? this.zoom.amount : 0,
     );
     updateSkyDome(this.skyDome, atm, this.celestial, motionTime);
     updateStarfield(this.starfield, atm, motionTime, atm.night, this.reducedMotion);
@@ -1152,7 +1159,7 @@ export class HeroScene {
           canvas.style.cursor = canZoom ? 'zoom-in' : 'pointer';
         } else if (interactive) {
           canvas.style.cursor = 'pointer';
-        } else if (canZoom && this._pickMoon()) {
+        } else if (this._pickMoon()) {
           canvas.style.cursor = 'zoom-in';
         } else {
           canvas.style.cursor = '';
@@ -1336,7 +1343,7 @@ export class HeroScene {
       }
     }
 
-    if (canZoom && this._pickMoon()) {
+    if (this._pickMoon()) {
       this._enterZoom('moon');
       return;
     }
@@ -1434,12 +1441,16 @@ export class HeroScene {
     if (compact) {
       this.cameraBase.set(1.65, 2.56, Math.max(8.35, 4.78 / this.camera.aspect));
       this.cameraLook.set(-.04, -.14, 0);
+      // At midnight the moon is about .11 radians above the horizon.
+      const pitch = Math.atan2(this.cameraBase.y - (this.cameraLook.y + .44), Math.hypot(1.69, this.cameraBase.z));
+      this.nightFov = Math.max(this.baseFov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(pitch + .11) / .74)));
       this.parallaxStrength = 0.1;
     } else {
       // Leave the left two fifths clear for the name on squarer displays.
       const fit = THREE.MathUtils.clamp((1.68 - width / height) / .56, 0, 1);
       this.cameraBase.set(2.12, 2.21, 5.95 + fit * 2.5);
       this.cameraLook.set(-1.32 - fit * .48, 1.02, 0);
+      this.nightFov = this.baseFov + 4;
       this.parallaxStrength = 0.26;
     }
 

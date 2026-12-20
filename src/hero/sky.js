@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeMoonPierre } from './moonPierre.js';
 
 const DOME_VERTEX = /* glsl */ `
   varying vec3 vWorldPosition;
@@ -10,6 +11,7 @@ const DOME_VERTEX = /* glsl */ `
 `;
 
 const RIDGES = /* glsl */ `
+  uniform mat4 projectionMatrix;
   float peakHash(vec2 p) {
     p = fract(p * vec2(127.1, 311.7));
     p += dot(p, p + 34.45);
@@ -31,7 +33,9 @@ const RIDGES = /* glsl */ `
       float x = 9.0 * azimuth + 13.1 * k;
       float ridge = (0.13 - k * 0.032) * (0.18 + 0.75 * peakNoise(vec2(x, k))
         + 0.15 * peakNoise(vec2(x * 4.0, k)) + 0.035 * peakNoise(vec2(x * 23.0, k)));
-      return ridge;
+      // Lower the ridge line in portrait so the lunar disc clears the peaks.
+      float aspect = projectionMatrix[1][1] / projectionMatrix[0][0];
+      return ridge * mix(.55, 1., smoothstep(.85, 1.35, aspect));
   }
   float skyAbove(vec3 position){
     vec3 dir=normalize(position-cameraPosition);
@@ -376,7 +380,7 @@ export function createCelestialSystem() {
   return state;
 }
 
-export function updateCelestialSystem(celestial, camera, cameraBase, cameraLook, t, elapsed, compact, moonBoost = 1) {
+export function updateCelestialSystem(celestial, camera, cameraBase, cameraLook, t, elapsed, compact, moonZoom = 0) {
   const forward = celestial._forward
     .set(cameraLook.x - cameraBase.x, 0, cameraLook.z - cameraBase.z)
     .normalize();
@@ -442,7 +446,9 @@ export function updateCelestialSystem(celestial, camera, cameraBase, cameraLook,
     .addScaledVector(right, moonRight);
   celestial.moonMesh.position.set(celestial._anchor.x, moonY, celestial._anchor.z);
   celestial.moonMesh.quaternion.copy(camera.quaternion);
-  celestial.moonMesh.scale.setScalar((compact ? 5.6 : 6.8) * distRatio * moonBoost);
+  celestial.moonMesh.scale.setScalar((compact ? 5.6 : 6.8) * distRatio * (1 + moonZoom * 1.2));
+  if (moonZoom > .3 && !celestial.astronaut) celestial.astronaut = makeMoonPierre(celestial.moonMesh);
+  celestial.astronaut?.(moonZoom, elapsed);
 
   const moonVis = inMoonSpan
     ? smoothstep(0.03, 0.16, moonT) * (1.0 - smoothstep(0.84, 0.97, moonT))

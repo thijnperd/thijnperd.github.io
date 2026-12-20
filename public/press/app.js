@@ -960,11 +960,11 @@
       limits.innerHTML = TOUCH
         ? '<b>Touch edition: all ' + PRESETS.length + ' recipes and every palette.</b> '
           + 'Plugins, custom palette import and the animation timeline stay in the desktop app. '
-          + '<a href="https://github.com/thijnperd/dither-studio/releases/latest">Get the desktop app →</a>'
+          + '<a data-link="ditherDownload" href="https://github.com/thijnperd/dither-studio/releases/latest">Get the desktop app →</a>'
         : '<b>The demo has six recipes, no plugins and no custom palette import.</b> '
           + 'The desktop app adds all ' + PRESETS.length + ' recipes, plugin packs, the Ink Extractor, '
           + 'Shape Press and the animation timeline. '
-          + '<a href="https://github.com/thijnperd/dither-studio/releases/latest">Get the app →</a>';
+          + '<a data-link="ditherDownload" href="https://github.com/thijnperd/dither-studio/releases/latest">Get the app →</a>';
     }
   }
 

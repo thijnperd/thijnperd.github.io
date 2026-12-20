@@ -16,7 +16,7 @@ const POSE_SRC = {
   hello: '/Little%20Pierre/mascot-hello.png',
   lean: '/Little%20Pierre/mascot-lean.png',
   reading: '/Little%20Pierre/mascot-reading.png',
-  icon: '/Little%20Pierre/mascot-icon.png',
+  icon: '/Little%20Pierre/mascot-icon-undithered.png',
   study: '/Little%20Pierre/mascot-study.png',
   artist: '/Little%20Pierre/mascot-artist.png',
   detective: '/Little%20Pierre/mascot-detective.png',

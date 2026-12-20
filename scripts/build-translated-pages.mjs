@@ -1,5 +1,7 @@
+import { links } from '../links.js';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { linkCollaborators } from '../src/workshop-copy.js';
 
 const normalizeEol = (value) => value.replace(/\r\n?/g, '\n');
 
@@ -19,7 +21,7 @@ function writeIfChanged(filePath, content) {
 // the translated blocks into the English markup. Runs in check mode with --check,
 // which regenerates nothing and only reports how the markup lines up.
 
-const ORIGIN = 'https://thijnperd.github.io';
+const ORIGIN = links.site;
 const DOCS = [
   'work/hilt/index.html',
   'work/dither-studio/index.html',
@@ -257,43 +259,42 @@ function blockSlots(region, regionOffset) {
 }
 
 // The translations are plain text, so the anchors the English copy carries have to be
-// put back around the translated equivalent of their link text. Keyed by href, since
-// every one of them points somewhere different.
+// put back around the translated equivalent of their link text. Use the stable link key when available.
 const LINK_TEXT = {
   nl: {
-    'https://thijnperd.github.io/dither-studio/': 'De webapp',
-    'https://github.com/thijnperd/dither-studio': 'De broncode',
-    'https://thijnperd.github.io/Dither-studio_publicity/': 'de lanceringsfilm',
+    'dither': 'De webapp',
+    'ditherRepo': 'De broncode',
+    'ditherFilm': 'de lanceringsfilm',
     '/writing/dithering-the-hero/': 'De hero is geditherd, niet vervaagd',
     '/writing/plain-files/': 'Platte bestanden, geen accounts',
     '/writing/school-planner-distribution/': 'Meer over waarom distributie het lastigste deel was',
     '/writing/little-pierre/': 'Kleine Pierre, een mascotte die stil blijft',
     '/work/hilt/': 'Hilt-casestudy',
     '/colophon/': 'het colofon',
-    'https://thijnperd.github.io/obsidian-cortex/': 'Open de live demo',
-    'https://github.com/thijnperd/obsidian-cortex': 'de broncode',
-    'https://yannis-raijmakers.github.io/W3Plan-desktop/': 'de walkthrough',
-    'https://github.com/Yannis-Raijmakers/W3Plan-desktop': 'de installers-repository',
-    'https://github.com/thijnperd/PapersPlease': 'de repository',
-    'https://github.com/thijnperd/thijnperd.github.io': 'GitHub',
+    'cortex': 'Open de live demo',
+    'cortexRepo': 'de broncode',
+    'w3plan': 'de walkthrough',
+    'w3planRepo': 'de installers-repository',
+    'papersRepo': 'de repository',
+    'portfolioRepo': 'GitHub',
     '/#work': 'sectie werk',
   },
   de: {
-    'https://thijnperd.github.io/dither-studio/': 'Die Web-App',
-    'https://github.com/thijnperd/dither-studio': 'Der Quellcode',
-    'https://thijnperd.github.io/Dither-studio_publicity/': 'der Launch-Film',
+    'dither': 'Die Web-App',
+    'ditherRepo': 'Der Quellcode',
+    'ditherFilm': 'der Launch-Film',
     '/writing/dithering-the-hero/': 'Der Hero ist gedithert, nicht weichgezeichnet',
     '/writing/plain-files/': 'Einfache Dateien, keine Accounts',
     '/writing/school-planner-distribution/': 'Mehr dazu, warum die Verteilung der schwierige Teil war',
     '/writing/little-pierre/': 'Little Pierre, ein Maskottchen, das still bleibt',
     '/work/hilt/': 'Hilt-Fallstudie',
     '/colophon/': 'das Kolophon',
-    'https://thijnperd.github.io/obsidian-cortex/': 'Öffne die Live-Demo',
-    'https://github.com/thijnperd/obsidian-cortex': 'den Quellcode',
-    'https://yannis-raijmakers.github.io/W3Plan-desktop/': 'das Walkthrough',
-    'https://github.com/Yannis-Raijmakers/W3Plan-desktop': 'Installers-Repository',
-    'https://github.com/thijnperd/PapersPlease': 'Im Repository',
-    'https://github.com/thijnperd/thijnperd.github.io': 'GitHub',
+    'cortex': 'Öffne die Live-Demo',
+    'cortexRepo': 'den Quellcode',
+    'w3plan': 'das Walkthrough',
+    'w3planRepo': 'Installers-Repository',
+    'papersRepo': 'Im Repository',
+    'portfolioRepo': 'GitHub',
     '/#work': 'Arbeitsbereich',
   },
 };
@@ -325,7 +326,9 @@ function renderText(text, englishInner, kind, lang) {
   // external link still opens the way the original does.
   const anchorAttrs = new Map();
   for (const match of englishInner.matchAll(/<a\s([^>]*href="([^"]+)"[^>]*)>/g)) {
-    anchorAttrs.set(match[2], match[1].trim());
+    if (match[1].includes('class="collaborator"')) continue;
+    const key = match[1].match(/data-link="([^"]+)"/)?.[1] ?? match[2];
+    anchorAttrs.set(key, match[1].trim());
   }
   const hrefs = [...anchorAttrs.keys()];
   let placed = 0;
@@ -344,7 +347,7 @@ function renderText(text, englishInner, kind, lang) {
     html = `<a ${anchorAttrs.get(hrefs[0])}>${html}</a>`;
   }
 
-  return html;
+  return englishInner.includes('class="collaborator"') ? linkCollaborators(html) : html;
 }
 
 const OG_LOCALES = { en: 'en_GB', nl: 'nl_NL', de: 'de_DE' };
@@ -444,7 +447,9 @@ function localizeHead(html, { lang, path, title, description }) {
   html = html.replace(/"inLanguage":\s*"en"/g, `"inLanguage": "${lang}"`);
   html = html.replace(/"headline":\s*"[^"]*"/g, `"headline": ${JSON.stringify(title)}`);
   html = html.replace(/"description":\s*"[^"]*"/g, `"description": ${JSON.stringify(description)}`);
-  html = html.replace(/"url":\s*"https:\/\/thijnperd\.github\.io\/[^"]*"/g, `"url": ${JSON.stringify(localUrl)}`);
+  html = html.replace(/"url":\s*"([^"]+)"/, (all, url) =>
+    url.startsWith(ORIGIN + '/') ? `"url": ${JSON.stringify(localUrl)}` : all);
+  html = html.replace(/"mainEntityOfPage":\s*"[^"]*"/, `"mainEntityOfPage": ${JSON.stringify(localUrl)}`);
 
   // The note explaining that the page is English only has no place on a translation.
   html = html.replace(/\s*<p class="article__lang-note"[^>]*><\/p>/g, '');

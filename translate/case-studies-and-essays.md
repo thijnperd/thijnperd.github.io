@@ -466,7 +466,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 ### Section 6 — "The palette moves with the scene"
 [h2] The palette moves with the scene
 [p] Dithering is only half of the look. The other half is that the palette is not fixed: the scene's atmosphere is sampled continuously across a full 24-hour cycle of seven stops — midnight, pre-dawn, dawn, daylight, golden dusk, twilight and back to midnight — interpolated with a smoothstep.
-[p] The same scalar drives the entire page. A matching pair of light and dark editorial palettes is sampled on the CPU and written to CSS custom properties, so the paper, ink, accent, favicon, dithered mountain footer and Little Pierre all shift together with the sky. One number, one light.
+[p] The same scalar drives the entire page. A matching pair of light and dark editorial palettes is sampled on the CPU and written to CSS custom properties, so the paper, ink, accent, dithered mountain footer and Little Pierre all shift together with the sky. One number, one light.
 [p] That is also why the dial can be dragged instead of toggling a theme. There is no discrete dark mode to switch: there is a time of day, and everything samples it.
 [alt] The home page at dawn: a rose dithered sky over mountain silhouettes, berry-red UI accent, porcelain espresso cup and Little Pierre plushie on the floating desk.
 [caption] Dawn (06:36): low rose sky, berry editorial accent and morning espresso.

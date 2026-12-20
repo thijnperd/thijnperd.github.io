@@ -439,7 +439,7 @@ Language: nl
 ### Section 6 — "Het palet beweegt mee met de scène"
 [h2] Het palet beweegt mee met de scène
 [p] Dithering is maar de helft van de uitstraling. De andere helft is dat het palet niet vaststaat: de atmosfeer van de scène wordt continu gesampled over een volledige 24-uurscyclus van zeven punten — middernacht, voor de dageraad, dageraad, daglicht, gouden schemering, avondschemering en terug naar middernacht — geïnterpoleerd met een smoothstep.
-[p] Dezelfde scalar stuurt de hele pagina aan. Een bijpassend paar lichte en donkere redactionele paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt, de accentkleur, het favicon, de geditherde bergfooter en Little Pierre allemaal meebewegen met de lucht. Eén getal, één licht.
+[p] Dezelfde scalar stuurt de hele pagina aan. Een bijpassend paar lichte en donkere redactionele paletten wordt op de CPU gesampled en naar CSS custom properties geschreven, zodat het papier, de inkt, de accentkleur, de geditherde bergfooter en Little Pierre allemaal meebewegen met de lucht. Eén getal, één licht.
 [p] Dat is ook waarom je aan de knop kunt draaien in plaats van een thema om te schakelen. Er is geen aparte donkere modus om aan te zetten: er is een tijdstip op de dag, en alles bemonstert dat tijdstip.
 [alt] De homepagina bij zonsopkomst: een geditherde rozerode lucht boven bergsilhouetten, bessenrood UI-accent, porseleinen espressokopje en Kleine Pierre op het zwevende bureau.
 [caption] Ochtendgloren (06:36): lage rozerode lucht, bessenaccent in de typografie en ochtendespresso.

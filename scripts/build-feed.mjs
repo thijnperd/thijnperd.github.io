@@ -1,9 +1,10 @@
+import { links } from '../links.js';
 // Builds /writing/feed.xml from the essay pages themselves, so a published date or a
 // description can never disagree with what the page says.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const ORIGIN = 'https://thijnperd.github.io';
+const ORIGIN = links.site;
 const FEED = 'public/writing/feed.xml';
 const SITEMAP = 'public/sitemap.xml';
 

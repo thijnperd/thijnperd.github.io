@@ -1,3 +1,5 @@
+import { htmlUrl, links } from '../../links.js';
+
 export const TRANSLATIONS = {
   en: {
     ui: {
@@ -67,7 +69,7 @@ export const TRANSLATIONS = {
       linkRepoCortex: 'repository for Cortex',
       linkForW3plan: 'for W3Plan',
       linkRepoPapers: 'repository for PapersPlease',
-      workNoteHtml: 'Five projects across native, desktop, browser, and terminal. Source code and releases are on <a href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">GitHub</a>.',
+      workNoteHtml: `Five projects across native, desktop, browser, and terminal. Source code and releases are on <a href="${htmlUrl(links.github)}" target="_blank" rel="noopener noreferrer">GitHub</a>.`,
       kindNativeLocal: 'Native & Local-first',
       kindWebDesktop: 'Web & Desktop',
       kindDesktopWeb: 'Desktop & Web',
@@ -339,7 +341,7 @@ export const TRANSLATIONS = {
       linkRepoCortex: 'repository van Cortex',
       linkForW3plan: 'voor W3Plan',
       linkRepoPapers: 'repository van PapersPlease',
-      workNoteHtml: 'Vijf projecten voor native, desktop, browser en terminal. Broncode en releases staan op <a href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">GitHub</a>.',
+      workNoteHtml: `Vijf projecten voor native, desktop, browser en terminal. Broncode en releases staan op <a href="${htmlUrl(links.github)}" target="_blank" rel="noopener noreferrer">GitHub</a>.`,
       kindNativeLocal: 'Native & Local-first',
       kindWebDesktop: 'Web & Desktop',
       kindDesktopWeb: 'Desktop & Web',
@@ -611,7 +613,7 @@ export const TRANSLATIONS = {
       linkRepoCortex: 'Repository für Cortex',
       linkForW3plan: 'für W3Plan',
       linkRepoPapers: 'Repository für PapersPlease',
-      workNoteHtml: 'Fünf Projekte für Native, Desktop, Browser und Terminal. Quellcode und Releases liegen auf <a href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">GitHub</a>.',
+      workNoteHtml: `Fünf Projekte für Native, Desktop, Browser und Terminal. Quellcode und Releases liegen auf <a href="${htmlUrl(links.github)}" target="_blank" rel="noopener noreferrer">GitHub</a>.`,
       kindNativeLocal: 'Native & Lokal-first',
       kindWebDesktop: 'Web & Desktop',
       kindDesktopWeb: 'Desktop & Web',

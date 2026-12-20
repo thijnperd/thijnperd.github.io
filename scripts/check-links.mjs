@@ -1,10 +1,11 @@
+import { links } from '../links.js';
 // Verify internal links, images, and sitemap URLs against dist/.
 import { existsSync, statSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = path.resolve("dist");
-const siteHost = "thijnperd.github.io";
+const siteHost = new URL(links.site).host;
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
