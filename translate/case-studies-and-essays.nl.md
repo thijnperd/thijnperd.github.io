@@ -216,8 +216,8 @@ Language: nl
 **W3Plan**
 
 [h1] W3Plan
-[lede] Een studie- en toetsplanner die begint vanuit het echte toetsrooster van de school in plaats van een lege week — gestart als basisapp door ons drieën met Yannis Raijmakers en Billie, en daarna verder ontwikkeld door Yannis en mij voor leerlingen van Were Di Drie.
-[spec · Role] Teamproject · basisapp gebouwd met Yannis Raijmakers & Billie; voortgezet door Yannis & mij
+[lede] Yannis Raijmakers, Billie en ik bouwden W3Plan voor leerlingen van Were Di Drie. De planner begint met het toetsrooster van de school in plaats van een lege week.
+[spec · Role] Teamproject · samen met Yannis Raijmakers & Billie
 [spec · Stack] React 19, TypeScript, Electron
 [spec · Status] Gebouwd voor leerlingen van Were Di Drie
 [outcome] Gebruikt door 8+ examenleerlingen en geprezen door docenten.
@@ -265,7 +265,7 @@ Language: nl
 
 ### Section 6 — "In gebruik"
 [h2] In gebruik
-[p] W3Plan is een teamproject. Billie, Yannis Raijmakers en ik bouwden samen als drietal de basisapp, en Yannis en ik ontwikkelden die verder voor bovenbouwleerlingen van Were Di Drie — wat betekende dat het datamodel bestand moest zijn tegen een echt schoolrooster in plaats van een voorbeeldrooster.
+[p] Billie, Yannis Raijmakers en ik bouwden W3Plan voor bovenbouwleerlingen van Were Di Drie. Ons datamodel moest het echte schoolrooster aankunnen.
 [blockquote] “Dit heeft mijn hele planningsworkflow vervangen, en het is nu nog makkelijker.”
 [caption] Yannis Raijmakers Medemaker
 [blockquote] “Je merkt dat dit gebouwd is op zes jaar leren plannen. Het zit allemaal in één app.”

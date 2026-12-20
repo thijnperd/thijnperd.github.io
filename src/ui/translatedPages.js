@@ -15,7 +15,7 @@ export const TRANSLATED_PAGES = {
     },
     "/work/w3plan/": {
       "title": "W3Plan",
-      "description": "Een studie- en toetsplanner die begint vanuit het echte toetsrooster van de school in plaats van een lege week — gestart als basisapp door ons drieën met Yannis Raijmakers en Billie, en daarna verder ontwikkeld door Yannis en mij voor leerlingen van Were Di Drie."
+      "description": "Yannis Raijmakers, Billie en ik bouwden W3Plan voor leerlingen van Were Di Drie. De planner begint met het toetsrooster van de school in plaats van een lege week."
     },
     "/work/papersplease/": {
       "title": "PapersPlease",
@@ -53,7 +53,7 @@ export const TRANSLATED_PAGES = {
     },
     "/work/w3plan/": {
       "title": "W3Plan",
-      "description": "Ein Lern- und Prüfungsplaner, der mit dem echten Klausurplan der Schule beginnt statt mit einer leeren Woche – gestartet als Basis-App zu dritt mit Yannis Raijmakers und Billie, danach von Yannis und mir weiterentwickelt für Schülerinnen und Schüler von Were Di Drie."
+      "description": "Yannis Raijmakers, Billie und ich haben W3Plan für die Schülerinnen und Schüler von Were Di Drie entwickelt. Der Planer beginnt mit dem Klausurplan der Schule statt mit einer leeren Woche."
     },
     "/work/papersplease/": {
       "title": "PapersPlease",

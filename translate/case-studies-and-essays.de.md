@@ -216,8 +216,8 @@ Language: de
 **W3Plan**
 
 [h1] W3Plan
-[lede] Ein Lern- und Prüfungsplaner, der mit dem echten Klausurplan der Schule beginnt statt mit einer leeren Woche – gestartet als Basis-App zu dritt mit Yannis Raijmakers und Billie, danach von Yannis und mir weiterentwickelt für Schülerinnen und Schüler von Were Di Drie.
-[spec · Role] Teamprojekt · Basis-App mit Yannis Raijmakers & Billie; fortgeführt von Yannis & mir
+[lede] Yannis Raijmakers, Billie und ich haben W3Plan für die Schülerinnen und Schüler von Were Di Drie entwickelt. Der Planer beginnt mit dem Klausurplan der Schule statt mit einer leeren Woche.
+[spec · Role] Teamprojekt · gemeinsam mit Yannis Raijmakers & Billie
 [spec · Stack] React 19, TypeScript, Electron
 [spec · Status] Gebaut für Schülerinnen und Schüler von Were Di Drie
 [outcome] Von 8+ Abschlussjahrgangs-Schülerinnen und -Schülern genutzt und von Lehrkräften gelobt.
@@ -265,7 +265,7 @@ Language: de
 
 ### Section 6 — "Im Einsatz"
 [h2] Im Einsatz
-[p] W3Plan ist ein Teamprojekt. Billie, Yannis Raijmakers und ich haben die Basis-App zu dritt gebaut, und Yannis und ich haben sie für Oberstufenschülerinnen und -schüler an Were Di Drie weiterentwickelt – was hieß, dass das Datenmodell dem Kontakt mit einem echten Schulkalender standhalten musste, nicht nur mit einem Beispielplan.
+[p] Billie, Yannis Raijmakers und ich haben W3Plan für die Oberstufe von Were Di Drie entwickelt. Unser Datenmodell musste mit dem tatsächlichen Stundenplan der Schule zurechtkommen.
 [blockquote] „Das hat meinen gesamten Planungs-Workflow ersetzt, und es ist jetzt sogar noch einfacher.“
 [caption] Yannis Raijmakers Mitentwickler
 [blockquote] „Man merkt, dass das auf sechs Jahren Planen-Lernen aufbaut. Alles ist in einer App.“

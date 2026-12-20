@@ -243,8 +243,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 **W3Plan**
 
 [h1] W3Plan
-[lede] A study and exam planner that starts from the school's actual test calendar instead of a blank week—started as a base app built by the three of us with Yannis Raijmakers and Billie, then developed further by Yannis and me for students at Were Di Drie.
-[spec · Role] Team project · base app built with Yannis Raijmakers & Billie; continued by Yannis & me
+[lede] Yannis Raijmakers, Billie and I built W3Plan for students at Were Di Drie. The planner starts with the school’s test calendar instead of a blank week.
+[spec · Role] Team project · built with Yannis Raijmakers & Billie
 [spec · Stack] React 19, TypeScript, Electron
 [spec · Status] Built for Were Di Drie students
 [outcome] Adopted by 8+ final-year students and praised by teachers.
@@ -292,7 +292,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Section 6 — "In use"
 [h2] In use
-[p] W3Plan is a team project. Billie, Yannis Raijmakers and I built the base app together as a trio, and Yannis and I kept developing it further for senior secondary students at Were Di Drie — which meant the data model had to survive contact with a real school calendar rather than a sample one.
+[p] Billie, Yannis Raijmakers and I built W3Plan for senior secondary students at Were Di Drie. Our data model had to handle the school’s actual timetable.
 [blockquote] “This replaced my whole planning workflow, and it’s even easier now.”
 [caption] Yannis Raijmakers Co-creator
 [blockquote] “You can tell this was built on six years of learning to plan. It’s all in one app.”
