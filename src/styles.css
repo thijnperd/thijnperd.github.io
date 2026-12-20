@@ -4989,6 +4989,49 @@ html[data-phase="dawn"] .ts__end--bottom {
   }
 }
 
+/* Made by badge */
+
+.made-by {
+  --made-by-color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.made-by:hover,
+.made-by:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.made-by__icon {
+  width: 0.82em;
+  height: 1.1em;
+  flex: none;
+  color: var(--made-by-color);
+}
+
+.site-footer .made-by,
+.site-footer a.made-by:hover,
+.site-footer a.made-by:focus-visible {
+  color: var(--muted);
+}
+
+.page-footer a.made-by,
+.page-footer a.made-by:hover,
+.page-footer a.made-by:focus-visible {
+  color: inherit;
+}
+
 /* Page footer */
 
 .page-footer {
