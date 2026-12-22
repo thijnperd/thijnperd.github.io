@@ -120,8 +120,8 @@ Language: de
 [p] Die Einstellungen werden in ein einfaches JSON-Rezept serialisiert: Algorithmus, Palette, Ebenengeometrie und Effektstapel. Dadurch bleibt ein Ergebnis ohne Screenshots oder Notizen reproduzierbar, und der Zustand der App lässt sich in jedem Texteditor prüfen. Rezepte sind zugleich das, was in der App einem Preset-Format am nächsten kommt – es gibt keinen Account und keine Cloud-Bibliothek zum Synchronisieren.
 [h3] Drei Builds, eine Engine
 [p] Web-Demo, Launcher und Desktop-App teilen sich Engine, Beispieltabelle und Videotakt Byte für Byte, und ein Sync-Skript lässt den Build fehlschlagen, sobald eine Kopie abweicht. Die Hüllen sind getrennt: Die Demo ist auf den Browser zugeschnitten und bringt sechs Rezepte ohne Plug-ins oder eigenen Palettenimport mit, während die Desktop-App native Menüs und Dialoge, den vollständigen Katalog und das Tutorial ergänzt. Dieselbe Engine, unterschiedlich viel App drumherum.
-[alt] Die Electron-Desktop-App von Dither Studio mit Bayer 8×8 auf einer 4-Farben-Game-Boy-Palette, nativen Anwendungsmenüs und dem Inspektionspanel mit 21 Rezepten.
-[caption] Die Electron-Desktop-Hülle mit derselben Engine, nativen Menüs, Bayer 8×8 auf einem 4-Farben-Game-Boy-Farbset und dem 21-Rezepte-Inspektor.
+[alt] Die Electron-Desktop-App von Dither Studio mit Bayer 8×8 auf einer 4-Farben-Game-Boy-Palette, nativen Anwendungsmenüs und dem Inspektionspanel mit 26 Rezepten.
+[caption] Die Electron-Desktop-Hülle mit derselben Engine, nativen Menüs, Bayer 8×8 auf einem 4-Farben-Game-Boy-Farbset und dem 26-Rezepte-Inspektor.
 
 ### Section 5 — "Was rein lokal kostet"
 [h2] Was rein lokal kostet

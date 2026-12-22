@@ -147,8 +147,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] The settings serialise into a plain JSON recipe: algorithm, palette, layer geometry and the effect stack. That makes a result reproducible without screenshots or notes, and it means the app's state is inspectable with a text editor. Recipes are also the closest thing the app has to a preset format — there is no account or cloud library to sync them through.
 [h3] Three builds, one engine
 [p] The web demo, the launcher and the desktop app share the engine, the sample table and the video clock byte for byte, and a sync script fails the build if a copy drifts. The shells are separate: the demo is tuned for a browser and ships six recipes with no plugins or custom palette import, while the desktop app adds native menus and dialogs, the full catalogue and the tutorial. Same engine, different amounts of app around it.
-[alt] Dither Studio Electron desktop app running Bayer 8×8 on a 4-color Game Boy palette with native application menus and the 21-recipe inspector panel.
-[caption] The Electron desktop shell running the same engine with native menus, Bayer 8×8 on a 4-color Game Boy ink set, and the 21-recipe inspector.
+[alt] Dither Studio Electron desktop app running Bayer 8×8 on a 4-color Game Boy palette with native application menus and the 26-recipe inspector panel.
+[caption] The Electron desktop shell running the same engine with native menus, Bayer 8×8 on a 4-color Game Boy ink set, and the 26-recipe inspector.
 
 ### Section 5 — "What local-only costs"
 [h2] What local-only costs

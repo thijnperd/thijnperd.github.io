@@ -120,8 +120,8 @@ Language: nl
 [p] De instellingen worden geserialiseerd naar een gewoon JSON-recept: algoritme, palet, laaggeometrie en de effectenstapel. Daardoor is een resultaat reproduceerbaar zonder schermafbeeldingen of notities, en kun je de status van de app gewoon in een teksteditor bekijken. Recepten zijn ook het dichtste dat de app bij een presetformaat komt — er is geen account of cloudbibliotheek om ze mee te synchroniseren.
 [h3] Drie builds, één engine
 [p] De webdemo, de launcher en de desktop-app delen de engine, de voorbeeldtabel en de videoklok byte voor byte, en een sync-script laat de build falen als een kopie afwijkt. De schillen zijn gescheiden: de demo is afgestemd op de browser en bevat zes recepten zonder plug-ins of import van eigen paletten, terwijl de desktop-app native menu's en dialoogvensters, de volledige catalogus en de handleiding toevoegt. Dezelfde engine, met een andere hoeveelheid app eromheen.
-[alt] De Electron-desktop-app van Dither Studio met Bayer 8×8 op een 4-kleuren Game Boy-palet, inclusief native applicatiemenu's en het inspectiepaneel met 21 recepten.
-[caption] De Electron-desktopschil die dezelfde engine draait met native menu's, Bayer 8×8 op een 4-kleuren Game Boy-inktset en de inspector met 21 recepten.
+[alt] De Electron-desktop-app van Dither Studio met Bayer 8×8 op een 4-kleuren Game Boy-palet, inclusief native applicatiemenu's en het inspectiepaneel met 26 recepten.
+[caption] De Electron-desktopschil die dezelfde engine draait met native menu's, Bayer 8×8 op een 4-kleuren Game Boy-inktset en de inspector met 26 recepten.
 
 ### Section 5 — "Wat lokaal werken kost"
 [h2] Wat lokaal werken kost
