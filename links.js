@@ -4,7 +4,7 @@ export const links = {
   site: 'https://thijnperd.github.io',
   github: 'https://github.com/thijnperd',
   linkedin: 'https://www.linkedin.com/in/thijn-k%C3%B6hne-85893625a',
-  email: 'mailto:Thijnfigo@gmail.com',
+  email: 'mailto:thijn@hilt.today',
   portfolioRepo: 'https://github.com/thijnperd/thijnperd.github.io',
 
   // Change to personal websites when available. The glyphs stay with the names.
