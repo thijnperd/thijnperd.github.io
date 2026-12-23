@@ -14,7 +14,7 @@ export const links = {
   // Featured projects
   dither: 'https://thijnperd.github.io/dither-studio/',
   ditherRepo: 'https://github.com/thijnperd/dither-studio',
-  ditherFilm: 'https://thijnperd.github.io/Dither-studio-press-kit/',
+  ditherFilm: 'https://thijnperd.github.io/dither-studio-press-kit/',
   hiltRepo: 'https://github.com/hilt-get-a-grip-on-studying/hiltapp',
   cortex: 'https://thijnperd.github.io/obsidian-cortex/',
   cortexRepo: 'https://github.com/thijnperd/obsidian-cortex',

@@ -328,6 +328,7 @@ function mountPierreTurntable(signal) {
     if (loading || threeState || fallbackImg || disposed || signal.aborted) return;
     loading = true;
     try {
+      if (document.documentElement.classList.contains('no-webgl')) throw new Error('Use printed Pierre');
       const [THREE, { PLYLoader }, response] = await Promise.all([
         import('three'), import('three/addons/loaders/PLYLoader.js'),
         fetch('/Little%20Pierre/3D/Little-Pierre-Sitting-v3.ply', { signal }),
@@ -489,11 +490,12 @@ export function mountWorkshop(signal) {
     };
     const back = study && projects.some(([slug]) => slug === study)
       ? go('/#island-' + study, t('Back to the island', 'Terug naar het eiland', 'Zurück zur Insel'))
-      : go('/#work', t('Island map', 'Eilandkaart', 'Inselkarte'));
+      : go('/#map', t('Island map', 'Eilandkaart', 'Inselkarte'));
     const thumb = new Image();
     thumb.src = '/postcard.png';
     thumb.alt = '';
     back.prepend(thumb);
+    go('/#work', t('Selected work', 'Geselecteerd werk', 'Ausgewählte Projekte'));
     const related = { 'dithering-the-hero': [0], 'little-pierre': [1], 'school-planner-distribution': [3], 'plain-files': [2, 4] };
     for (const [slug, indices] of Object.entries(related)) {
       if (essay === slug) for (const i of indices) go('/work/' + projects[i][0] + '/', projects[i][1] + ' ↗');

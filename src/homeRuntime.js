@@ -65,10 +65,9 @@ export function initHomeRuntime({ isSwap = false } = {}) {
   function showFallback(error, { warn = true } = {}) {
     if (destroyed) return;
     if (warn) console.warn('[hero] Falling back to the static background:', error);
-    root.classList.remove('is-booting');
+    root.classList.remove('has-webgl');
     root.classList.add('no-webgl');
     if (canvasHost) canvasHost.querySelectorAll('canvas').forEach((node) => node.remove());
-    if (dialHost) dialHost.hidden = true;
     adaptiveUI.update(currentTarget);
     markReady();
   }
@@ -78,23 +77,30 @@ export function initHomeRuntime({ isSwap = false } = {}) {
     heroRequested = true;
 
     try {
+      // Reuse the tested context. Unsupported browsers need neither Three.js
+      // nor a failed renderer construction to show the printed voyage.
+      const context = document.createElement('canvas').getContext('webgl2', {
+        powerPreference: 'high-performance', alpha: false, antialias: false,
+      });
+      if (!context) return showFallback(null, { warn: false });
+
       const { HeroScene } = await import('./hero/HeroScene.js');
       if (destroyed) return;
       if (!canvasHost) throw new Error('Missing hero canvas host.');
 
-      hero = new HeroScene(canvasHost, { initialTime: currentTarget });
+      hero = new HeroScene(canvasHost, { initialTime: currentTarget, context });
       hero.onTimeChange = (value) => adaptiveUI.update(value);
       hero.onPhaseRequest = (phase) => {
         const target = PHASE_PRESETS[phase];
         if (target !== undefined) setTime(target);
       };
       hero.setTimeOfDay(currentTarget, { immediate: true });
-      root.classList.add('has-webgl');
+      hero.onFirstFrame = () => {
+        root.classList.add('has-webgl');
+        markReady();
+      };
       bindVoyage(hero, canvasHost.closest('.passage'), signal);
       hero.start();
-      root.classList.remove('is-booting');
-      // Wait one rAF so the WebGL canvas has painted its first frame.
-      requestAnimationFrame(() => markReady());
     } catch (error) {
       if (hero) {
         try {
@@ -114,7 +120,7 @@ export function initHomeRuntime({ isSwap = false } = {}) {
       onChange: (value) => setTime(value, { immediate: true }),
     });
   } catch (error) {
-    showFallback(error);
+    console.warn('[hero] Time dial unavailable:', error);
   }
 
   try {
@@ -129,12 +135,8 @@ export function initHomeRuntime({ isSwap = false } = {}) {
   const saveData = navigator.connection && navigator.connection.saveData === true;
 
   if (saveData) {
-    root.classList.remove('is-booting');
-    root.classList.add('no-webgl');
-    if (dialHost) dialHost.hidden = true;
-    markReady();
+    showFallback(null, { warn: false });
   } else if (isSwap) {
-    root.classList.remove('is-booting');
     loadHero();
   } else {
     requestAnimationFrame(() => loadHero());
@@ -182,7 +184,7 @@ export function initHomeRuntime({ isSwap = false } = {}) {
       }
       hero = null;
     }
-    root.classList.remove('has-webgl', 'no-webgl', 'is-booting');
+    root.classList.remove('has-webgl', 'no-webgl');
   }
 
   window.addEventListener('pagehide', (event) => {

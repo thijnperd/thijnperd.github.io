@@ -53,8 +53,10 @@ export function detectRenderQuality(renderer) {
 }
 
 // Keep backbuffer MSAA off since EffectComposer renders into its own lightweight target.
-export function initRenderer(container) {
+export function initRenderer(container, context) {
   const renderer = new THREE.WebGLRenderer({
+    canvas: context?.canvas,
+    context,
     antialias: false,
     alpha: false,
     stencil: false,

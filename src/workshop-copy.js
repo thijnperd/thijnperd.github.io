@@ -24,14 +24,14 @@ export function linkCollaborators(text) {
 export function stories(t) {
   return [
     t(
-      'How few colours does a sunset need? I built a print studio in the browser so I could try different patterns on photos and film, frame by frame, offline.',
-      'Hoeveel kleuren heeft een zonsondergang nodig? Ik bouwde een drukkerij in de browser om offline patronen uit te proberen op foto’s en film, beeld voor beeld.',
-      'Wie wenige Farben braucht ein Sonnenuntergang? Ich baute eine Druckwerkstatt im Browser, um offline Muster auf Fotos und Filmen auszuprobieren, Bild für Bild.',
+      'How few colours does a sunset need? I built Dither Studio to try print patterns on photos and film, frame by frame. Version 1.6.0 runs on Windows, macOS and Linux. You can try it in the browser, too.',
+      'Hoeveel kleuren heeft een zonsondergang nodig? Ik bouwde Dither Studio om drukpatronen uit te proberen op foto’s en film, beeld voor beeld. Versie 1.6.0 draait op Windows, macOS en Linux. Je kunt het ook in de browser proberen.',
+      'Wie wenige Farben braucht ein Sonnenuntergang? Mit Dither Studio probiere ich Druckraster auf Fotos und Filmen aus, Bild für Bild. Version 1.6.0 läuft unter Windows, macOS und Linux. Im Browser kannst du es selbst ausprobieren.',
     ),
     t(
-      'Why was I copying my notes into flashcards? Yannis Raijmakers and I built a study space where a review card can take me straight back to the passage it came from.',
-      'Waarom schreef ik mijn notities over op leerkaartjes? Yannis Raijmakers en ik bouwden een studieomgeving waarin ik van een kaartje zo terugspring naar de oorspronkelijke tekst.',
-      'Warum schrieb ich meine Notizen auf Lernkarten ab? Yannis Raijmakers und ich bauten einen Lernort, an dem ich von der Karte direkt zur Textstelle zurückfinde.',
+      'Why was I copying my notes into flashcards? Yannis Raijmakers and I built a study space where a review card can take me straight back to the passage it came from. The same Rust core runs on desktop and mobile.',
+      'Waarom schreef ik mijn notities over op leerkaartjes? Yannis Raijmakers en ik bouwden een studieomgeving waarin ik van een kaartje zo terugspring naar de oorspronkelijke tekst. Dezelfde Rust-kern draait op de computer en op de telefoon.',
+      'Warum schrieb ich meine Notizen auf Lernkarten ab? Yannis Raijmakers und ich bauten einen Lernort, an dem ich von der Karte direkt zur Textstelle zurückfinde. Derselbe Rust-Kern läuft auf dem Desktop und auf dem Smartphone.',
     ),
     t(
       'My notes fit in folders. The connections between them didn’t. I built eight ways to read and explore the same Markdown files, from a live writing studio to a monochrome observatory.',
@@ -39,9 +39,9 @@ export function stories(t) {
       'Meine Notizen passten in Ordner. Die Verbindungen dazwischen nicht. Ich entwickelte acht Wege, dieselben Markdown-Dateien zu lesen und zu erkunden, von einem Live-Schreibstudio bis zu einem monochromen Observatorium.',
     ),
     t(
-      'Our school had already published 643 assessment entries. Why did every student have to type them in again? Billie, Yannis and I started a planner that opens with the school calendar ready.',
-      'Onze school had al 643 PTA-onderdelen gepubliceerd. Waarom moest iedereen die overtypen? Billie, Yannis en ik begonnen aan een planner waarin de toetskalender al klaarstaat.',
-      'Unsere Schule hatte schon 643 Prüfungseinträge veröffentlicht. Warum sollten wir sie alle abtippen? Billie, Yannis und ich begannen mit einem Planer, der den Schulkalender gleich mitbringt.',
+      'Our school had already published 643 assessment entries. Why did every student have to type them in again? Billie, Yannis and I started a planner that opens with the school calendar ready. At least eight final-year students used it, and teachers praised it.',
+      'Onze school had al 643 PTA-onderdelen gepubliceerd. Waarom moest iedereen die overtypen? Billie, Yannis en ik begonnen aan een planner waarin de toetskalender al klaarstaat. Minstens acht examenleerlingen gebruikten de planner en docenten waren er lovend over.',
+      'Unsere Schule hatte schon 643 Prüfungseinträge veröffentlicht. Warum sollten wir sie alle abtippen? Billie, Yannis und ich begannen mit einem Planer, der den Schulkalender gleich mitbringt. Mindestens acht Schüler im Abschlussjahr nutzten ihn, und Lehrkräfte lobten ihn.',
     ),
     t(
       'A paper can match every keyword and still miss the question. I built a terminal tool that reads titles and abstracts from five sources and shows me why each result made the cut.',
@@ -53,29 +53,83 @@ export function stories(t) {
 
 const previews = ['dither', 'hilt', 'cortex', 'w3plan', 'papers'];
 
+function screenshot(lang, i, loading = 'lazy') {
+  const preview = previews[i];
+  const altKey = 'slide' + preview[0].toUpperCase() + preview.slice(1) + 'Alt';
+  return `<img src="/work/${preview}-720.${i === 0 ? 'jpg' : 'webp'}" alt="${TRANSLATIONS[lang].home[altKey]}" loading="${loading}" decoding="async">`;
+}
+
+function workIndex(lang, t, map) {
+  const solo = t('Solo', 'Zelfstandig', 'Eigenprojekt');
+  const withTeam = t('With', 'Met', 'Mit');
+  const notes = {
+    'dither-studio': [solo + ' · v1.6.0', t(
+      'Dither images and video offline on desktop or try the browser demo.',
+      'Dither foto’s en video offline op je computer of probeer de demo in de browser.',
+      'Bilder und Videos offline dithern oder die Browserdemo ausprobieren.')],
+    hilt: [withTeam + ' Yannis Raijmakers', t(
+      'Local-first study app in development. We check the Rust rewrite against 97 test cases.',
+      'Local-first studieapp in ontwikkeling. We toetsen de Rust-versie aan 97 testgevallen.',
+      'Lokale Lernapp in Entwicklung. Wir prüfen die Rust-Version mit 97 Testfällen.')],
+    cortex: [solo + ' · Windows &amp; macOS', t(
+      'Explore the links between Markdown notes in a 3D map of your files.',
+      'Verken verbanden tussen Markdown-notities op een 3D-kaart van je bestanden.',
+      'Verbindungen zwischen Markdown-Notizen auf einer 3D-Karte erkunden.')],
+    w3plan: [withTeam + ' Yannis &amp; Billie', t(
+      '8+ final-year students used our planner with 643 assessments preloaded.',
+      'Onze planner zette 643 PTA-onderdelen klaar voor 8+ examenleerlingen.',
+      'Unser Planer mit 643 Prüfungseinträgen half 8+ Schülern im Abschlussjahr.')],
+    papersplease: [solo + ' · Python', t(
+      'Search five research databases and inspect each match in the terminal.',
+      'Doorzoek vijf databanken en lees in de terminal waarom een artikel bij je vraag past.',
+      'Fünf Datenbanken durchsuchen und im Terminal sehen, warum ein Artikel passt.')],
+  };
+  return `<div class="work-index">
+    <header class="work-index__cover">
+      <a href="#top">↑ ${t('Back to the desk', 'Terug naar het bureau', 'Zurück zum Schreibtisch')}</a>
+      <h2 id="work-title">${TRANSLATIONS[lang].home.workTitle}</h2>
+      <a href="#map">${map} ↓</a>
+    </header>
+    <nav class="work-index__list" aria-labelledby="work-title">
+      ${projects.map(([slug, name], i) => {
+        const [credit, summary] = notes[slug];
+        return `<a class="work-entry" href="/work/${slug}/" aria-labelledby="entry-${slug}" aria-describedby="note-${slug}">
+        ${screenshot(lang, i, 'eager')}
+        <span id="entry-${slug}" class="work-entry__name">${name}<span class="visually-hidden"> · ${TRANSLATIONS[lang].home.linkCaseStudy}</span></span>
+        <span id="note-${slug}" class="work-entry__note"><span>${credit}</span> ${summary}</span>
+        <span class="work-entry__arrow" aria-hidden="true">→</span>
+      </a>`;
+      }).join('\n      ')}
+    </nav>
+  </div>`;
+}
+
 export function exhibition(lang) {
   const t = language(lang);
   const copy = stories(t);
   const map = t('Island map', 'Eilandkaart', 'Inselkarte');
   const more = t('More experiments', 'Meer experimenten', 'Weitere Experimente');
-  return `<h2 class="visually-hidden" id="work-title">${t('Selected work', 'Geselecteerd werk', 'Ausgewählte Projekte')}</h2>
-  <div class="sea-chart">
+  return `${workIndex(lang, t, map)}
+  <div class="sea-chart" id="map" tabindex="-1">
     <nav class="waters" aria-label="${map}">
       ${projects.map(([slug, name]) => `<a class="port" href="#island-${slug}"><span>${name}</span></a>`).join('\n      ')}
     </nav>
+    <a class="chart-index" href="#work">↑ ${TRANSLATIONS[lang].ui.navWork}</a>
     <a class="depart" href="#island-${projects[0][0]}">${t('Follow Little Pierre', 'Volg Little Pierre', 'Little Pierre folgen')} ↓</a>
   </div>
   ${projects.map(([slug, name, repo, url], i) => {
     const next = projects[i + 1];
-    const preview = previews[i];
-    const altKey = 'slide' + preview[0].toUpperCase() + preview.slice(1) + 'Alt';
     return `<article id="island-${slug}" class="island" tabindex="-1" aria-labelledby="name-${slug}">
     <div class="logbook">
-      <a class="logbook__map" href="#work">↑ ${map}</a>
+      <div class="logbook__route">
+        <span>${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}</span>
+        <a class="logbook__map" href="#map">↑ ${map}</a>
+        <a class="logbook__map" href="#work">${TRANSLATIONS[lang].ui.navWork}</a>
+      </div>
       <h3 id="name-${slug}">${name}</h3>
       <p>${linkCollaborators(copy[i])}</p>
       <a class="logbook__study" href="/work/${slug}/">
-        <img src="/work/${preview}-720.${i === 0 ? 'jpg' : 'webp'}" alt="${TRANSLATIONS[lang].home[altKey]}" loading="lazy" decoding="async">
+        ${screenshot(lang, i)}
         <span>${t('Read case study', 'Lees de case study', 'Fallstudie lesen')} →</span>
       </a>
       <div class="destinations">

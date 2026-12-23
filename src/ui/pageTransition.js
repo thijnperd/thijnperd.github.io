@@ -331,11 +331,10 @@ function swapDocumentBody(incomingDoc, targetUrl, pushHistory) {
   const nextHtml = incomingDoc.documentElement;
   const nextBody = incomingDoc.body;
 
-  // Strip executable script tags and initial-boot skeleton before transplanting markup.
+  // Strip executable script tags before transplanting markup.
   const fragment = document.createDocumentFragment();
   for (const child of [...nextBody.childNodes]) {
     if (child.nodeName === 'SCRIPT') continue;
-    if (child.nodeType === 1 && child.classList?.contains('page-skeleton')) continue;
     fragment.appendChild(document.importNode(child, true));
   }
 

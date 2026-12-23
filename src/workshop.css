@@ -6,8 +6,8 @@
   isolation: isolate;
 }
 /* Keep deep links aligned on short screens while the 3D scene loads. */
-html:not(.no-webgl) .passage .hero { min-height: 0; }
-.has-webgl .passage .hero { position: sticky; top: 0; }
+.passage .hero { min-height: 0; }
+.passage .hero:has(.hero__canvas canvas) { position: sticky; top: 0; }
 .passage .hero:not(.is-zoomed) :is(.hero__bottom,.hero__copy,.hero__dial,.hero__scrim) {
   opacity: clamp(0, 1 - var(--sail) * 3, 1);
 }
@@ -51,6 +51,114 @@ html:not(.no-webgl) .passage .hero { min-height: 0; }
 .has-webgl #work.exhibition { background: none; }
 .exhibition a { pointer-events: auto; }
 .exhibition a:focus-visible { outline: 3px solid #ffda8b; outline-offset: 5px; }
+/* A printed table of contents between the pier and the open water. */
+.work-index {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+  min-height: 100svh;
+  background: #062737;
+  pointer-events: auto;
+}
+.work-index__cover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: end;
+  gap: 1.25rem;
+  padding: var(--pad) var(--pad) 10svh;
+  background:
+    linear-gradient(#062737bd, transparent 22%, transparent 36%, #062737 71%),
+    url('/postcard.png') 48% top / auto 72% no-repeat;
+}
+.work-index__cover h2 {
+  font: 500 clamp(3rem, 5.1vw, 7rem)/.98 var(--display-name);
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+html:is([lang="de"], [lang="nl"]) .work-index__cover h2 { font-size: clamp(2rem, 4vw, 5rem); }
+.work-index__cover a {
+  font: 500 .9rem/1.5 var(--mono);
+  color: #ffda8b;
+  padding-block: .6rem;
+}
+.work-index__cover a:first-child { margin-bottom: auto; color: inherit; }
+.work-index__cover a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.work-index__list {
+  width: min(100% - 8vw, 60rem);
+  margin: auto;
+  padding-block: 3svh;
+  counter-reset: stop;
+}
+.work-entry {
+  display: grid;
+  grid-template-columns: auto clamp(7rem, 12vw, 13rem) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(.85rem, 1.65vw, 2rem);
+  padding-block: clamp(.8rem, 1.8svh, 2rem);
+  border-top: 1px solid #fff9eb45;
+  counter-increment: stop;
+}
+.work-entry:last-child { border-bottom: 1px solid #fff9eb45; }
+.work-entry::before, .work-entry img, .work-entry__arrow { grid-row: 1 / 3; }
+.work-entry::before {
+  content: counter(stop, decimal-leading-zero);
+  font: 500 .84rem var(--mono);
+  color: #9de3d5;
+}
+.work-entry img { aspect-ratio: 1.7; width: 100%; object-fit: cover; object-position: top; }
+.work-entry__name {
+  align-self: end;
+  font: 500 clamp(1.65rem, 2.45vw, 2.75rem)/1.1 var(--display-name);
+  letter-spacing: -.025em;
+}
+.work-entry__note {
+  grid-column: 3;
+  align-self: start;
+  font: 500 clamp(.96rem, 1.14vw, 1.15rem)/1.38 var(--sans);
+}
+.work-entry__note span {
+  display: block;
+  margin-block: .32rem;
+  color: #9de3d5;
+  font: 500 .81rem/1.4 var(--mono);
+}
+.work-entry__arrow {
+  grid-column: 4;
+  color: #ffda8b;
+  font: 500 1.65rem var(--mono);
+}
+.work-entry:is(:hover, :focus-visible) .work-entry__name { color: #ffda8b; text-decoration: underline; text-underline-offset: .1em; }
+.logbook__route { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; font: 500 .8rem var(--mono); }
+@media (max-width: 1050px) {
+  .work-index { grid-template-columns: 1fr; min-height: 0; }
+  .work-index__cover {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .5rem;
+    padding-block: 1rem 1.5rem;
+    align-items: end;
+    background: linear-gradient(90deg, #062737 5%, #062737cf 45%, #06273744), url('/postcard.png') right 62% / 78% auto no-repeat;
+  }
+  .work-index__cover h2 { font-size: clamp(2rem, 6vw, 3.8rem); grid-column: 1 / -1; }
+  .work-index__cover a { font-size: .8rem; align-self: center; }
+  .work-index__cover a:first-child { margin-bottom: 0; }
+  .work-index__cover a:last-child { grid-column: 2; grid-row: 1; background: #062737; padding-inline: .6rem; }
+  .work-index__list { padding-block: 0 6rem; width: calc(100% - 2 * var(--pad)); }
+}
+@media (max-width: 620px) {
+  .work-index__cover { padding-block: .65rem 1rem; }
+  .work-entry { grid-template-columns: 23vw 1fr auto; gap: .25rem .75rem; padding-block: .9rem; }
+  .work-entry::before { display: none; }
+  .work-entry__name { font-size: 1.45rem; }
+  .work-entry__note { grid-column: 2 / -1; font-size: .92rem; }
+  .work-entry__note span { font-size: .75rem; margin-block: 0 .25rem; }
+  .work-entry__arrow { grid-column: 3; grid-row: 1; font-size: 1.15rem; }
+  .work-entry img { align-self: start; margin-top: .2rem; }
+}
+
 .sea-chart {
   position: relative;
   height: 100svh;
@@ -59,13 +167,12 @@ html:not(.no-webgl) .passage .hero { min-height: 0; }
   font: 500 .875rem/1.35 var(--mono);
 }
 .waters {
-  display: grid;
-  gap: .75rem;
-  justify-items: center;
+  position: absolute;
+  inset: 0;
   counter-reset: harbour;
 }
 .port { counter-increment: harbour; }
-.port span, .depart {
+.port span, .depart, .chart-index {
   display: inline-flex;
   align-items: center;
   gap: .6em;
@@ -82,13 +189,15 @@ html:not(.no-webgl) .passage .hero { min-height: 0; }
   border-right: 1px solid #06273752;
   padding-right: .65em;
 }
-.depart { position: absolute; bottom: 4%; background: #062737; color: #fff6db; }
+.depart, .chart-index { position: absolute; bottom: 3%; background: #062737; color: #fff6db; }
+.depart { right: var(--pad); }
+.chart-index { left: var(--pad); }
+.chart-index:is(:hover,:focus-visible),
 .port:is(:hover,:focus-visible) span, .depart:is(:hover,:focus-visible) { color: #062737; background: #ffda8b; }
 .has-webgl .sea-chart { opacity: var(--chart, 0); }
 .has-webgl .sea-chart > * { transform: translateY(var(--shift, 0)); }
-.has-webgl .sea-chart:focus-within { opacity: 1; }
-.has-webgl .waters { position: absolute; inset: 0; }
-.has-webgl .port {
+.has-webgl .sea-chart:has(a:focus-visible) { opacity: 1; }
+.port {
   position: absolute;
   transform: translate(-50%,-100%);
   display: flex;
@@ -97,9 +206,9 @@ html:not(.no-webgl) .passage .hero { min-height: 0; }
   width: 20%;
   height: 21%;
 }
-.has-webgl .port span { transform: translateY(75%); }
-.has-webgl .port:focus-visible { outline: none; }
-.has-webgl .port:focus-visible span { outline: 3px solid #062737; outline-offset: 2px; }
+.port span { transform: translateY(75%); }
+.port:focus-visible { outline: none; }
+.port:focus-visible span { outline: 3px solid #062737; outline-offset: 2px; box-shadow: 0 0 0 7px #ffda8b; }
 .has-webgl .passage:not(.on-chart) .sea-chart a { pointer-events: none; }
 
 .island {
@@ -163,12 +272,29 @@ html:not(.no-webgl) .passage .hero { min-height: 0; }
 .destinations { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; margin-top: .5rem; }
 .destinations a, .logbook__next, .logbook__map { display: inline-block; padding-block: .42rem; }
 .logbook__next { margin-top: clamp(.5rem,3svh,2rem); color: #9de3d5; }
-html:not(.has-webgl) .sea-chart { background: linear-gradient(#06273788,#062737),url('/postcard.png') center/cover; }
-html.no-webgl .logbook { margin: auto; width: min(90%,40rem); }
-html.no-webgl .logbook__study img { width: min(74vw,36rem); }
+/* Coordinates are the label projections in the two static chart renders.
+   Keep the image and links in the same frame at intermediate aspect ratios. */
+html:not(.has-webgl) .sea-chart {
+  height: max(28rem, 100svh);
+  background: #062737;
+}
+html:not(.has-webgl) .waters {
+  margin: auto;
+  width: min(100%, 160svh);
+  height: min(86%, 62.5vw);
+  bottom: 8%;
+  background: url('/pier/chart.webp') center / 100% 100%;
+}
+.port:nth-child(1) { left: 20.5%; top: 46%; }
+.port:nth-child(2) { left: 50%; top: 41%; }
+.port:nth-child(3) { left: 79.5%; top: 46%; }
+.port:nth-child(4) { left: 74%; top: 87%; }
+.port:nth-child(5) { left: 26%; top: 87%; }
+html:not(.has-webgl) .logbook { margin: auto; width: min(100%,40rem); }
+html:not(.has-webgl) .logbook__study img { width: min(80vw,36rem); }
 @media (max-width: 960px) {
-  html.no-webgl .island { padding-block: 4rem 6rem; }
-  html.no-webgl .depart { bottom: 6rem; }
+  html:not(.has-webgl) .island { padding-block: 4rem 6rem; }
+  html:not(.has-webgl) :is(.depart, .chart-index) { bottom: 5.5rem; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 670px) {
   .has-webgl .logbook__study img { display: none; }
@@ -176,25 +302,38 @@ html.no-webgl .logbook__study img { width: min(74vw,36rem); }
 }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) and (orientation: portrait) {
   .at-sea .hero__ui::before { background: linear-gradient(0deg,#041f30 8%,#052537df 33%,transparent 55%); }
-  html:not(.no-webgl) .island { align-items: end; padding: 51svh 6vw 4svh; }
+  .has-webgl .island { align-items: end; padding: 51svh 6vw 4svh; }
   .logbook { width: min(100%,36rem); margin-inline: auto; }
   .logbook h3 { font-size: clamp(2.1rem, 9.5vw, 4rem); margin-block: .32rem .62rem; }
   .logbook p { max-width: 48ch; font-size: clamp(.94rem, 2svh, 1.1rem); margin-bottom: .7rem; }
-  html:not(.no-webgl) .logbook__study img { display: none; }
-  html:not(.no-webgl) .logbook__study { display: inline-block; padding-block: .42rem; }
+  .has-webgl .logbook__study img { display: none; }
+  .has-webgl .logbook__study { display: inline-block; padding-block: .42rem; }
   .logbook__next { margin-top: .25rem; }
   .destinations { display: inline-flex; gap: .78rem; margin: 0 0 0 .78rem; }
   .logbook__next { display: block; width: fit-content; }
-  .has-webgl .port { width: 37%; height: 17%; }
+  .port { width: 37%; height: 17%; }
+  html:not(.has-webgl) .waters {
+    width: min(100%, 60svh);
+    height: min(87%, 200vw);
+    bottom: 13%;
+    background-image: url('/pier/chart-tall.webp');
+  }
+  .port:nth-child(1) { left: 27%; top: 37%; }
+  .port:nth-child(2) { left: 73%; top: 37%; }
+  .port:nth-child(3) { left: 50%; top: 56%; }
+  .port:nth-child(4) { left: 76%; top: 80%; }
+  .port:nth-child(5) { left: 24%; top: 80%; }
 }
 @media (max-width: 760px) {
-  .port span, .depart { font-size: .71rem; padding: .5rem .7rem; }
-  .hero__actions .btn { font-size: .77rem; padding-inline: .83rem; }
+  .port span, .depart, .chart-index { font-size: .71rem; padding: .5rem .7rem; }
+  .passage .hero__actions .btn { padding-inline: .72rem; gap: .4rem; letter-spacing: 0; }
+  .passage .hero__actions .btn > :last-child { display: none; }
   .destinations { display: flex; margin-left: 0; }
 }
 @media (max-width: 350px), (max-width: 760px) and (orientation: landscape) {
-  .passage .hero__actions .btn--ghost { display: none; }
+  .passage .hero__actions .btn { font-size: .72rem; padding-inline: .6rem; }
   .port span::before { display: none; }
+  .chart-index, .depart { padding-inline: .3rem; }
 }
 @media (max-height: 740px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   .passage .hero__bottom { display: none; }
@@ -207,15 +346,22 @@ html.no-webgl .logbook__study img { width: min(74vw,36rem); }
   .passage .hero__tagline { max-width: 40vw; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .port span, .depart { font-size: .68rem; padding: .3rem .6rem; }
-  .depart { bottom: 1%; }
+  .port span, .depart, .chart-index { font-size: .68rem; padding: .3rem .6rem; }
+  html:not(.has-webgl) :is(.depart, .chart-index) { bottom: auto; top: 1%; }
+  html:not(.has-webgl) .sea-chart { height: max(100svh, 22rem); }
+  html:not(.has-webgl) .waters {
+    top: 2rem;
+    bottom: 5.5rem;
+    height: calc(100% - 7.5rem);
+    width: min(100%, max(25rem, 120svh));
+  }
   .logbook { width: 40vw; }
   .logbook h3 { font-size: 2rem; margin-block: .25rem; }
   .logbook p { font-size: .9rem; margin-bottom: .45rem; }
 }
 @media (forced-colors: active) {
   .exhibition a { background: Canvas; color: LinkText; }
-  .logbook { background: Canvas; }
+  .logbook, .work-index, .work-index__cover { background: Canvas; }
   .port span { border: 1px solid LinkText; }
 }
 

@@ -100,7 +100,7 @@ function resolveLocalizedPath(englishPath) {
 }
 
 export class HeroScene {
-  constructor(container, { initialTime = 0 } = {}) {
+  constructor(container, { initialTime = 0, context } = {}) {
     if (!container) throw new Error('HeroScene needs a container element.');
 
     this.container = container;
@@ -168,16 +168,16 @@ export class HeroScene {
     this.lastFrame = 0;
     this._listeners = null;
 
-    this._init();
+    this._init(context);
   }
 
-  _init() {
+  _init(context) {
     const { width, height } = this._measure();
     this.width = width;
     this.height = height;
 
     this.heroShell = this.container.closest('.hero');
-    this.renderer = initRenderer(this.container);
+    this.renderer = initRenderer(this.container, context);
     this.quality = detectRenderQuality(this.renderer);
     this._dprScale = 1;
     this._frameCarry = 0;
@@ -850,6 +850,10 @@ export class HeroScene {
     ink.uStrength.value = this.atSea ? .94 : .8 - closeRead * .54;
     ink.uEdgePreserve.value = this.atSea ? 0 : .72 + closeRead * .24;
     this.composer.render(deltaTime);
+    if (this.onFirstFrame) {
+      this.onFirstFrame();
+      this.onFirstFrame = null;
+    }
     this._publishTime(atm);
   };
 
