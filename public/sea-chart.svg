@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="1200" height="750">
+  <title>Little Pierre · Dither Studio, Hilt, Cortex, W3Plan, PapersPlease</title>
+  <defs>
+    <pattern id="soundings" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path fill="#9fe7d9" d="M0 0h2v2H0zM4 4h2v2H4z"/>
+    </pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 6 6 0" stroke="#705534" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="sea" width="160" height="100" patternUnits="userSpaceOnUse">
+      <path d="M2 14q6 6 12 0 6 6 12 0m70 60q6 6 12 0 6 6 12 0m-69-25h10m72-26h14" fill="none" stroke="#b1e0ce" stroke-width="2"/>
+    </pattern>
+    <path id="shore" d="M-78 22l8-24-6-10 23-10 6-21 22-6 9-13 18 9 14-3 16 12 28 3 5 19-9 7 23 15-8 26-19-1-7 13-18 13-17-4-20 11-17-14-15 5-7-14-23 1z"/>
+    <g id="land">
+      <use href="#shore" fill="#34898e" stroke="#89ccc0" stroke-width="1.5" transform="scale(1.36)"/>
+      <use href="#shore" fill="url(#soundings)" transform="scale(1.34)"/>
+      <use href="#shore" fill="#15687b" stroke="#a0d7be" transform="scale(1.15)"/>
+      <use href="#shore" fill="#e7ae63" stroke="#ffe6ae" stroke-width="4"/>
+      <use href="#shore" fill="url(#hatch)" transform="scale(.95)"/>
+      <use href="#shore" fill="#789d75" stroke="#fff2c6" stroke-width="2" transform="translate(-4 -5) scale(.78)"/>
+      <use href="#shore" fill="#214f50" transform="translate(-6 -4) scale(.49)"/>
+      <path fill="#ffda8b" d="m-101 14 8-8 5 6-8 8zm173 33 6-6 8 8-5 5z"/>
+    </g>
+    <g id="rose" fill="#ffdc9b" stroke="#ffdc9b">
+      <circle fill="none" r="57" stroke-dasharray="2 5.46" stroke-width="5"/>
+      <circle fill="none" r="46"/>
+      <path d="m-40-40 40 29 40-29-29 40 29 40-40-29-40 29 29-40z" fill="#145366"/>
+      <path d="M0-76 10-10 68 0 10 10 0 68-10 10-68 0-10-10Z"/>
+      <path fill="#062737" d="M0 0v-76l10 66L0 0h68L10 10 0 0v68l-10-58L0 0h-68l58-10Z"/>
+      <circle r="5"/>
+    </g>
+  </defs>
+  <path fill="#115468" d="M0 0h800v500H0z"/>
+  <path fill="#0a4058" d="M0 132Q134 34 251 93T543 67 800 87V390Q649 516 465 420T143 433L0 394Z"/>
+  <path fill="url(#soundings)" opacity=".2" d="M0 0h800v500H0z"/>
+  <path fill="url(#sea)" opacity=".45" d="M0 0h800v500H0z"/>
+  <g fill="none" stroke="#a9dace" opacity=".58">
+    <path d="M0 341Q77 325 90 285C152 224 242 328 292 276S316 184 269 121Q216 49 311 0M528 500Q439 450 495 385C631 213 408 302 534 164Q603 96 524 0"/>
+    <path d="M0 328Q69 312 78 279C152 204 237 314 282 268S298 177 255 128Q203 60 288 0M507 500Q425 449 483 378C612 218 396 294 520 158Q586 96 506 0"/>
+  </g>
+  <use href="#rose" x="400" y="252"/>
+  <g stroke="#ffdc9b" fill="none">
+    <path d="M14 14H786V486H14Z"/>
+    <path d="M20 20H780V480H20Z" stroke-dasharray="1 9" stroke-width="5"/>
+  </g>
+  <use href="#land" transform="translate(144 150) rotate(-21)"/>
+  <use href="#land" transform="translate(400 100) scale(.98 .85) rotate(8)"/>
+  <use href="#land" transform="translate(656 150) rotate(48) scale(1.08 .98)"/>
+  <use href="#land" transform="translate(600 360) rotate(166) scale(1.17 1)"/>
+  <use href="#land" transform="translate(200 360) rotate(-145) scale(1.1 1.08)"/>
+  <path d="M144 150Q222 23 400 100T656 150C795 228 730 348 600 360S326 471 200 360" fill="none" stroke="#fff5ce" stroke-width="5" stroke-dasharray="7 11" stroke-linecap="round"/>
+  <g fill="#082e3e" stroke="#fff4ce" stroke-width="4">
+    <circle cx="144" cy="150" r="29"/><circle cx="400" cy="100" r="29"/><circle cx="656" cy="150" r="29"/>
+    <circle cx="600" cy="360" r="29"/><circle cx="200" cy="360" r="29"/>
+  </g>
+  <g font-family="monospace" font-size="29" font-weight="bold" text-anchor="middle" fill="#fff4ce">
+    <text x="144" y="160">01</text><text x="400" y="110">02</text><text x="656" y="160">03</text>
+    <text x="600" y="370">04</text><text x="200" y="370">05</text>
+  </g>
+</svg>

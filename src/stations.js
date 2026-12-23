@@ -11,7 +11,7 @@ export function mountPrintStudio(host, t, signal) {
     { id: 'ascii', label: 'ASCII', text: true },
   ];
   host.innerHTML = `<div class="tour">
-    <small>${t('Press · Postcard', 'Drukpers · Postkaart', 'Druckpresse · Postkarte')}</small>
+    <small>${t('Press · Sea chart', 'Drukpers · Zeekaart', 'Druckpresse · Seekarte')}</small>
     ${algos.map((a, i) => `<button type="button" data-algo="${a.id}" aria-pressed="${i === 0}">${a.label}</button>`).join('')}
     <button type="button" class="tour__save" data-save-print>${t('Save print to workshop ↓', 'Bewaar afdruk in werkplaats ↓', 'Druck in Werkstatt sichern ↓')}</button>
     <a target="_blank" rel="noopener" href="${htmlUrl(links.dither)}">${t('Open studio', 'Open studio', 'Studio öffnen')} ↗</a>
@@ -45,7 +45,7 @@ export function mountPrintStudio(host, t, signal) {
     () => {
       studio = frame.contentDocument?.defaultView?.__dither || null;
       if (!studio) return;
-      studio.loadDataURL('/postcard.png', 'Thijn · Postcard');
+      studio.loadDataURL('/sea-chart.svg', 'Thijn · Sea chart');
       controls.forEach((btn) => { btn.disabled = false; });
     },
     { signal },

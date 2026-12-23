@@ -164,10 +164,10 @@ export function ending(lang) {
 
       <div class="keepsake__takehome">
         <h3>${t('Take the workshop home.', 'Neem de werkplaats mee naar huis.', 'Nimm die Werkstatt mit nach Hause.')}</h3>
-        <div class="postcard">
-          <img loading="lazy" src="/postcard.png" alt="" />
-          <img loading="lazy" src="/Little%20Pierre/mascot-sleeping.png" alt="Little Pierre" />
-        </div>
+        <nav class="log-chart" aria-label="${t('Island log', 'Eilandlogboek', 'Insellogbuch')}">
+          <img loading="lazy" src="/sea-chart.svg" width="800" height="500" alt="" />
+          ${projects.map(([slug, name]) => `<a data-log-stop="${slug}" href="/work/${slug}/" aria-label="${name}" title="${name}"></a>`).join('\n          ')}
+        </nav>
         <ul class="workshop-manifest" data-workshop-manifest></ul>
         <div class="keepsake__actions">
           <button type="button" class="btn btn--primary" data-workshop-download>${t('Take your files home ↓', 'Neem je bestanden mee naar huis ↓', 'Dateien mit nach Hause nehmen ↓')}</button>

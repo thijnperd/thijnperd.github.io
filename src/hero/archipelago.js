@@ -440,7 +440,7 @@ export function createArchipelago(scene, water,renderer){
         projected.applyMatrix4(world.matrix).project(camera);
         const x = (50 + 50 * projected.x).toFixed(2) + '%';
         const y = (50 - 50 * projected.y).toFixed(2) + '%';
-        if (labels[i].style.left !== x) labels[i].style.left = x;
+        if (labels[i].style.getPropertyValue('--port-x') !== x) labels[i].style.setProperty('--port-x', x);
         if (labels[i].style.top !== y) labels[i].style.top = y;
       }
     });

@@ -357,9 +357,8 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                   the fill-rate budget allows, the composer first renders the tiny buffer at twice
                   its size so the pass gets cleaner colour samples than one texel per cell. The
                   result is not a smooth scene with a pattern on top: it is a printed map, with a
-                  4×4 Bayer sunset drying on a line on the first island, a hard pixel edge and a
-                  postcard that curls off the desk toward the camera as the pier shrinks away
-                  (<code>src/hero/print.js</code>). The grid switch happens once when the story
+                  4×4 Bayer sunset drying on a line on the first island, and a hard pixel edge.
+                  The grid switch happens once when the story
                   crosses the threshold, so the Bayer pattern never crawls while the camera
                   travels.
                 </p>
@@ -503,9 +502,8 @@ vec3 finalColor = mix(quantized, color, detailMask * 0.62);</code></pre>
                   <code>src/hero/renderer.js</code>, the palette in
                   <code>src/hero/atmosphere.js</code>, and the order of passes and grid sizing in
                   <code>src/hero/HeroScene.js</code>. The five islands and the route are in
-                  <code>src/hero/archipelago.js</code>, the chart scroll in
-                  <code>src/hero/voyage.js</code>, and the travelling postcard in
-                  <code>src/hero/print.js</code>. The
+                  <code>src/hero/archipelago.js</code> and the chart scroll in
+                  <code>src/hero/voyage.js</code>. The
                   <a data-link="portfolioRepo" href="https://github.com/thijnperd/thijnperd.github.io" target="_blank" rel="noopener noreferrer">source for the site</a>
                   is on GitHub.
                 </p>

@@ -51,7 +51,7 @@ export function recordGithubClick() {
 let savedPrint = null;
 try {
   savedPrint = JSON.parse(sessionStorage.getItem(SESSION_KEY))?.savedPrint ?? null;
-} catch { /* use the default postcard */ }
+} catch { /* use the default sea chart */ }
 
 export function saveDitherPrint({ dataUrl, algorithm, palette, settings } = {}) {
   if (!dataUrl) return;
@@ -379,7 +379,7 @@ Packaged locally in your browser at ${clockText} (${phase}). No account, no serv
 
 - Case studies opened on this browser: ${visitedLine}
 - GitHub link clicks: ${summary.githubClicks}
-- Custom Dither Studio print: ${summary.savedPrint ? `yes (${summary.savedPrint.algorithm})` : 'default postcard included'}
+- Custom Dither Studio print: ${summary.savedPrint ? `yes (${summary.savedPrint.algorithm})` : 'default sea chart included'}
 - Notebook sketch included: ${strokes.length ? `yes (${strokes.length} strokes)` : 'not drawn yet — open the notebook on the desk to draw one'}
 - 3D Printable Little Pierre STL (29 MB, linked separately to keep this zip light): ${links.site}/Little%20Pierre/3D/Little-Pierre-Sitting-v3.stl
 
@@ -427,9 +427,9 @@ Everything you made here is yours to keep.
   let printBytes = summary.savedPrint?.dataUrl ? dataUrlToBytes(summary.savedPrint.dataUrl) : null;
   let printFilename = 'my-print.png';
   if (!printBytes) {
-    printFilename = 'postcard.png';
+    printFilename = 'sea-chart.svg';
     try {
-      const resp = await fetch('/postcard.png');
+      const resp = await fetch('/sea-chart.svg');
       if (resp.ok) printBytes = new Uint8Array(await resp.arrayBuffer());
     } catch {
       printBytes = null;

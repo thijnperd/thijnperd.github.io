@@ -1,5 +1,4 @@
 import { createArchipelago } from './archipelago.js';
-import { createPrint } from './print.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -237,7 +236,6 @@ export class HeroScene {
     });
     this.workstation.interact.reducedMotion = this.reducedMotion;
     this.scene.add(this.workstation.group);
-    this.print = createPrint(this.scene,this.workstation.group);
 
     this.workstation.terminal.texture.anisotropy = maxAnisotropy;
 
@@ -786,7 +784,6 @@ export class HeroScene {
     this.scene.fog.density = THREE.MathUtils.lerp(.025 + .033 * atm.night, .008, this.storyZoom);
     this.ripple.uniforms.uVoyage.value = THREE.MathUtils.smoothstep(this.storyZoom,.4025,.97);
     this.contactShadow.mesh.visible = this.workstation.group.visible;
-    this.print.update(this.camera,this.storyZoom);
 
     updateCelestialSystem(
       this.celestial,
@@ -841,7 +838,7 @@ export class HeroScene {
       updateContactShadow(this.contactShadow, atm, this.celestial, this.workstation);
     }
 
-    // Switch grids under the turning postcard. Keep them fixed through
+    // Switch grids when leaving the pier. Keep them fixed through
     // every crossing so the Bayer pattern never crawls during a zoom.
     if (this.atSea !== (this.storyZoom >= .4025)) this._sizeScene();
     const ink = this.ditherPass.uniforms;

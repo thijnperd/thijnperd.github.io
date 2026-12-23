@@ -411,6 +411,7 @@ function mountPierreTurntable(signal) {
 }
 
 function mountTakeHome(t, signal) {
+  const logStops = document.querySelectorAll('[data-log-stop]');
   const manifests = [...document.querySelectorAll('[data-workshop-manifest]')];
   const downloadBtns = [...document.querySelectorAll('[data-workshop-download]')];
   const statuses = [...document.querySelectorAll('[data-workshop-status]')];
@@ -418,11 +419,17 @@ function mountTakeHome(t, signal) {
 
   const renderManifest = () => {
     const s = getWorkshopSummary();
+    for (const stop of logStops) {
+      const opened = s.studies.includes(stop.dataset.logStop);
+      stop.classList.toggle('is-opened', opened);
+      const label = stop.title + (opened ? t(' · Opened', ' · Geopend', ' · Geöffnet') : '');
+      stop.setAttribute('aria-label', label);
+    }
     for (const ul of manifests) {
       ul.innerHTML = `
         <li><span>${t('Case studies opened', 'Geopende casestudy’s', 'Geöffnete Fallstudien')}</span><strong>${s.studies.length} / ${projects.length}</strong></li>
         <li><span>${t('GitHub link clicks', 'Klikken op GitHub-links', 'Klicks auf GitHub-Links')}</span><strong>${s.githubClicks}</strong></li>
-        <li><span>${t('Dither Studio print', 'Dither Studio-afdruk', 'Dither-Studio-Druck')}</span><strong>${s.savedPrint ? s.savedPrint.algorithm : t('Postcard', 'Postkaart', 'Postkarte')}</strong></li>
+        <li><span>${t('Dither Studio print', 'Dither Studio-afdruk', 'Dither-Studio-Druck')}</span><strong>${s.savedPrint ? s.savedPrint.algorithm : t('Sea chart', 'Zeekaart', 'Seekarte')}</strong></li>
         <li><span>${t('Notebook sketch', 'Notitieboekschets', 'Notizbuch-Skizze')}</span><strong>${s.hasSketch ? `${s.sketchStrokes} ${t('strokes', 'lijnen', 'Striche')}` : t('Optional', 'Optioneel', 'Optional')}</strong></li>
         <li><span>${t('Plain files', 'Platte bestanden', 'Klartext-Dateien')}</span><strong>${s.noteCount} .md + Bayer HTML</strong></li>
       `;
@@ -492,7 +499,7 @@ export function mountWorkshop(signal) {
       ? go('/#island-' + study, t('Back to the island', 'Terug naar het eiland', 'Zurück zur Insel'))
       : go('/#map', t('Island map', 'Eilandkaart', 'Inselkarte'));
     const thumb = new Image();
-    thumb.src = '/postcard.png';
+    thumb.src = '/sea-chart.svg';
     thumb.alt = '';
     back.prepend(thumb);
     go('/#work', t('Selected work', 'Geselecteerd werk', 'Ausgewählte Projekte'));

@@ -1,5 +1,7 @@
 /* One sticky canvas. The chart and each stop are real, linkable sections. */
+html:has(body[data-i18n-page="home"]) { overscroll-behavior-x: none; }
 .passage {
+  overflow-x: clip;
   --sail: 0;
   --arrival: 0;
   position: relative;
@@ -69,8 +71,8 @@
   gap: 1.25rem;
   padding: var(--pad) var(--pad) 10svh;
   background:
-    linear-gradient(#062737bd, transparent 22%, transparent 36%, #062737 71%),
-    url('/postcard.png') 48% top / auto 72% no-repeat;
+    linear-gradient(#062737d9 12%, transparent 30%, transparent 36%, #062737 71%),
+    url('/sea-chart.svg') 50% top / auto 72% no-repeat;
 }
 .work-index__cover h2 {
   font: 500 clamp(3rem, 5.1vw, 7rem)/.98 var(--display-name);
@@ -140,7 +142,7 @@ html:is([lang="de"], [lang="nl"]) .work-index__cover h2 { font-size: clamp(2rem,
     gap: .5rem;
     padding-block: 1rem 1.5rem;
     align-items: end;
-    background: linear-gradient(90deg, #062737 5%, #062737cf 45%, #06273744), url('/postcard.png') right 62% / 78% auto no-repeat;
+    background: linear-gradient(90deg, #062737 5%, #062737cf 45%, #06273744), url('/sea-chart.svg') right 62% / 78% auto no-repeat;
   }
   .work-index__cover h2 { font-size: clamp(2rem, 6vw, 3.8rem); grid-column: 1 / -1; }
   .work-index__cover a { font-size: .8rem; align-self: center; }
@@ -205,6 +207,12 @@ html:is([lang="de"], [lang="nl"]) .work-index__cover h2 { font-size: clamp(2rem,
   justify-content: center;
   width: 20%;
   height: 21%;
+}
+/* The camera projects the outer berths beyond the viewport as the map
+   fades. Keep the entire tap area and its label inside the chart. */
+html.has-webgl .port {
+  --edge: max(10%, 5.5rem);
+  left: clamp(var(--edge), var(--port-x, 50%), 100% - var(--edge));
 }
 .port span { transform: translateY(75%); }
 .port:focus-visible { outline: none; }
@@ -312,6 +320,7 @@ html:not(.has-webgl) .logbook__study img { width: min(80vw,36rem); }
   .destinations { display: inline-flex; gap: .78rem; margin: 0 0 0 .78rem; }
   .logbook__next { display: block; width: fit-content; }
   .port { width: 37%; height: 17%; }
+  html.has-webgl .port { --edge: max(18.5%, 4.5rem); }
   html:not(.has-webgl) .waters {
     width: min(100%, 60svh);
     height: min(87%, 200vw);
@@ -366,9 +375,34 @@ html:not(.has-webgl) .logbook__study img { width: min(80vw,36rem); }
 }
 
 .keepsake{border-top:1px solid var(--line)}
-.postcard{position:relative;transform:rotate(3deg);border:1vw solid #fff9eb;box-shadow:0 18px 34px -15px #101e2440;background:#192035}
-.postcard img:first-child{width:100%;display:block;max-height:60vh;object-fit:contain}
-.postcard img+img{position:absolute;width:30%;right:2%;bottom:-12%;transform:rotate(-5deg)}
+/* The five printed numbers are also links. Their centres follow sea-chart.svg. */
+.log-chart { position: relative; width: min(100%, 24rem); }
+.log-chart img { width: 100%; height: auto; }
+.keepsake .log-chart a {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: #062737;
+  text-decoration: none;
+}
+.log-chart a:nth-of-type(1) { left: 18%; top: 30%; }
+.log-chart a:nth-of-type(2) { left: 50%; top: 20%; }
+.log-chart a:nth-of-type(3) { left: 82%; top: 30%; }
+.log-chart a:nth-of-type(4) { left: 75%; top: 72%; }
+.log-chart a:nth-of-type(5) { left: 25%; top: 72%; }
+.keepsake .log-chart a:is(:hover, :focus-visible) { outline: 2px solid #fff9eb; }
+.log-chart a.is-opened::after {
+  content: "✓";
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  width: 1.2rem;
+  background: #ffda8b;
+  font: bold .9rem/1.2rem var(--sans);
+  text-align: center;
+}
 #experiments .archive{margin-top:0}
 #experiments .archive__row:hover{background:var(--surface)}
 #experiments .archive__row:hover .archive__name{color:var(--accent)}
