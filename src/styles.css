@@ -924,6 +924,14 @@ html[data-scheme="night"] .sound-btn {
   padding-left: clamp(3.25rem, 7vw, 7rem);
 }
 
+.hero__bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+  min-inline-size: 0;
+}
+
 .scroll-cue {
   display: inline-flex;
   align-items: center;
@@ -956,6 +964,19 @@ html[data-scheme="night"] .sound-btn {
   width: 4px;
   height: 4px;
   background: var(--accent);
+}
+
+.hero__github {
+  pointer-events: auto;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: color 180ms var(--ease-out);
+}
+
+.hero__github:hover {
+  color: var(--accent);
 }
 
 .hero__hint {

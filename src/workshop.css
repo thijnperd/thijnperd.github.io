@@ -144,7 +144,18 @@ html:is([lang="de"], [lang="nl"]) .work-index__cover h2 { font-size: clamp(2rem,
     align-items: end;
     background: linear-gradient(90deg, #062737 5%, #062737cf 45%, #06273744), url('/sea-chart.svg') right 62% / 78% auto no-repeat;
   }
-  .work-index__cover h2 { font-size: clamp(2rem, 6vw, 3.8rem); grid-column: 1 / -1; }
+  .work-index__cover h2 { font-size: clamp(2rem, 6vw, 3.8rem); grid-column: 1 / -1; position: relative; z-index: 1; }
+  .work-index__cover h2::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -.14em;
+    bottom: -.14em;
+    left: 50%;
+    width: 100vw;
+    background: #062737;
+    transform: translateX(-50%);
+  }
   .work-index__cover a { font-size: .8rem; align-self: center; }
   .work-index__cover a:first-child { margin-bottom: 0; }
   .work-index__cover a:last-child { grid-column: 2; grid-row: 1; background: #062737; padding-inline: .6rem; }
@@ -376,6 +387,9 @@ html:not(.has-webgl) .logbook__study img { width: min(80vw,36rem); }
 
 .keepsake{border-top:1px solid var(--line)}
 /* The five printed numbers are also links. Their centres follow sea-chart.svg. */
+.keepsake__chart { display: flex; align-items: flex-end; gap: clamp(.65rem, 1.4vw, 1.25rem); min-width: 0; }
+.keepsake__chart .log-chart { flex: 1 1 24rem; width: auto; min-width: 0; max-width: 24rem; }
+.keepsake__chart-pierre { flex: none; width: clamp(3rem, 5vw, 4.75rem); height: auto; margin-bottom: .35rem; }
 .log-chart { position: relative; width: min(100%, 24rem); }
 .log-chart img { width: 100%; height: auto; }
 .keepsake .log-chart a {

@@ -184,10 +184,15 @@
           </div>
 
           <div class="hero__bottom">
-            <a class="scroll-cue" data-link="github" href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">
-              <span class="scroll-cue__line" aria-hidden="true"></span>
-              GitHub ↗
-            </a>
+            <div class="hero__bottom-links">
+              <a class="scroll-cue" href="#work">
+                <span class="scroll-cue__line" aria-hidden="true"></span>
+                <span data-i18n="home.scroll">Scroll</span>
+              </a>
+              <a class="hero__github" data-link="github" href="https://github.com/thijnperd" target="_blank" rel="noopener noreferrer">
+                GitHub ↗
+              </a>
+            </div>
             <p class="hero__hint" data-hero-hint>Drag the dial for sunset, dark mode &amp; project notes</p>
           </div>
         </div>
@@ -260,7 +265,7 @@
       <a class="work-entry" href="/nl/work/dither-studio/" aria-labelledby="entry-dither-studio" aria-describedby="note-dither-studio">
         <img src="/work/dither-720.jpg" alt="Dither Studio-editor met een geditherd kunstwerk op een donker canvas en bediening voor algoritme, palet en effecten in het linkerpaneel." loading="eager" decoding="async">
         <span id="entry-dither-studio" class="work-entry__name">Dither Studio<span class="visually-hidden"> · Casestudy</span></span>
-        <span id="note-dither-studio" class="work-entry__note"><span>Zelfstandig · v1.6.0</span> Dither foto’s en video offline op je computer of probeer de demo in de browser.</span>
+        <span id="note-dither-studio" class="work-entry__note"><span>Zelfstandig · v1.6.0 · Windows, macOS, Linux</span> Dither foto’s en video offline op je computer of probeer de demo in de browser.</span>
         <span class="work-entry__arrow" aria-hidden="true">→</span>
       </a>
       <a class="work-entry" href="/nl/work/hilt/" aria-labelledby="entry-hilt" aria-describedby="note-hilt">
@@ -645,14 +650,17 @@
 
       <div class="keepsake__takehome">
         <h3>Neem de werkplaats mee naar huis.</h3>
-        <nav class="log-chart" aria-label="Eilandlogboek">
-          <img loading="lazy" src="/sea-chart.svg" width="800" height="500" alt="" />
-          <a data-log-stop="dither-studio" href="/nl/work/dither-studio/" aria-label="Dither Studio" title="Dither Studio"></a>
-          <a data-log-stop="hilt" href="/nl/work/hilt/" aria-label="Hilt" title="Hilt"></a>
-          <a data-log-stop="cortex" href="/nl/work/cortex/" aria-label="Cortex" title="Cortex"></a>
-          <a data-log-stop="w3plan" href="/nl/work/w3plan/" aria-label="W3Plan" title="W3Plan"></a>
-          <a data-log-stop="papersplease" href="/nl/work/papersplease/" aria-label="PapersPlease" title="PapersPlease"></a>
-        </nav>
+        <div class="keepsake__chart">
+          <nav class="log-chart" aria-label="Eilandlogboek">
+            <img loading="lazy" src="/sea-chart.svg" width="800" height="500" alt="" />
+            <a data-log-stop="dither-studio" href="/nl/work/dither-studio/" aria-label="Dither Studio" title="Dither Studio"></a>
+            <a data-log-stop="hilt" href="/nl/work/hilt/" aria-label="Hilt" title="Hilt"></a>
+            <a data-log-stop="cortex" href="/nl/work/cortex/" aria-label="Cortex" title="Cortex"></a>
+            <a data-log-stop="w3plan" href="/nl/work/w3plan/" aria-label="W3Plan" title="W3Plan"></a>
+            <a data-log-stop="papersplease" href="/nl/work/papersplease/" aria-label="PapersPlease" title="PapersPlease"></a>
+          </nav>
+          <img class="keepsake__chart-pierre" loading="lazy" decoding="async" src="/Little%20Pierre/mascot-reading.png" width="413" height="512" alt="" />
+        </div>
         <ul class="workshop-manifest" data-workshop-manifest></ul>
         <div class="keepsake__actions">
           <button type="button" class="btn btn--primary" data-workshop-download>Neem je bestanden mee naar huis ↓</button>
