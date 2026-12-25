@@ -563,7 +563,7 @@ Language: nl
 [p] Een mascotte die op een landingspagina vriendelijk oogt, valt op een foutpagina vaak door de mand. Blije glimlachen naast een kapotte URL voelen al snel zelfgenoegzaam, dus werd Kleine Pierre eerst getest op het lastigste scherm: de `404`-pagina.
 [p] Omdat het gezicht alleen uit twee pillen en een boogje bestaat, dekken vijf uitdrukkingen de hele site zonder het lichaam opnieuw te tekenen. Door pilhoogte, kromming of hoek te variëren ontstaan `hello` (open pillen), `happy` (opwaartse boogjes), `confused` (één dichtgeknepen oog onder een frons naast een groter open oog), `cool` (donkere zonnebril) en `sleeping` (neerwaartse boogjes en zwevende Z's).
 [p] Op `404.html` zet `src/notfound.js` de `confused`-sprite links op het toneel (grofweg op `27%` op desktop, `28%` in staand formaat), schuin omhoog kijkend naar een Bayer-geditherde `404` pal binnen zijn blikveld. Hij bekijkt de ontbrekende route samen met de bezoeker in plaats van een foutmelding toe te juichen.
-[caption] De vijf basisuitdrukkingen live gerenderd. Sleep de tijdschuif om de hele rij in real time van palet te zien wisselen.
+[caption] De vijf basisuitdrukkingen live gerenderd. Gebruik de tijdknop in de kop om door ochtendgloren, daglicht, schemering en middernacht te stappen en zie de hele rij in real time van palet wisselen.
 
 ### Section 5 — "Eén kobaltkanaal, vijf redactionele tinten"
 [h2] Eén kobaltkanaal, vijf redactionele tinten
@@ -577,11 +577,11 @@ Language: nl
 
 ### Section 6 — "Van 2D-cameo naar 3D-knuffel op het bureau"
 [h2] Van 2D-cameo naar 3D-knuffel op het bureau
-[p] Op het bureau in de hero verhuist Kleine Pierre van een 2D-sprite naar Three.js-geometrie via `createMascotPlush()` in `src/hero/workstation.js`. Een profiel van elf punten gedraaid met `LatheGeometry` (`28` radiale segmenten, `0.285` eenheden hoog en `-0.06` radialen achterover gekanteld) geeft hem exact hetzelfde silhouet als de 2D-tekeningen, samen met twee `CapsuleGeometry`-voetjes op het eiken blad.
-[p] Zijn oppervlak gebruikt een matte `MeshPhongMaterial` (`shininess: 18`) waarvan lichaams-, glans- en mondkleur continu meebewegen langs een negen-staps `MASCOT_TOD_STOPS`-verloop op de dagklok, zodat de 3D-knuffel en de 2D Bayer-cameo's verderop op de pagina altijd hetzelfde licht vangen.
-[p] Vijf verwisselbare 3D-gezichtsgroepen — `faceSmile`, `faceHappy`, `faceConfused`, `faceSleepy` en `faceCool` — sluiten strak aan op de voorkant van de capsule. Klikken op het figuurtje, of `pierre` typen in de laptopterminal, geeft een gedempte indruk-en-uitrek-wiebel en kiest willekeurig een andere uitdrukking.
+[p] Op het bureau in de hero verhuist Kleine Pierre van een 2D-sprite naar Three.js-geometrie via `createMascotPlush()` in `src/hero/workstation.js`, dat de rig uit `makePierre()` in `src/pierre/pierre.js` monteert. Een profiel van 97 punten, gedraaid met `LatheGeometry` (`96` radiale segmenten), geeft hem een zachte, licht vierkante capsule. Zijn ogen zijn twee `CapsuleGeometry`-pillen in donkerdere kobaltranden, zijn mond is een gebogen `ShapeGeometry`-glimlach met een klein tongetje, en zijn twee laarsjes zijn gedraaid uit een `CatmullRomCurve3`-curve van zool tot heup.
+[p] Het lichaam en de laarsjes delen één vast kobaltblauw `MeshStandardMaterial` (`#3989dc`, `roughness: 0.52`); de witte ogen gebruiken `roughness: 0.38`. Anders dan de 2D Bayer-cameo's gebruikt de 3D-knuffel geen tijd-van-de-dag-verloop. Hij blijft in elk licht hetzelfde kobaltblauw, terwijl de zon, lucht en lampen van de bureauscène hem van dageraad tot middernacht beschijnen.
+[p] Eén functie, `pose()`, stuurt de rig: standaard ademt en knippert hij, met een lichte hoofdzwaai, en kijkt hij `Curious` wanneer de aanwijzer op hem rust. Een klik op hem of `pierre` typen in de laptopterminal speelt de `Celebrate`-clip van 2,4 seconde: hij hupt, trapt één laarsje en landt terug in `Idle`. Met `prefers-reduced-motion` veroorzaakt een klik geen hup.
 [alt] Close-up van de 3D-knuffel van Kleine Pierre op het hero-bureau naast de laptop en het kopje, gerenderd door de 8×8 Bayer dither-pass van de scène.
-[caption] Kleine Pierre op het hero-bureau in `src/hero/workstation.js`: een elf-punts `LatheGeometry`-capsule met mat pluchen materiaal.
+[caption] Kleine Pierre op het hero-bureau: de `LatheGeometry`-capsule van 97 punten en de gedraaide laarsjes uit `src/pierre/pierre.js`, gemonteerd door `src/hero/workstation.js`.
 [alt] Het 404-scherm uit src/notfound.js met een verwarde Kleine Pierre links die schuin omhoog naar een Bayer-geditherde 404 kijkt.
 [caption] Het `404`-scherm in `src/notfound.js`: testen op het ergste geval zet de verwarde sprite naast de ontbrekende route in plaats van er vrolijk naar te zwaaien.
 
@@ -592,7 +592,7 @@ Language: nl
 [li] Laat ledematen weg die in de knoop raken. Zwevende rekwisieten en hoofddeksels maken negentien contexten helder zonder kleine sprites vol te proppen.
 [li] Ontwerp eerst het foutscherm. Test elke mascotte op een 404 of lege status voordat hij op een landingspagina komt.
 [li] Deel het palet van de pagina. Behandel karakterkleur als een kanaal dat het licht van de site volgt in plaats van ertegenin te gaan.
-[p] De 2D-pijplijn staat in `src/ui/ditherMascots.js` en `src/ui/mascotPalette.js`, de 3D-knuffel in `src/hero/workstation.js` en het 404-toneel in `src/notfound.js`. De dither-shader zelf wordt besproken in De hero is geditherd, niet vervaagd, en de bouwnotities van de site staan in het colofon.
+[p] De 2D-pijplijn staat in `src/ui/ditherMascots.js` en `src/ui/mascotPalette.js`, de 3D-knuffel in `src/pierre/pierre.js` en `src/hero/workstation.js` en het 404-toneel in `src/notfound.js`. De dither-shader zelf wordt besproken in De hero is geditherd, niet vervaagd, en de bouwnotities van de site staan in het colofon.
 
 ### Pager titles
 [pager] Platte bestanden, geen accounts

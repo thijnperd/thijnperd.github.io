@@ -344,7 +344,7 @@
                       <span class="pierre-specimen__label">sleeping</span>
                     </div>
                   </div>
-                  <figcaption>De vijf basisuitdrukkingen live gerenderd. Sleep de tijdschuif om de hele rij in real time van palet te zien wisselen.</figcaption>
+                  <figcaption>De vijf basisuitdrukkingen live gerenderd. Gebruik de tijdknop in de kop om door ochtendgloren, daglicht, schemering en middernacht te stappen en zie de hele rij in real time van palet wisselen.</figcaption>
                 </figure>
               </div>
             </section>
@@ -391,9 +391,9 @@
                 <h2 class="case-section__title">Van 2D-cameo naar 3D-knuffel op het bureau</h2>
               </div>
               <div class="case-section__content">
-                <p>Op het bureau in de hero verhuist Kleine Pierre van een 2D-sprite naar Three.js-geometrie via <code>createMascotPlush()</code> in <code>src/hero/workstation.js</code>. Een profiel van elf punten gedraaid met <code>LatheGeometry</code> (<code>28</code> radiale segmenten, <code>0.285</code> eenheden hoog en <code>-0.06</code> radialen achterover gekanteld) geeft hem exact hetzelfde silhouet als de 2D-tekeningen, samen met twee <code>CapsuleGeometry</code>-voetjes op het eiken blad.</p>
-                <p>Zijn oppervlak gebruikt een matte <code>MeshPhongMaterial</code> (<code>shininess: 18</code>) waarvan lichaams-, glans- en mondkleur continu meebewegen langs een negen-staps <code>MASCOT_TOD_STOPS</code>-verloop op de dagklok, zodat de 3D-knuffel en de 2D Bayer-cameo's verderop op de pagina altijd hetzelfde licht vangen.</p>
-                <p>Vijf verwisselbare 3D-gezichtsgroepen — <code>faceSmile</code>, <code>faceHappy</code>, <code>faceConfused</code>, <code>faceSleepy</code> en <code>faceCool</code> — sluiten strak aan op de voorkant van de capsule. Klikken op het figuurtje, of <code>pierre</code> typen in de laptopterminal, geeft een gedempte indruk-en-uitrek-wiebel en kiest willekeurig een andere uitdrukking.</p>
+                <p>Op het bureau in de hero verhuist Kleine Pierre van een 2D-sprite naar Three.js-geometrie via <code>createMascotPlush()</code> in <code>src/hero/workstation.js</code>, dat de rig uit <code>makePierre()</code> in <code>src/pierre/pierre.js</code> monteert. Een profiel van 97 punten, gedraaid met <code>LatheGeometry</code> (<code>96</code> radiale segmenten), geeft hem een zachte, licht vierkante capsule. Zijn ogen zijn twee <code>CapsuleGeometry</code>-pillen in donkerdere kobaltranden, zijn mond is een gebogen <code>ShapeGeometry</code>-glimlach met een klein tongetje, en zijn twee laarsjes zijn gedraaid uit een <code>CatmullRomCurve3</code>-curve van zool tot heup.</p>
+                <p>Het lichaam en de laarsjes delen één vast kobaltblauw <code>MeshStandardMaterial</code> (<code>#3989dc</code>, <code>roughness: 0.52</code>); de witte ogen gebruiken <code>roughness: 0.38</code>. Anders dan de 2D Bayer-cameo's gebruikt de 3D-knuffel geen tijd-van-de-dag-verloop. Hij blijft in elk licht hetzelfde kobaltblauw, terwijl de zon, lucht en lampen van de bureauscène hem van dageraad tot middernacht beschijnen.</p>
+                <p>Eén functie, <code>pose()</code>, stuurt de rig: standaard ademt en knippert hij, met een lichte hoofdzwaai, en kijkt hij <code>Curious</code> wanneer de aanwijzer op hem rust. Een klik op hem of <code>pierre</code> typen in de laptopterminal speelt de <code>Celebrate</code>-clip van 2,4 seconde: hij hupt, trapt één laarsje en landt terug in <code>Idle</code>. Met <code>prefers-reduced-motion</code> veroorzaakt een klik geen hup.</p>
 
                 <div class="case-gallery">
                   <figure class="article__figure">
@@ -405,7 +405,7 @@
                       decoding="async"
                       alt="Close-up van de 3D-knuffel van Kleine Pierre op het hero-bureau naast de laptop en het kopje, gerenderd door de 8×8 Bayer dither-pass van de scène."
                     />
-                    <figcaption>Kleine Pierre op het hero-bureau in <code>src/hero/workstation.js</code>: een elf-punts <code>LatheGeometry</code>-capsule met mat pluchen materiaal.</figcaption>
+                    <figcaption>Kleine Pierre op het hero-bureau: de <code>LatheGeometry</code>-capsule van 97 punten en de gedraaide laarsjes uit <code>src/pierre/pierre.js</code>, gemonteerd door <code>src/hero/workstation.js</code>.</figcaption>
                   </figure>
 
                   <figure class="article__figure">
@@ -435,7 +435,7 @@
                   <li><strong>Ontwerp eerst het foutscherm.</strong> Test elke mascotte op een 404 of lege status voordat hij op een landingspagina komt.</li>
                   <li><strong>Deel het palet van de pagina.</strong> Behandel karakterkleur als een kanaal dat het licht van de site volgt in plaats van ertegenin te gaan.</li>
                 </ul>
-                <p>De 2D-pijplijn staat in <code>src/ui/ditherMascots.js</code> en <code>src/ui/mascotPalette.js</code>, de 3D-knuffel in <code>src/hero/workstation.js</code> en het 404-toneel in <code>src/notfound.js</code>. De dither-shader zelf wordt besproken in <a href="/nl/writing/dithering-the-hero/">De hero is geditherd, niet vervaagd</a>, en de bouwnotities van de site staan in <a href="/colophon/">het colofon</a>.</p>
+                <p>De 2D-pijplijn staat in <code>src/ui/ditherMascots.js</code> en <code>src/ui/mascotPalette.js</code>, de 3D-knuffel in <code>src/pierre/pierre.js</code> en <code>src/hero/workstation.js</code> en het 404-toneel in <code>src/notfound.js</code>. De dither-shader zelf wordt besproken in <a href="/nl/writing/dithering-the-hero/">De hero is geditherd, niet vervaagd</a>, en de bouwnotities van de site staan in <a href="/colophon/">het colofon</a>.</p>
               </div>
             </section>
           </div>

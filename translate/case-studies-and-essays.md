@@ -590,7 +590,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [p] A mascot that looks pleasant on a landing page often fails on an error screen. Cheery smiles next to a broken URL read as smug, so Little Pierre was tested on the worst-case state first: the `404` page.
 [p] Because the face is only two pills and a small arc, five expressions cover the whole site without redrawing the body. Swapping pill height, curvature or angle gives `hello` (open pills), `happy` (upward arcs), `confused` (one squinting eye under a lowered brow beside a taller open eye), `cool` (dark sunglasses) and `sleeping` (downward arcs and floating Zs).
 [p] On `404.html`, `src/notfound.js` puts the `confused` sprite on the left side of the stage (roughly `27%` across on desktop, `28%` in portrait) looking directly up and right into a Bayer-dithered `404` positioned inside his eye-level cone. He inspects the missing route alongside the visitor instead of celebrating an error.
-[caption] The five core expressions rendered live. Drag the time-of-day dial to watch the entire row shift palette in real time.
+[caption] The five core expressions rendered live. Use the time-of-day button in the header to step through dawn, daylight, dusk and midnight, and watch the entire row shift palette in real time.
 
 ### Section 5 — "One cobalt channel, five editorial tones"
 [h2] One cobalt channel, five editorial tones
@@ -604,11 +604,11 @@ Return the file as it is (same markers) and it gets wired into the matching page
 
 ### Section 6 — "From 2D cameo to 3D desk plushie"
 [h2] From 2D cameo to 3D desk plushie
-[p] On the hero desk, Little Pierre moves from a 2D sprite into Three.js geometry via `createMascotPlush()` in `src/hero/workstation.js`. An 11-point profile revolved through `LatheGeometry` (`28` radial segments, `0.285` units tall, tilted back `-0.06` radians) gives him the exact same silhouette as the 2D illustrations, paired with two `CapsuleGeometry` feet resting on the oak desk.
-[p] His surface uses a matte `MeshPhongMaterial` (`shininess: 18`) whose body, specular and mouth colours sample the 9-stop `MASCOT_TOD_STOPS` ramp continuously with the atmosphere clock, so the 3D plushie and the 2D Bayer cameos below the fold always wear the same light.
-[p] Five swappable 3D face groups — `faceSmile`, `faceHappy`, `faceConfused`, `faceSleepy` and `faceCool` — sit flush against the front of the capsule. Clicking him on the desk, or typing `pierre` inside the laptop terminal, triggers a damped squash-and-stretch wobble and switches randomly to a new expression.
+[p] On the hero desk, Little Pierre moves from a 2D sprite into Three.js geometry via `createMascotPlush()` in `src/hero/workstation.js`, which mounts the rig from `makePierre()` in `src/pierre/pierre.js`. A 97-point profile revolved through `LatheGeometry` (`96` radial segments) gives him a soft, slightly squared capsule. His eyes are two `CapsuleGeometry` pills set in darker cobalt rims, his mouth is a curved `ShapeGeometry` smile with a small tongue, and his two boots are lathed from a `CatmullRomCurve3` sole-to-hip curve.
+[p] The body and boots share one fixed cobalt `MeshStandardMaterial` (`#3989dc`, `roughness: 0.52`); the white eyes use `roughness: 0.38`. Unlike the 2D Bayer cameos, the 3D plush does not sample a time-of-day ramp. He stays the same cobalt blue in every light, while the sun, sky and lamps of the desk scene shade him from dawn to midnight.
+[p] One `pose()` function drives the rig: idle breathing and blinks by default, with a small head sway, and a `Curious` look while the pointer rests on him. Clicking him on the desk, or typing `pierre` in the laptop terminal, plays the 2.4-second `Celebrate` clip: he hops, kicks a boot and lands back in `Idle`. With `prefers-reduced-motion`, clicks do not trigger the hop.
 [alt] Close-up of the 3D Little Pierre plushie sitting on the hero desk beside the laptop and mug, rendered through the scene's 8×8 Bayer dither pass.
-[caption] Little Pierre on the hero workstation in `src/hero/workstation.js`: 11-point `LatheGeometry` capsule and matte plush shader.
+[caption] Little Pierre on the hero workstation: the 97-point `LatheGeometry` capsule and lathed boots from `src/pierre/pierre.js`, mounted by `src/hero/workstation.js`.
 [alt] The 404 stage rendered by src/notfound.js showing confused Little Pierre on the left looking up-right at a Bayer-dithered 404.
 [caption] The `404` stage in `src/notfound.js`: worst-case testing puts the confused sprite beside the missing route rather than smiling at it.
 
@@ -619,7 +619,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [li] Drop limbs that tangle. Floating props and headwear identify nineteen contexts cleanly without turning small sprites into clutter.
 [li] Design the error state first. Test every mascot against a 404 or empty state before keeping it on a landing page.
 [li] Share the page's palette. Treat character colour as a channel that reads the site's light rather than fighting it.
-[p] The 2D pipeline lives in `src/ui/ditherMascots.js` and `src/ui/mascotPalette.js`, the 3D plushie in `src/hero/workstation.js`, and the 404 stage in `src/notfound.js`. The dithering shader itself is covered in The hero is dithered, not blurred, and the site build notes sit in the colophon.
+[p] The 2D pipeline lives in `src/ui/ditherMascots.js` and `src/ui/mascotPalette.js`, the 3D plushie in `src/pierre/pierre.js` and `src/hero/workstation.js`, and the 404 stage in `src/notfound.js`. The dithering shader itself is covered in The hero is dithered, not blurred, and the site build notes sit in the colophon.
 
 ### Pager titles
 [pager] Plain files, no accounts

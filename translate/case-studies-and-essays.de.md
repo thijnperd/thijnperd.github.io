@@ -563,7 +563,7 @@ Language: de
 [p] Ein Maskottchen, das auf einer Startseite freundlich wirkt, versagt oft auf einer Fehlerseite. Fröhliches Lächeln neben einer defekten URL wirkt überheblich, weshalb Little Pierre zuerst am ungünstigsten Zustand geprüft wurde: der `404`-Seite.
 [p] Weil das Gesicht nur aus zwei Pillen und einem kleinen Bogen besteht, decken fünf Ausdrücke die gesamte Website ab, ohne den Körper neu zu zeichnen. Durch Variation von Pillenhöhe, Krümmung oder Winkel entstehen `hello` (offene Pillen), `happy` (aufwärts gebogene Augen), `confused` (ein zusammengekniffenes Auge unter gesenkter Braue neben einem größeren offenen Auge), `cool` (dunkle Sonnenbrille) und `sleeping` (abwärts gebogene Lider und schwebende Zs).
 [p] Auf `404.html` setzt `src/notfound.js` das `confused`-Sprite links auf die Bühne (ungefähr bei `27%` auf dem Desktop, `28%` im Hochformat) mit Blick schräg nach rechts oben in eine Bayer-geditherte `404` direkt in seinem Sichtfeld. Die Figur prüft den fehlenden Pfad gemeinsam mit dem Besuch, statt einen Fehler zu feiern.
-[caption] Die fünf Kernausdrücke live gerendert. Zieht man am Tageszeit-Regler, wechselt die gesamte Reihe in Echtzeit die Palette.
+[caption] Die fünf Kernausdrücke live gerendert. Mit der Tageszeit-Schaltfläche in der Kopfzeile durch Morgengrauen, Tageslicht, Dämmerung und Mitternacht schalten; die gesamte Reihe wechselt in Echtzeit die Palette.
 
 ### Section 5 — "Ein Kobaltkanal, fünf redaktionelle Töne"
 [h2] Ein Kobaltkanal, fünf redaktionelle Töne
@@ -577,11 +577,11 @@ Language: de
 
 ### Section 6 — "Vom 2D-Cameo zur 3D-Schreibtischfigur"
 [h2] Vom 2D-Cameo zur 3D-Schreibtischfigur
-[p] Auf dem Schreibtisch im Hero wechselt Little Pierre über `createMascotPlush()` in `src/hero/workstation.js` von einem 2D-Sprite in Three.js-Geometrie. Ein elfpunktiges Profil, gedreht durch `LatheGeometry` (`28` radiale Segmente, `0.285` Einheiten hoch, um `-0.06` Radiant zurückgelehnt), ergibt exakt dieselbe Silhouette wie die 2D-Illustrationen, ergänzt um zwei `CapsuleGeometry`-Füßchen auf der Eichenplatte.
-[p] Die Oberfläche nutzt ein mattes `MeshPhongMaterial` (`shininess: 18`), dessen Körper-, Glanzlicht- und Mundfarbe fortlaufend über die neunstufige `MASCOT_TOD_STOPS`-Rampe der Tageszeituhr wandern, sodass die 3D-Figur und die 2D-Bayer-Cameos weiter unten immer dasselbe Licht tragen.
-[p] Fünf tauschbare 3D-Gesichtsgruppen — `faceSmile`, `faceHappy`, `faceConfused`, `faceSleepy` und `faceCool` — liegen bündig vorn auf der Kapsel. Ein Klick auf die Figur oder der Befehl `pierre` im Laptop-Terminal löst ein gedämpftes Squash-and-Stretch-Wackeln aus und wechselt zufällig zu einem anderen Ausdruck.
+[p] Auf dem Schreibtisch im Hero wechselt Little Pierre über `createMascotPlush()` in `src/hero/workstation.js`, das das Rig aus `makePierre()` in `src/pierre/pierre.js` montiert, von einem 2D-Sprite in Three.js-Geometrie. Ein Profil aus 97 Punkten, gedreht mit `LatheGeometry` (`96` radiale Segmente), ergibt eine weiche, leicht eckige Kapsel. Seine Augen sind zwei `CapsuleGeometry`-Pillen in dunkleren Kobalträndern, sein Mund ist ein gebogenes `ShapeGeometry`-Lächeln mit kleiner Zunge, und seine zwei Stiefel sind aus einer `CatmullRomCurve3`-Kurve von der Sohle bis zur Hüfte gedreht.
+[p] Körper und Stiefel teilen sich ein festes kobaltblaues `MeshStandardMaterial` (`#3989dc`, `roughness: 0.52`); die weißen Augen nutzen `roughness: 0.38`. Anders als die 2D-Bayer-Cameos tastet die 3D-Figur keine Tageszeit-Rampe ab. Sie bleibt in jedem Licht dasselbe Kobaltblau, während Sonne, Himmel und Lampen der Schreibtischszene sie von Morgengrauen bis Mitternacht beleuchten.
+[p] Eine einzige Funktion, `pose()`, lenkt das Rig: Standardmäßig atmet und blinzelt er mit leichtem Kopfschwung und blickt `Curious`, solange der Zeiger auf ihm ruht. Ein Klick auf ihn oder `pierre` im Laptop-Terminal spielt den 2,4 Sekunden langen `Celebrate`-Clip ab: Er hüpft, kickt einen Stiefel und landet zurück in `Idle`. Bei `prefers-reduced-motion` löst ein Klick keinen Hüpfer aus.
 [alt] Nahaufnahme der 3D-Figur von Little Pierre auf dem Hero-Schreibtisch neben Laptop und Becher, gerendert durch den 8×8-Bayer-Dither-Pass der Szene.
-[caption] Little Pierre auf der Hero-Arbeitsfläche in `src/hero/workstation.js`: elfpunktige `LatheGeometry`-Kapsel und mattes Plüsch-Shading.
+[caption] Little Pierre auf der Hero-Arbeitsfläche: die 97-Punkt-`LatheGeometry`-Kapsel und die gedrehten Stiefel aus `src/pierre/pierre.js`, montiert durch `src/hero/workstation.js`.
 [alt] Die von src/notfound.js gerenderte 404-Bühne mit dem ratlosen Little Pierre links, der schräg nach rechts oben auf eine Bayer-geditherte 404 blickt.
 [caption] Die `404`-Bühne in `src/notfound.js`: Der Worst-Case-Test stellt das ratlose Sprite neben die fehlende Route, statt sie anzulächeln.
 
@@ -592,7 +592,7 @@ Language: de
 [li] Verwickelnde Gliedmaßen weglassen. Schwebende Requisiten und Kopfbedeckungen markieren neunzehn Kontexte sauber, ohne kleine Sprites zu überladen.
 [li] Den Fehlerzustand zuerst entwerfen. Jedes Maskottchen gegen eine 404 oder einen leeren Zustand prüfen, bevor es auf eine Startseite darf.
 [li] Die Palette der Seite teilen. Charakterfarbe als Kanal behandeln, der das Licht der Website abliest statt dagegen anzukämpfen.
-[p] Die 2D-Pipeline liegt in `src/ui/ditherMascots.js` und `src/ui/mascotPalette.js`, die 3D-Figur in `src/hero/workstation.js` und die 404-Bühne in `src/notfound.js`. Der Dither-Shader selbst ist in Der Hero ist gedithert, nicht weichgezeichnet beschrieben, und die Bauhinweise finden sich über das Kolophon.
+[p] Die 2D-Pipeline liegt in `src/ui/ditherMascots.js` und `src/ui/mascotPalette.js`, die 3D-Figur in `src/pierre/pierre.js` und `src/hero/workstation.js` und die 404-Bühne in `src/notfound.js`. Der Dither-Shader selbst ist in Der Hero ist gedithert, nicht weichgezeichnet beschrieben, und die Bauhinweise finden sich über das Kolophon.
 
 ### Pager titles
 [pager] Einfache Dateien, keine Accounts

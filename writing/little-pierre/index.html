@@ -440,8 +440,9 @@
                     </div>
                   </div>
                   <figcaption>
-                    The five core expressions rendered live. Drag the time-of-day dial to watch the
-                    entire row shift palette in real time.
+                    The five core expressions rendered live. Use the time-of-day button in the
+                    header to step through dawn, daylight, dusk and midnight, and watch the entire
+                    row shift palette in real time.
                   </figcaption>
                 </figure>
               </div>
@@ -523,24 +524,29 @@
               <div class="case-section__content">
                 <p>
                   On the hero desk, Little Pierre moves from a 2D sprite into Three.js geometry via
-                  <code>createMascotPlush()</code> in <code>src/hero/workstation.js</code>. An
-                  11-point profile revolved through <code>LatheGeometry</code> (<code>28</code>
-                  radial segments, <code>0.285</code> units tall, tilted back <code>-0.06</code>
-                  radians) gives him the exact same silhouette as the 2D illustrations, paired with
-                  two <code>CapsuleGeometry</code> feet resting on the oak desk.
+                  <code>createMascotPlush()</code> in <code>src/hero/workstation.js</code>, which
+                  mounts the rig from <code>makePierre()</code> in
+                  <code>src/pierre/pierre.js</code>. A 97-point profile revolved through
+                  <code>LatheGeometry</code> (<code>96</code> radial segments) gives him a soft,
+                  slightly squared capsule. His eyes are two <code>CapsuleGeometry</code> pills set
+                  in darker cobalt rims, his mouth is a curved <code>ShapeGeometry</code> smile
+                  with a small tongue, and his two boots are lathed from a
+                  <code>CatmullRomCurve3</code> sole-to-hip curve.
                 </p>
                 <p>
-                  His surface uses a matte <code>MeshPhongMaterial</code> (<code>shininess: 18</code>)
-                  whose body, specular and mouth colours sample the 9-stop
-                  <code>MASCOT_TOD_STOPS</code> ramp continuously with the atmosphere clock, so the
-                  3D plushie and the 2D Bayer cameos below the fold always wear the same light.
+                  The body and boots share one fixed cobalt <code>MeshStandardMaterial</code>
+                  (<code>#3989dc</code>, <code>roughness: 0.52</code>); the white eyes use
+                  <code>roughness: 0.38</code>. Unlike the 2D Bayer cameos, the 3D plush does not
+                  sample a time-of-day ramp. He stays the same cobalt blue in every light, while
+                  the sun, sky and lamps of the desk scene shade him from dawn to midnight.
                 </p>
                 <p>
-                  Five swappable 3D face groups — <code>faceSmile</code>, <code>faceHappy</code>,
-                  <code>faceConfused</code>, <code>faceSleepy</code> and <code>faceCool</code> — sit
-                  flush against the front of the capsule. Clicking him on the desk, or typing
-                  <code>pierre</code> inside the laptop terminal, triggers a damped
-                  squash-and-stretch wobble and switches randomly to a new expression.
+                  One <code>pose()</code> function drives the rig: idle breathing and blinks by
+                  default, with a small head sway, and a <code>Curious</code> look while the pointer
+                  rests on him. Clicking him on the desk, or typing <code>pierre</code> in the
+                  laptop terminal, plays the 2.4-second <code>Celebrate</code> clip: he hops, kicks
+                  a boot and lands back in <code>Idle</code>. With
+                  <code>prefers-reduced-motion</code>, clicks do not trigger the hop.
                 </p>
 
                 <div class="case-gallery">
@@ -554,8 +560,10 @@
                       alt="Close-up of the 3D Little Pierre plushie sitting on the hero desk beside the laptop and mug, rendered through the scene's 8×8 Bayer dither pass."
                     />
                     <figcaption>
-                      Little Pierre on the hero workstation in <code>src/hero/workstation.js</code>:
-                      11-point <code>LatheGeometry</code> capsule and matte plush shader.
+                      Little Pierre on the hero workstation: the 97-point
+                      <code>LatheGeometry</code> capsule and lathed boots from
+                      <code>src/pierre/pierre.js</code>, mounted by
+                      <code>src/hero/workstation.js</code>.
                     </figcaption>
                   </figure>
 
@@ -608,8 +616,9 @@
                 <p>
                   The 2D pipeline lives in <code>src/ui/ditherMascots.js</code> and
                   <code>src/ui/mascotPalette.js</code>, the 3D plushie in
-                  <code>src/hero/workstation.js</code>, and the 404 stage in
-                  <code>src/notfound.js</code>. The dithering shader itself is covered in
+                  <code>src/pierre/pierre.js</code> and <code>src/hero/workstation.js</code>, and
+                  the 404 stage in <code>src/notfound.js</code>. The dithering shader itself is
+                  covered in
                   <a href="/writing/dithering-the-hero/">The hero is dithered, not blurred</a>, and
                   the site build notes sit in <a href="/colophon/">the colophon</a>.
                 </p>
