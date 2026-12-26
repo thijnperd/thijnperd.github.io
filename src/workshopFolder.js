@@ -234,7 +234,11 @@ function offlinePocketHtml(summary, clockText, phase) {
   const projectRows = projects
     .map(([slug, name, repo, url]) => {
       const visited = summary.studies.includes(slug) ? ' (case study opened)' : '';
-      return `<li><strong>${name}</strong>${visited} — <a href="${htmlUrl(repo)}">${repo.replace('https://', '')}</a>${url ? ` · <a href="${htmlUrl(url)}">live</a>` : ''}</li>`;
+      const study = `${links.site}/work/${slug}/`;
+      const resources = [`<a href="${htmlUrl(study)}">Case study</a>`];
+      if (url) resources.push(`<a href="${htmlUrl(url)}">${slug === 'w3plan' ? 'Walkthrough' : 'Demo'}</a>`);
+      if (repo) resources.push(`<a href="${htmlUrl(repo)}">${slug === 'w3plan' ? 'Installers' : 'GitHub'}</a>`);
+      return `<li><strong>${name}</strong>${visited} — ${resources.join(' · ')}</li>`;
     })
     .join('\n      ');
 

@@ -3,7 +3,7 @@ import { htmlUrl, links } from '../links.js';
 
 export const projects = [
   ['dither-studio', 'Dither Studio', links.ditherRepo, links.dither],
-  ['hilt', 'Hilt', links.hiltRepo],
+  ['hilt', 'Hilt'],
   ['cortex', 'Cortex', links.cortexRepo, links.cortex],
   ['w3plan', 'W3Plan', links.w3planRepo, links.w3plan],
   ['papersplease', 'PapersPlease', links.papersRepo],
@@ -56,51 +56,83 @@ const previews = ['dither', 'hilt', 'cortex', 'w3plan', 'papers'];
 function screenshot(lang, i, loading = 'lazy') {
   const preview = previews[i];
   const altKey = 'slide' + preview[0].toUpperCase() + preview.slice(1) + 'Alt';
-  return `<img src="/work/${preview}-720.${i === 0 ? 'jpg' : 'webp'}" alt="${TRANSLATIONS[lang].home[altKey]}" loading="${loading}" decoding="async">`;
+  return `<img src="/work/${preview}-720.${i === 0 ? 'jpg' : 'webp'}" width="720" height="450" alt="${TRANSLATIONS[lang].home[altKey]}" loading="${loading}" decoding="async">`;
+}
+
+function projectLinks([slug, name, repo, url], lang, t) {
+  const { home } = TRANSLATIONS[lang];
+  const resource = (href, label) =>
+    `<a href="${htmlUrl(href)}" target="_blank" rel="noopener noreferrer">${label}<span class="visually-hidden"> · ${name}</span> <span aria-hidden="true">↗</span></a>`;
+
+  // Hilt is private. W3Plan publishes installers, not its source.
+  if (slug === 'hilt') {
+    return `<a href="/work/hilt/#rust-core">${t('Rust architecture', 'Rust-architectuur', 'Rust-Architektur')} <span aria-hidden="true">→</span></a>`;
+  }
+  const destinations = [];
+  if (url) destinations.push(resource(url, slug === 'w3plan' ? home.linkWalkthrough : home.linkLiveDemo));
+  if (repo) destinations.push(resource(repo, slug === 'w3plan' ? t('Installers', 'Installers', 'Installer') : 'GitHub'));
+  return destinations.join('\n          ');
 }
 
 function workIndex(lang, t, map) {
+  const { home, ui } = TRANSLATIONS[lang];
   const solo = t('Solo', 'Zelfstandig', 'Eigenprojekt');
   const withTeam = t('With', 'Met', 'Mit');
   const notes = {
-    'dither-studio': [solo + ' · v1.6.0 · Windows, macOS, Linux', t(
-      'Dither images and video offline on desktop or try the browser demo.',
-      'Dither foto’s en video offline op je computer of probeer de demo in de browser.',
-      'Bilder und Videos offline dithern oder die Browserdemo ausprobieren.')],
-    hilt: [withTeam + ' Yannis Raijmakers', t(
-      'Local-first study app in development. We check the Rust rewrite against 97 test cases.',
-      'Local-first studieapp in ontwikkeling. We toetsen de Rust-versie aan 97 testgevallen.',
-      'Lokale Lernapp in Entwicklung. Wir prüfen die Rust-Version mit 97 Testfällen.')],
-    cortex: [solo + ' · Windows &amp; macOS', t(
-      'Explore the links between Markdown notes in a 3D map of your files.',
-      'Verken verbanden tussen Markdown-notities op een 3D-kaart van je bestanden.',
-      'Verbindungen zwischen Markdown-Notizen auf einer 3D-Karte erkunden.')],
-    w3plan: [withTeam + ' Yannis &amp; Billie', t(
-      '8+ final-year students used our planner with 643 assessments preloaded.',
-      'Onze planner zette 643 PTA-onderdelen klaar voor 8+ examenleerlingen.',
-      'Unser Planer mit 643 Prüfungseinträgen half 8+ Schülern im Abschlussjahr.')],
-    papersplease: [solo + ' · Python', t(
-      'Search five research databases and inspect each match in the terminal.',
-      'Doorzoek vijf databanken en lees in de terminal waarom een artikel bij je vraag past.',
-      'Fünf Datenbanken durchsuchen und im Terminal sehen, warum ein Artikel passt.')],
+    'dither-studio': [solo, 'JavaScript · Canvas 2D · Electron', t(
+      'I built a photo and video editor with 52 dithering algorithms. The same engine runs in the browser and on desktop.',
+      'Ik bouwde een foto- en video-editor met 52 ditheralgoritmen. Dezelfde code draait in de browser en op de desktop.',
+      'Mein Bild- und Videoeditor bietet 52 Dither-Algorithmen. Dieselbe Engine läuft im Browser und auf dem Desktop.')],
+    hilt: [withTeam + ' Yannis Raijmakers', 'Rust · SwiftUI · Dioxus', t(
+      'We’re building a study app for desktop and mobile. We test our Rust rewrite against the TypeScript original in 97 scenarios.',
+      'We bouwen een studieapp voor desktop en mobiel. We vergelijken de Rust-versie met het TypeScript-origineel in 97 scenario’s.',
+      'Wir entwickeln eine Lernapp für Desktop und Mobilgeräte. In 97 Testfällen vergleichen wir die Rust-Version mit dem TypeScript-Original.')],
+    cortex: [solo, 'Rust · axum · WebGL2', t(
+      'I turned a folder of Markdown files into a 3D map and tested it with 5,636 notes and 24,655 links.',
+      'Ik maakte van een map met Markdown-bestanden een 3D-kaart en testte die met 5,636 notities en 24,655 links.',
+      'Ich habe einen Markdown-Ordner in eine 3D-Karte verwandelt und sie mit 5,636 Notizen und 24,655 Links getestet.')],
+    w3plan: [withTeam + ' Yannis &amp; Billie', 'TypeScript · React · Electron', t(
+      'We built a planner from 643 school assessments across 29 subjects. At least eight final-year students used it.',
+      'We verwerkten 643 PTA-onderdelen in een schoolplanner waarmee minstens acht examenleerlingen hun werk planden.',
+      'Aus 643 Prüfungseinträgen entstand unser Schulplaner. Mindestens acht Schüler nutzten ihn im Abschlussjahr.')],
+    papersplease: [solo, 'Python · CLI · MCP', t(
+      'I built a terminal tool that searches five academic databases and explains why each paper matches a research question.',
+      'Ik bouwde een terminaltool die vijf wetenschappelijke databanken doorzoekt en per artikel uitlegt waarom het bij je vraag past.',
+      'Mein Terminalwerkzeug durchsucht fünf wissenschaftliche Datenbanken und erklärt, warum eine Studie zur Forschungsfrage passt.')],
   };
   return `<div class="work-index">
     <header class="work-index__cover">
-      <a href="#top">↑ ${t('Back to the desk', 'Terug naar het bureau', 'Zurück zum Schreibtisch')}</a>
-      <h2 id="work-title">${TRANSLATIONS[lang].home.workTitle}</h2>
-      <a href="#map">${map} ↓</a>
+      <div class="work-index__nav">
+        <a href="#top">↑ ${t('Back to the desk', 'Terug naar het bureau', 'Zurück zum Schreibtisch')}</a>
+        <a href="#map">${map} ↓</a>
+      </div>
+      <h2 id="work-title">${home.workTitle}</h2>
+      <figure class="work-preview">
+        ${screenshot(lang, 0)}
+        <figcaption><span>01 / ${String(projects.length).padStart(2, '0')}</span> <span>${projects[0][1]}</span></figcaption>
+      </figure>
+      <div class="work-index__next">
+        <a href="#about">${ui.navAbout}</a>
+        <a href="/cv/">${ui.navCv}</a>
+        <a href="#contact">${ui.navContact} →</a>
+      </div>
     </header>
-    <nav class="work-index__list" aria-labelledby="work-title">
-      ${projects.map(([slug, name], i) => {
-        const [credit, summary] = notes[slug];
-        return `<a class="work-entry" href="/work/${slug}/" aria-labelledby="entry-${slug}" aria-describedby="note-${slug}">
-        ${screenshot(lang, i, 'eager')}
-        <span id="entry-${slug}" class="work-entry__name">${name}<span class="visually-hidden"> · ${TRANSLATIONS[lang].home.linkCaseStudy}</span></span>
-        <span id="note-${slug}" class="work-entry__note"><span>${credit}</span> ${summary}</span>
-        <span class="work-entry__arrow" aria-hidden="true">→</span>
-      </a>`;
+    <ol class="work-index__list" role="list" aria-labelledby="work-title">
+      ${projects.map((project, i) => {
+        const [slug, name] = project;
+        const [credit, stack, summary] = notes[slug];
+        return `<li class="work-entry">
+        ${screenshot(lang, i)}
+        <h3 id="entry-${slug}" class="work-entry__name">${name}</h3>
+        <p class="work-entry__credit">${credit} · ${stack}</p>
+        <p id="note-${slug}" class="work-entry__note">${summary}</p>
+        <div class="work-entry__links">
+          <a class="work-entry__study" href="/work/${slug}/" aria-labelledby="entry-${slug} study-${slug}" aria-describedby="note-${slug}"><span id="study-${slug}">${home.linkCaseStudy}</span> <span aria-hidden="true">→</span></a>
+          ${projectLinks(project, lang, t)}
+        </div>
+      </li>`;
       }).join('\n      ')}
-    </nav>
+    </ol>
   </div>`;
 }
 
@@ -108,7 +140,7 @@ export function exhibition(lang) {
   const t = language(lang);
   const copy = stories(t);
   const map = t('Island map', 'Eilandkaart', 'Inselkarte');
-  const more = t('More experiments', 'Meer experimenten', 'Weitere Experimente');
+  const more = TRANSLATIONS[lang].home.aboutTitle;
   return `${workIndex(lang, t, map)}
   <div class="sea-chart" id="map" tabindex="-1">
     <nav class="waters" aria-label="${map}">
@@ -117,7 +149,7 @@ export function exhibition(lang) {
     <a class="chart-index" href="#work">↑ ${TRANSLATIONS[lang].ui.navWork}</a>
     <a class="depart" href="#island-${projects[0][0]}">${t('Follow Little Pierre', 'Volg Little Pierre', 'Little Pierre folgen')} ↓</a>
   </div>
-  ${projects.map(([slug, name, repo, url], i) => {
+  ${projects.map(([slug, name], i) => {
     const next = projects[i + 1];
     return `<article id="island-${slug}" class="island" tabindex="-1" aria-labelledby="name-${slug}">
     <div class="logbook">
@@ -133,10 +165,9 @@ export function exhibition(lang) {
         <span>${t('Read case study', 'Lees de case study', 'Fallstudie lesen')} →</span>
       </a>
       <div class="destinations">
-        ${url ? `<a href="${htmlUrl(url)}" target="_blank" rel="noopener">${t('Open', 'Open', 'Öffnen')} ${name} ↗</a>` : ''}
-        <a href="${htmlUrl(repo)}" target="_blank" rel="noopener">GitHub ↗</a>
+        ${projectLinks(projects[i], lang, t)}
       </div>
-      <a class="logbook__next" href="${next ? '#island-' + next[0] : '#experiments'}">${next ? next[1] : more} ↓</a>
+      <a class="logbook__next" href="${next ? '#island-' + next[0] : '#about'}">${next ? next[1] : more} ↓</a>
     </div>
   </article>`;
   }).join('\n  ')}`;

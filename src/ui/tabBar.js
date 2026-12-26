@@ -73,7 +73,7 @@ export function initTabBar() {
     const preMarked = links.findIndex((a) => a.getAttribute('aria-current') === 'page');
     if (preMarked >= 0) return preMarked;
 
-    const p = window.location.pathname;
+    const p = window.location.pathname.replace(/^\/(nl|de)\//, '/');
     if (p.startsWith('/writing')) return links.findIndex((a) => a.dataset.tabId === 'writing');
     if (p.startsWith('/cv')) return links.findIndex((a) => a.dataset.tabId === 'cv');
     if (p.startsWith('/work')) return links.findIndex((a) => a.dataset.tabId === 'work');
@@ -443,32 +443,25 @@ export function initTabBar() {
     }
   }, { signal });
 
-  // Hero-leave reveal & section scrollspy on `/`
+  // The hero sticks behind the entire voyage, even when the work list
+  // covers it. Measure the non-sticky content for the mobile navigation.
   if (isHome) {
-    const heroEl = document.querySelector('.hero');
-    const syncHeroVisibility = () => {
-      if (!heroEl) {
-        setBarVisible(true);
-        return;
-      }
-      const rect = heroEl.getBoundingClientRect();
-      const leftHero = rect.bottom <= window.innerHeight * 0.28;
-      if (leftHero !== barVisible) setBarVisible(leftHero);
+    const index = document.querySelector('.work-index');
+    const passage = document.querySelector('.passage');
+    const syncBarVisibility = () => {
+      if (!mobileQuery.matches || !index || !passage) return;
+      const { top, bottom } = index.getBoundingClientRect();
+      const edge = window.innerHeight * .65;
+      // The map and island chapters have their own bottom controls.
+      const onVoyage = document.documentElement.classList.contains('has-webgl')
+        && bottom < edge && passage.getBoundingClientRect().bottom > edge;
+      const visible = top <= edge && !onVoyage;
+      if (visible !== barVisible) setBarVisible(visible);
     };
-
-    if (heroEl && 'IntersectionObserver' in window) {
-      const heroObserver = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          const leftHero = !entry.isIntersecting || entry.intersectionRatio < 0.2;
-          if (leftHero !== barVisible) setBarVisible(leftHero);
-        }
-      }, { threshold: [0, 0.2, 0.35] });
-      heroObserver.observe(heroEl);
-      signal.addEventListener('abort', () => heroObserver.disconnect(), { once: true });
-    }
-
-    setBarVisible(heroEl ? heroEl.getBoundingClientRect().bottom <= window.innerHeight * 0.28 : true);
-    window.addEventListener('scroll', syncHeroVisibility, { passive: true, signal });
+    syncBarVisibility();
+    window.addEventListener('scroll', syncBarVisibility, { passive: true, signal });
+    window.addEventListener('resize', syncBarVisibility, { signal });
+    window.addEventListener('thijnperd:scenechange', syncBarVisibility, { signal });
 
     const sections = ['work', 'about', 'contact']
       .map((id) => ({ id, el: document.getElementById(id), idx: links.findIndex((a) => a.dataset.tabId === id) }))

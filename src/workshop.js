@@ -3,6 +3,28 @@ import { mountPrintStudio } from './stations.js';
 import { BAYER8 } from './ui/bayer.js';
 import { downloadWorkshopFolder, getWorkshopSummary, PROGRESS_KEY, recordCaseStudy, recordGithubClick } from './workshopFolder.js';
 
+function mountWorkPreview(signal) {
+  const preview = document.querySelector('.work-preview');
+  if (!preview) return;
+  const image = preview.querySelector('img');
+  const [counter, title] = preview.querySelectorAll('figcaption span');
+  const entries = document.querySelectorAll('.work-entry');
+  const total = String(entries.length).padStart(2, '0');
+  entries.forEach((entry, index) => {
+    const show = () => {
+      if (!preview.offsetWidth) return; // Narrow layouts show every screenshot inline.
+      const source = entry.querySelector('img');
+      if (source.src === image.src) return;
+      image.src = source.src;
+      image.alt = source.alt;
+      counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + total;
+      title.textContent = entry.querySelector('h3').textContent;
+    };
+    entry.addEventListener('pointerenter', show, { signal });
+    entry.addEventListener('focusin', show, { signal });
+  });
+}
+
 function parseRgb(str, fallback) {
   const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(str || '');
   if (!m) return fallback;
@@ -19,7 +41,7 @@ function readThemeColors() {
   };
 }
 
-function mountDeskReveal(t, signal) {
+function mountDeskReveal(signal) {
   const root = document.querySelector('[data-desk-reveal]');
   if (!root) return;
   const canvas = root.querySelector('[data-desk-dither]');
@@ -33,8 +55,10 @@ function mountDeskReveal(t, signal) {
   };
   pins.forEach((p) => {
     p.addEventListener('mouseenter', () => highlightPin(p.dataset.pin), { signal });
+    p.addEventListener('focus', () => highlightPin(p.dataset.pin), { signal });
     p.addEventListener('click', () => highlightPin(p.dataset.pin), { signal });
     p.addEventListener('mouseleave', () => highlightPin(''), { signal });
+    p.addEventListener('blur', () => highlightPin(''), { signal });
   });
   legendItems.forEach((li) => {
     li.addEventListener('mouseenter', () => highlightPin(li.dataset.pinItem), { signal });
@@ -42,10 +66,9 @@ function mountDeskReveal(t, signal) {
   });
 
   let img = null;
-  let started = false;
 
   const paintDither = () => {
-    if (!img || !img.complete || signal.aborted) return;
+    if (!root.open || !img?.naturalWidth || signal.aborted) return;
     // Deliberately coarse 176px halftone so the desk silhouette and palette read artistically
     // without exposing exact photographic detail.
     const w = 176;
@@ -90,33 +113,16 @@ function mountDeskReveal(t, signal) {
   };
 
   const load = () => {
-    if (started) return;
-    started = true;
+    if (!root.open) return;
+    if (img) return paintDither();
     img = new Image();
     img.decoding = 'async';
     img.onload = paintDither;
     img.src = '/desk.webp';
   };
 
-  const io = new IntersectionObserver(
-    (records) => {
-      if (records.some((r) => r.isIntersecting)) {
-        load();
-        io.disconnect();
-      }
-    },
-    { rootMargin: '600px 0px' },
-  );
-  io.observe(root);
-  const idleTimer = window.setTimeout(load, 500);
-  signal.addEventListener(
-    'abort',
-    () => {
-      io.disconnect();
-      window.clearTimeout(idleTimer);
-    },
-    { once: true },
-  );
+  root.addEventListener('toggle', load, { signal });
+  load();
   window.addEventListener('thijnperd:themechange', paintDither, { signal });
 }
 
@@ -470,7 +476,6 @@ function mountTakeHome(t, signal) {
       'click',
       () => {
         window.dispatchEvent(new CustomEvent('thijnperd:settime', { detail: 0.275 }));
-        window.scrollTo({ top: 0 });
       },
       { signal },
     );
@@ -521,7 +526,8 @@ export function mountWorkshop(signal) {
     mountPrintStudio(demo, t, signal);
   }
 
-  mountDeskReveal(t, signal);
+  mountWorkPreview(signal);
+  mountDeskReveal(signal);
   mountDrawerFlow(signal);
   mountPierreTurntable(signal);
   mountTakeHome(t, signal);
