@@ -13,6 +13,7 @@ export const links = {
 
   // Featured projects
   dither: 'https://thijnperd.github.io/dither-studio/',
+  ditherItch: 'https://thijnperd.itch.io/ditherstudio',
   ditherRepo: 'https://github.com/thijnperd/dither-studio',
   ditherFilm: 'https://thijnperd.github.io/dither-studio-press-kit/',
   cortex: 'https://thijnperd.github.io/obsidian-cortex/demo/?view=brain',
