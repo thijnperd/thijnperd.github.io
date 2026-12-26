@@ -1,5 +1,6 @@
 import { language, projects } from './workshop-copy.js';
 import { mountPrintStudio } from './stations.js';
+import { t as translate } from './ui/i18n.js';
 import { BAYER8 } from './ui/bayer.js';
 import { downloadWorkshopFolder, getWorkshopSummary, PROGRESS_KEY, recordCaseStudy, recordGithubClick } from './workshopFolder.js';
 
@@ -508,10 +509,15 @@ export function mountWorkshop(signal) {
     thumb.alt = '';
     back.prepend(thumb);
     go('/#work', t('Selected work', 'Geselecteerd werk', 'Ausgewählte Projekte'));
-    const related = { 'dithering-the-hero': [0], 'little-pierre': [1], 'school-planner-distribution': [3], 'plain-files': [2, 4] };
-    for (const [slug, indices] of Object.entries(related)) {
-      if (essay === slug) for (const i of indices) go('/work/' + projects[i][0] + '/', projects[i][1] + ' ↗');
-      if (indices.some((i) => projects[i][0] === study)) go('/writing/' + slug + '/', t('Related essay', 'Bijbehorend artikel', 'Zum Artikel') + ' →');
+    const related = [
+      ['dithering-the-hero', 'writing.w2Title', [0]],
+      ['little-pierre', 'writing.w4Title', [1]],
+      ['school-planner-distribution', 'writing.w1Title', [3]],
+      ['plain-files', 'writing.w3Title', [2, 4]],
+    ];
+    for (const [slug, title, indices] of related) {
+      if (essay === slug) for (const i of indices) go('/work/' + projects[i][0] + '/', projects[i][1] + ' →');
+      if (indices.some((i) => projects[i][0] === study)) go('/writing/' + slug + '/', translate(title) + ' →');
     }
     sections.before(links);
   }

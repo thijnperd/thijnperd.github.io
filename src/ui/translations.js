@@ -39,7 +39,7 @@ export const TRANSLATIONS = {
     home: {
       pageTitle: 'Thijn Köhne — Software developer in the Netherlands',
       pageDescription: 'I build local-first apps and interactive graphics with Rust, TypeScript and WebGL. Explore five projects, try the demos, read my CV or get in touch.',
-      tagline: 'I build local-first apps and interactive graphics, from an offline image editor to 3D maps of your notes.',
+      taglineHtml: 'I built <a href="/work/dither-studio/">Dither Studio</a> to edit photos offline. Now I co-design the Rust core of <a href="/work/hilt/">Hilt</a>, a study app.',
       ctaWork: 'View work',
       ctaSail: "Set sail with Pierre",
       zoomExit: 'Step back',
@@ -319,7 +319,7 @@ export const TRANSLATIONS = {
     home: {
       pageTitle: 'Thijn Köhne — Softwareontwikkelaar in Nederland',
       pageDescription: 'Ik bouw local-first apps en interactieve graphics met Rust, TypeScript en WebGL. Bekijk vijf projecten, probeer de demo’s, lees mijn cv of neem contact op.',
-      tagline: 'Ik bouw local-first apps en interactieve graphics, van een offline fotobewerker tot 3D-kaarten van je notities.',
+      taglineHtml: 'Ik bouwde <a href="/work/dither-studio/">Dither Studio</a> om offline foto’s te bewerken. Nu ontwerp ik mee aan de Rust-kern van studieapp <a href="/work/hilt/">Hilt</a>.',
       ctaWork: 'Mijn werk',
       ctaSail: 'Vaar mee met Pierre',
       zoomExit: 'Terug',
@@ -599,7 +599,7 @@ export const TRANSLATIONS = {
     home: {
       pageTitle: 'Thijn Köhne — Softwareentwickler in den Niederlanden',
       pageDescription: 'Ich entwickle lokale Apps und interaktive Grafiken mit Rust, TypeScript und WebGL. Entdecke fünf Projekte, probiere die Demos aus oder lies meinen Lebenslauf.',
-      tagline: 'Ich entwickle lokale Apps und interaktive Grafiken, vom Offline-Bildeditor bis zur 3D-Karte deiner Notizen.',
+      taglineHtml: 'Ich habe <a href="/work/dither-studio/">Dither Studio</a> für die Offline-Bildbearbeitung gebaut. Jetzt entwickle ich den Rust-Kern der Lern-App <a href="/work/hilt/">Hilt</a> mit.',
       ctaWork: 'Projekte',
       ctaSail: 'Mit Pierre lossegeln',
       zoomExit: 'Zurück',

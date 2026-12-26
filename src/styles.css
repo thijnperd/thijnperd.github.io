@@ -856,6 +856,18 @@ html[data-scheme="night"] .sound-btn {
   text-wrap: balance;
 }
 
+.hero__tagline a {
+  pointer-events: auto;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  text-decoration-thickness: 1px;
+}
+
+.hero__tagline a:hover {
+  text-decoration-thickness: 2px;
+}
+
 .hero__tagline em,
 .section__title em,
 .about__text em,
@@ -2709,6 +2721,8 @@ html[data-phase="dawn"] .ts__end--bottom {
   outline-offset: -.9em;
 }
 
+.contact__stamp span { color: var(--ink); }
+
 .contact__stamp canvas {
   grid-column: 1 / -1;
   width: 100%;
@@ -3246,7 +3260,6 @@ html[data-phase="dawn"] .ts__end--bottom {
   }
 
   #about .mascot-cameo { width: 3.25rem; height: 4.375rem; }
-  .about__caption { font-size: .68rem; }
   .about__text p { font-size: 1rem; }
 
   .facts__row {
@@ -3404,15 +3417,20 @@ html[data-phase="dawn"] .ts__end--bottom {
 }
 
 @media (max-height: 749px) and (orientation: portrait), (max-height: 550px) and (orientation: landscape) {
-  .hero__ui { grid-template-rows: auto 1fr; gap: .5rem; padding-block: .875rem 1.5rem; }
-  .hero__bottom { display: none; }
+  .hero__ui { gap: .5rem; padding-block: .875rem; }
   .hero__copy { padding-bottom: 0; }
   .hero__role { margin-bottom: .8rem; }
   .hero__title { font-size: clamp(2.4rem, 8.5svh, 3.65rem); margin-bottom: .8rem; }
   .hero__tagline { margin-bottom: 1rem; font-size: .95rem; line-height: 1.4; }
 }
 
-@media (max-height: 620px) and (orientation: portrait), (max-height: 420px) and (orientation: landscape) {
+@media (max-height: 550px) and (orientation: landscape) {
+  .hero__ui { grid-template-rows: auto 1fr; padding-bottom: 1.5rem; }
+  .hero__bottom { display: none; }
+}
+
+/* Leave room for the pier and the voyage links on short phones. */
+@media (max-height: 700px) and (orientation: portrait), (max-height: 420px) and (orientation: landscape) {
   .hero__title { font-size: clamp(2.1rem, 11vw, 3.1rem); line-height: 1; }
   .hero__title-line { display: inline; }
   .hero__role { margin-bottom: .55rem; }

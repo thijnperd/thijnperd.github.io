@@ -84,9 +84,9 @@ function workIndex(lang, t, map) {
       'Ik bouwde een foto- en video-editor met 52 ditheralgoritmen. Dezelfde code draait in de browser en op de desktop.',
       'Mein Bild- und Videoeditor bietet 52 Dither-Algorithmen. Dieselbe Engine läuft im Browser und auf dem Desktop.')],
     hilt: [withTeam + ' Yannis Raijmakers', 'Rust · SwiftUI · Dioxus', t(
-      'We’re building a study app for desktop and mobile. We test our Rust rewrite against the TypeScript original in 97 scenarios.',
-      'We bouwen een studieapp voor desktop en mobiel. We vergelijken de Rust-versie met het TypeScript-origineel in 97 scenario’s.',
-      'Wir entwickeln eine Lernapp für Desktop und Mobilgeräte. In 97 Testfällen vergleichen wir die Rust-Version mit dem TypeScript-Original.')],
+      'I co-design the interface and Rust core of this study app. We check the rewrite against the TypeScript original in 97 tests.',
+      'Ik ontwerp mee aan de interface en de Rust-kern van deze studieapp. In 97 tests vergelijken we de kern met de TypeScript-versie.',
+      'Ich entwickle die Oberfläche und den Rust-Kern der Lern-App mit. In 97 Tests vergleichen wir ihn mit dem TypeScript-Original.')],
     cortex: [solo, 'Rust · axum · WebGL2', t(
       'I turned a folder of Markdown files into a 3D map and tested it with 5,636 notes and 24,655 links.',
       'Ik maakte van een map met Markdown-bestanden een 3D-kaart en testte die met 5,636 notities en 24,655 links.',

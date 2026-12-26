@@ -4,10 +4,8 @@ import { t } from './i18n.js';
 const clamp01 = (value) => Math.min(Math.max(value, 0), 1);
 
 export function formatSliderHour(value) {
-  const v = clamp01(value);
-  if (v >= 0.995) return '24:00';
-  const totalMins = Math.round((v * 24 * 60) / 5) * 5;
-  const h = Math.floor(totalMins / 60) % 24;
+  const totalMins = Math.round(clamp01(value) * 1440);
+  const h = Math.floor(totalMins / 60);
   const m = totalMins % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }

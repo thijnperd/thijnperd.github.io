@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { formatSliderHour } from './timeSlider.js';
 
 const LIGHT_STOPS = [
   { t: 0.24, ink: '#181d26', paper: '#e4e6ec', accent: '#9e3b58', muted: '#4a5366', selBg: '#a63f5d', selFg: '#fbf7f8', portraitHi: '#f0c8bd', portraitLo: '#3a4b66' },
@@ -184,6 +185,9 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
   function syncClockNodes() {
     for (const node of skyClockNodes) node.textContent = currentClock;
     const label = phaseStatusText(activePhase);
+    if (phaseCycleBtn) {
+      phaseCycleBtn.setAttribute('aria-label', `${t('phase.cycleAriaPrefix')} ${currentClock} · ${label}`);
+    }
     for (const node of phaseLongNodes) node.textContent = `${label} · ${currentClock}`;
   }
 
@@ -197,11 +201,7 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
 
   function syncPhaseCopy(phase) {
     const keys = PHASE_KEYS[phase] || PHASE_KEYS.day;
-    const statusLabel = t(keys.status);
-    if (statusText) statusText.textContent = statusLabel;
-    if (phaseCycleBtn) {
-      phaseCycleBtn.setAttribute('aria-label', `${t('phase.cycleAriaPrefix')} ${statusLabel}`);
-    }
+    if (statusText) statusText.textContent = t(keys.status);
     if (heroHint) heroHint.textContent = t(keys.hint);
     syncClockNodes();
   }
@@ -265,8 +265,7 @@ export function createAdaptiveUI(initialTime = getTimeOfDayFromClock()) {
 
     // The clock still advances when consecutive minutes share a palette.
     if (storyClock) {
-      const minutes = Math.round(value * 1440);
-      const next = String(Math.floor(minutes / 60)).padStart(2,'0') + ':' + String(minutes % 60).padStart(2,'0');
+      const next = formatSliderHour(value);
       if (currentClock !== next) {
         currentClock = next;
         syncClockNodes();

@@ -172,7 +172,7 @@
               >
             </h1>
 
-            <p class="hero__tagline" data-i18n="home.tagline">Ich entwickle lokale Apps und interaktive Grafiken, vom Offline-Bildeditor bis zur 3D-Karte deiner Notizen.</p>
+            <p class="hero__tagline" data-i18n-html="home.taglineHtml">Ich habe <a href="/de/work/dither-studio/">Dither Studio</a> für die Offline-Bildbearbeitung gebaut. Jetzt entwickle ich den Rust-Kern der Lern-App <a href="/de/work/hilt/">Hilt</a> mit.</p>
 
             <div class="hero__actions">
               <a class="btn btn--primary" href="#work" data-track="hero-work">
@@ -305,7 +305,7 @@
         <img src="/work/hilt-720.webp" width="720" height="450" alt="Hilt v3 Today-Ansicht unter macOS mit der Vier-Bereiche-Seitenleiste, der 14-Tage-Budgetleiste, dem täglichen FSRS-Wiederholungsblock, Lernaufgaben und dem Posteingang." loading="lazy" decoding="async">
         <h3 id="entry-hilt" class="work-entry__name">Hilt</h3>
         <p class="work-entry__credit">Mit Yannis Raijmakers · Rust · SwiftUI · Dioxus</p>
-        <p id="note-hilt" class="work-entry__note">Wir entwickeln eine Lernapp für Desktop und Mobilgeräte. In 97 Testfällen vergleichen wir die Rust-Version mit dem TypeScript-Original.</p>
+        <p id="note-hilt" class="work-entry__note">Ich entwickle die Oberfläche und den Rust-Kern der Lern-App mit. In 97 Tests vergleichen wir ihn mit dem TypeScript-Original.</p>
         <div class="work-entry__links">
           <a class="work-entry__study" href="/de/work/hilt/" aria-labelledby="entry-hilt study-hilt" aria-describedby="note-hilt"><span id="study-hilt">Fallstudie</span> <span aria-hidden="true">→</span></a>
           <a href="/de/work/hilt/#rust-core">Rust-Architektur <span aria-hidden="true">→</span></a>
@@ -784,9 +784,10 @@
     <footer class="site-footer">
       <div class="footer-top">
         <div class="footer-top__brand">
-          <a class="footer-top__logo" href="#top" data-i18n-attr="aria-label:ui.homeAria" aria-label="Thijn Köhne, Startseite">
+          <a class="footer-top__logo" href="#top">
             <img class="brand-mark" src="/Little%20Pierre/SVG/mascot-mark.svg" alt="" width="24" height="32" />
             <span class="footer-top__wordmark">thijnperd</span>
+            <span class="visually-hidden" data-i18n="ui.homeAria">Thijn Köhne, Startseite</span>
           </a>
           <p class="footer-top__tagline" data-i18n="footer.tagline">Local-first-Software, Grafiktools &amp; Notizen.</p>
           <div class="footer__social">
