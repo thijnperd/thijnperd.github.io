@@ -220,7 +220,7 @@ Language: de
 [spec · Role] Teamprojekt · gemeinsam mit Yannis Raijmakers & Billie
 [spec · Stack] React 19, TypeScript, Electron
 [spec · Status] Gebaut für Schülerinnen und Schüler von Were Di Drie
-[outcome] Von 8+ Abschlussjahrgangs-Schülerinnen und -Schülern genutzt und von Lehrkräften gelobt.
+[outcome] Von 8+ Abschlussjahrgangs-Schülerinnen und -Schülern genutzt und von Lehrkräften gelobt. Beide Zitate lesen
 [alt] Der Wochenkalender von W3Plan mit eingetragenen Schulklausuren, Fachbereichs-Lernblöcken und anstehenden Prüfungskarten in der linken Seitenleiste.
 [caption] Eine Woche, in der die Schulklausuren bereits stehen: Fachbereichs-Lernblöcke im Kalender, dazu in der Seitenleiste die Prüfungen und wie viele Lernstunden schon eingeplant sind.
 
@@ -247,8 +247,8 @@ Language: de
 [alt] Der Tab Cijfers in W3Plan mit empfohlenen Nachprüfungen, sortiert danach, wie stark jeder Punkt den SE-Durchschnitt hebt, über dem gewichteten Zielnotenrechner.
 [caption] Der Tab Cijfers ordnet empfohlene Nachprüfungen danach, wie stark jeder Punkt den SE-Durchschnitt hebt (+0,35 für Nederlands, +0,25 für Wiskunde B), über dem gewichteten Zielnotenrechner.
 
-### Section 4 — "Zwei Entscheidungen"
-[h2] Zwei Entscheidungen
+### Section 4 — "Desktop-Updates und die MCP-Brücke"
+[h2] Desktop-Updates und die MCP-Brücke
 [h3] Builds, die sich selbst aktualisieren
 [p] Die Desktop-Builds aktualisieren sich automatisch und erscheinen als Windows-Installer sowie als DMG oder ZIP für macOS (die ZIP nutzt der Updater). Verteilung ist der unglamouröseste und anfälligste Teil einer Desktop-App: Installer, Update-Kanäle und zwei Plattformen, die auf unterschiedliche Weise scheitern. Zugleich ist es der Teil, der aus einem Projekt etwas macht, das Mitschülerinnen und Mitschüler wirklich nutzen können.
 [p] Mehr dazu, warum die Verteilung der schwierige Teil war →
@@ -267,9 +267,11 @@ Language: de
 [h2] Im Einsatz
 [p] Billie, Yannis Raijmakers und ich haben W3Plan für die Oberstufe von Were Di Drie entwickelt. Unser Datenmodell musste mit dem tatsächlichen Stundenplan der Schule zurechtkommen.
 [blockquote] „Das hat meinen gesamten Planungs-Workflow ersetzt, und es ist jetzt sogar noch einfacher.“
-[caption] Yannis Raijmakers Mitentwickler
+[speaker] Yannis Raijmakers
+[credit] Mitentwickler
 [blockquote] „Man merkt, dass das auf sechs Jahren Planen-Lernen aufbaut. Alles ist in einer App.“
-[caption] Mathelehrkraft Were Di Drie
+[speaker] Mathelehrkraft
+[credit] Were Di Drie
 
 ### Section 7 — "Ausprobieren"
 [h2] Ausprobieren

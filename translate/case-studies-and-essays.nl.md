@@ -220,7 +220,7 @@ Language: nl
 [spec · Role] Teamproject · samen met Yannis Raijmakers & Billie
 [spec · Stack] React 19, TypeScript, Electron
 [spec · Status] Gebouwd voor leerlingen van Were Di Drie
-[outcome] Gebruikt door 8+ examenleerlingen en geprezen door docenten.
+[outcome] Gebruikt door 8+ examenleerlingen en geprezen door docenten. Lees beide citaten
 [alt] De weekkalender van W3Plan met ingeplande schooltoetsen, domeinstudieblokken en aankomende toetskaarten in de linkerzijbalk.
 [caption] Een week waarop de schooltoetsen al staan: domeinstudieblokken in de kalender, en in de zijbalk de toetsen en hoeveel studie-uren er al zijn ingepland.
 
@@ -247,8 +247,8 @@ Language: nl
 [alt] Het tabblad Cijfers van W3Plan met aanbevolen herkansingen gerangschikt op hoeveel elk punt het SE-gemiddelde verhoogt, boven de gewogen streefcijfercalculator.
 [caption] Het tabblad Cijfers dat aanbevolen herkansingen rangschikt op hoeveel elk punt het SE-gemiddelde verhoogt (+0,35 voor Nederlands, +0,25 voor Wiskunde B), boven de gewogen streefcijfercalculator.
 
-### Section 4 — "Twee keuzes"
-[h2] Twee keuzes
+### Section 4 — "Desktopupdates en de MCP-brug"
+[h2] Desktopupdates en de MCP-brug
 [h3] Builds die zichzelf bijwerken
 [p] De desktopbuilds updaten automatisch en worden geleverd als Windows-installer en als DMG of ZIP op macOS (de ZIP wordt door de updater gebruikt). Distributie is het minst glamoureuze en meest kwetsbare deel van een desktop-app: installers, updatekanalen en twee platformen die elk op hun eigen manier stukgaan. Het is ook het deel dat van een project iets maakt wat klasgenoten echt kunnen gebruiken.
 [p] Meer over waarom distributie het lastigste deel was →
@@ -267,9 +267,11 @@ Language: nl
 [h2] In gebruik
 [p] Billie, Yannis Raijmakers en ik bouwden W3Plan voor bovenbouwleerlingen van Were Di Drie. Ons datamodel moest het echte schoolrooster aankunnen.
 [blockquote] “Dit heeft mijn hele planningsworkflow vervangen, en het is nu nog makkelijker.”
-[caption] Yannis Raijmakers Medemaker
+[speaker] Yannis Raijmakers
+[credit] Medemaker
 [blockquote] “Je merkt dat dit gebouwd is op zes jaar leren plannen. Het zit allemaal in één app.”
-[caption] Docent wiskunde Were Di Drie
+[speaker] Docent wiskunde
+[credit] Were Di Drie
 
 ### Section 7 — "Probeer het"
 [h2] Probeer het

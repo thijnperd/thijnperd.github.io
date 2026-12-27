@@ -4226,10 +4226,6 @@ html[data-phase="dawn"] .ts__end--bottom {
   margin-top: 1.75rem;
 }
 
-.case-section__content .quotes {
-  margin-top: 0.25rem;
-}
-
 .case-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4343,21 +4339,78 @@ html[data-phase="dawn"] .ts__end--bottom {
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
 }
 
+.article__outcome a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--accent);
+}
+
+.article__outcome a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.case-voices {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.case-voices h2 {
+  scroll-margin-top: 4rem;
+}
+
+.quote-mark {
+  flex: none;
+  width: clamp(2.5rem, 4.5vw, 3.5rem);
+  height: auto;
+  transform-origin: center;
+}
+
+@media (forced-colors: active) {
+  .quote-mark rect { fill: CanvasText; }
+  .quote-mark path { fill: Canvas; }
+}
+
+/* Start with the site's tilted 24 × 32 Pierre. The two eyes open into
+   quotation marks. The SVG itself is the finished, motion-free state. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (d: path("M0 0")) {
+    .quote-mark.is-quote {
+      transition: transform 620ms var(--ease-out) 160ms;
+    }
+
+    .quote-mark.is-quote rect {
+      transition: x 560ms var(--ease-out) 200ms, width 560ms var(--ease-out) 200ms,
+                  rx 560ms var(--ease-out) 200ms;
+    }
+
+    .quote-mark.is-quote path {
+      transition: d 540ms ease-in-out 220ms, transform 540ms ease-in-out 220ms;
+    }
+
+    .quote-mark.is-pierre { transform: rotate(12deg); }
+    .quote-mark.is-pierre rect { x: 4px; width: 24px; rx: 12px; }
+    .quote-mark.is-pierre path {
+      d: path("M10 14 L10 9 C10 7.9 10.9 7 12 7 L12 7 C13.1 7 14 7.9 14 9 C14 11 14 12 14 14 C14 16.67 10 16.67 10 14 Z");
+    }
+    .quote-mark.is-pierre path + path { transform: translateX(8px); }
+  }
+}
+
 .quotes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
-.article__body .quotes {
-  margin-top: 1.5rem;
+  gap: 2rem;
+  margin-top: 2rem;
 }
 
 .quote {
-  padding: 1.1rem 1.15rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--surface-low);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
 .quote blockquote {
@@ -4366,34 +4419,24 @@ html[data-phase="dawn"] .ts__end--bottom {
   border: 0;
   font-family: var(--display);
   font-weight: 500;
-  font-size: 1.05rem;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.25rem, 1rem + 0.55vw, 1.5rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   text-wrap: pretty;
 }
 
 .quote figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.6rem;
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
+  margin-top: auto;
   font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
+  font-size: 0.8125rem;
+  line-height: 1.55;
   color: var(--muted);
 }
 
 .quote figcaption strong {
+  display: block;
   font-weight: 500;
   color: var(--ink);
-}
-
-.quote figcaption span::before {
-  content: "·";
-  margin-right: 0.6rem;
-  color: var(--line-strong);
 }
 
 /* CV */

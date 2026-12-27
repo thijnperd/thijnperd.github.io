@@ -247,7 +247,7 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [spec · Role] Team project · built with Yannis Raijmakers & Billie
 [spec · Stack] React 19, TypeScript, Electron
 [spec · Status] Built for Were Di Drie students
-[outcome] Adopted by 8+ final-year students and praised by teachers.
+[outcome] Adopted by 8+ final-year students and praised by teachers. Read both quotes
 [alt] W3Plan weekly calendar showing scheduled school exams, domain study blocks and upcoming test cards in the left sidebar.
 [caption] A week with the school's exams already on it: domain study blocks on the calendar, tests and how many study hours are already planned in the sidebar.
 
@@ -274,8 +274,8 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [alt] W3Plan Cijfers tab listing recommended exam retakes ordered by how much each point raises the SE average above the weighted target-grade calculator.
 [caption] The Cijfers tab ranking recommended retakes by how much each point raises the SE average (+0,35 for Nederlands, +0,25 for Wiskunde B), above the weighted target-grade calculator.
 
-### Section 4 — "Two decisions"
-[h2] Two decisions
+### Section 4 — "Desktop updates and the MCP bridge"
+[h2] Desktop updates and the MCP bridge
 [h3] Builds that update themselves
 [p] The desktop builds auto-update, and ship as a Windows installer and as a DMG or ZIP on macOS (the ZIP is what the updater uses). Distribution is the least glamorous and most fragile part of a desktop app: installers, update channels and two platforms that fail in different ways. It is also the part that turns a project into something classmates can actually use.
 [p] More on why the distribution was the hard part →
@@ -294,9 +294,11 @@ Return the file as it is (same markers) and it gets wired into the matching page
 [h2] In use
 [p] Billie, Yannis Raijmakers and I built W3Plan for senior secondary students at Were Di Drie. Our data model had to handle the school’s actual timetable.
 [blockquote] “This replaced my whole planning workflow, and it’s even easier now.”
-[caption] Yannis Raijmakers Co-creator
+[speaker] Yannis Raijmakers
+[credit] Co-creator
 [blockquote] “You can tell this was built on six years of learning to plan. It’s all in one app.”
-[caption] Maths teacher Were Di Drie
+[speaker] Maths teacher
+[credit] Were Di Drie
 
 ### Section 7 — "Try it"
 [h2] Try it

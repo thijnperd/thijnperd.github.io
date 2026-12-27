@@ -247,6 +247,15 @@ function blockSlots(region, regionOffset) {
       continue;
     }
     const openEnd = regionOffset + match.index + match[0].indexOf('>') + 1;
+    // Keep the speaker and their credit distinct, including any collaborator link.
+    if (tag === 'figcaption' && /^\s*<strong>.*<\/strong>\s*<span>/s.test(match[3])) {
+      for (const part of match[3].matchAll(/<(strong|span)>(.*?)<\/\1>/gs)) {
+        const start = openEnd + part.index + part[1].length + 2;
+        const kind = part[1] === 'strong' ? 'speaker' : 'credit';
+        slots.push({ start, end: start + part[2].length, kind, inner: part[2], match: null });
+      }
+      continue;
+    }
     slots.push({
       start: openEnd,
       end: openEnd + match[3].length,
@@ -273,6 +282,7 @@ const LINK_TEXT = {
     '/colophon/': 'het colofon',
     'cortex': 'Open de live demo',
     'cortexRepo': 'de broncode',
+    '#in-use': 'Lees beide citaten',
     'w3plan': 'de walkthrough',
     'w3planRepo': 'de installers-repository',
     'papersRepo': 'de repository',
@@ -291,6 +301,7 @@ const LINK_TEXT = {
     '/colophon/': 'das Kolophon',
     'cortex': 'Öffne die Live-Demo',
     'cortexRepo': 'den Quellcode',
+    '#in-use': 'Beide Zitate lesen',
     'w3plan': 'das Walkthrough',
     'w3planRepo': 'Installers-Repository',
     'papersRepo': 'Im Repository',

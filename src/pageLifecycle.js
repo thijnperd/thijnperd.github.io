@@ -36,6 +36,20 @@ export function mountSubPage() {
   initAnalytics();
 
   const adaptiveUI = createAdaptiveUI(getStoredTimeOfDay() ?? getLiveTimeOfDay() ?? getTimeOfDayFromClock());
+
+  // Wait until the mark clears the mobile tab bar. Animate only on first entry.
+  const mark = document.querySelector('.quote-mark');
+  if (mark && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    mark.classList.add('is-pierre');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.9) return;
+      observer.disconnect();
+      mark.classList.replace('is-pierre', 'is-quote');
+    }, { threshold: 0.9, rootMargin: '0px 0px -80px' });
+    observer.observe(mark);
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  }
+
   const phaseCycleBtn = document.querySelector('[data-phase-cycle]');
 
   if (phaseCycleBtn) {

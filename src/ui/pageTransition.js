@@ -631,6 +631,9 @@ export function initPageTransition() {
   ensureCanvas();
 
   document.addEventListener('click', (event) => {
+    // Links are clickable during the reveal, but a second animated swap
+    // cannot start yet. Leave that navigation to the browser.
+    if (isSwapping) return;
     const dest = shouldInterceptLinkClick(event);
     if (!dest) return;
     event.preventDefault();
